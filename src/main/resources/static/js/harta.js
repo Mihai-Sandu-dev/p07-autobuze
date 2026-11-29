@@ -178,7 +178,7 @@
       return;
     }
     cautaLocatia(false);
-    mesaj("Se caută locația ta…");
+    mesaj("Te localizăm…");
     navigator.geolocation.getCurrentPosition(pos => {
       const { latitude, longitude } = pos.coords;
       fetch("/api/statii/aproape?lat=" + latitude + "&lon=" + longitude)
@@ -205,7 +205,8 @@
       mesaj(err.code === err.PERMISSION_DENIED
         ? "Nu am acces la locația ta. Permite accesul din setările browserului sau caută stația după nume."
         : "Nu am putut afla locația ta. Încearcă din nou sau caută stația după nume.", true);
-    }, { timeout: 10000 });
+    // Poziție rapidă: fără GPS de precizie, o poziție de până la 1 minut e bună (cerut de autor, 2026-11-30)
+    }, { enableHighAccuracy: false, maximumAge: 60000, timeout: 8000 });
   });
 
   cauta.addEventListener("input", () => { apropiate = null; listaCautare(); });

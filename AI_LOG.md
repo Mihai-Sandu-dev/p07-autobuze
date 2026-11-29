@@ -3,6 +3,29 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · „Aproape de mine” mai rapid
+**Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `fix/aproape-rapid`.
+
+**Ce am cerut**
+- Delay vizibil la „Aproape de mine”: măsurat separat `getCurrentPosition` și `/api/statii/aproape`; apoi
+  `enableHighAccuracy: false`, `maximumAge: 60000`, `timeout: 8000` și „Te localizăm…” imediat la apăsare.
+
+**Ce am primit (cifrele)**
+- `/api/statii/aproape` (Gară), 10 cereri calde după 3, `curl -w %{time_starttransfer}`, 30.11.2026, 00:44:
+  local mediana 2 ms (maxim 3 ms); live mediana 113 ms (maxim 593 ms). Schimbarea e doar în browser, deci
+  cifrele API rămân aceleași după.
+- `getCurrentPosition`: nemăsurat. Pe un telefon real nu se poate măsura din mediul agentului; în Chromium headless,
+  cu locație emulată, bucla de măsurare a expirat (10 s), iar o locație emulată nu spune nimic despre GPS. Înainte,
+  opțiunile erau doar `{ timeout: 10000 }`: `maximumAge` implicit 0 cerea de fiecare dată o poziție nouă, cel mai
+  probabil sursa delay-ului. **De măsurat de autor pe telefon**, în consola paginii `/harta`, cu opțiunile vechi
+  (`{timeout: 10000}`) și cu cele noi (`{enableHighAccuracy: false, maximumAge: 60000, timeout: 8000}`):
+  `const t = performance.now(); navigator.geolocation.getCurrentPosition(p => console.log(Math.round(performance.now() - t), "ms"), e => console.log("eroare", e.code), {timeout: 10000});`
+  Înainte: … ms; după: … ms (prima apăsare și a doua, în același minut).
+- Un test UI care verifică mesajul imediat și opțiunile trimise (`getCurrentPosition` înlocuit în test).
+
+**Ce am făcut cu răspunsul**
+- Am cerut merge și push după teste; măsurarea pe telefon o fac eu.
+
 ## 2026-11-30 · Antetul pe mobil
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `fix/antet-mobil`.
 
