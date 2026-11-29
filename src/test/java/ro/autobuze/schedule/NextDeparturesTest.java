@@ -118,4 +118,27 @@ class NextDeparturesTest {
         assertThat(groups).extracting(StationBoard.Group::color, StationBoard.Group::textColor).containsExactly(
                 tuple("F2C500", "000000"), tuple("FFFFFF", "000000"));
     }
+
+    static StationBoard.Group group(String line, String headsign) {
+        return new StationBoard.Group(line, headsign, "FFFFFF", "000000", List.of());
+    }
+
+    @Test
+    void byLineSortsNumericallyWithLettersAfterTheNumberAndKeepsVariantsTogether() {
+        // în ordinea primei plecări, cum vin din groups(...)
+        List<StationBoard.Group> byTime = List.of(group("118", "Gușterița"), group("19", "Marquardt"),
+                group("11b", "Aeroport"), group("11", "Cartierul Primăverii"), group("T1", "Tramvai"),
+                group("2", "Piața Cibin"), group("11", "Aumovio"), group("19", "Cartier Magnolia"));
+
+        assertThat(NextDepartures.byLine(byTime)).extracting(StationBoard.Group::line, StationBoard.Group::headsign)
+                .containsExactly(
+                        tuple("2", "Piața Cibin"),
+                        // variantele liniei 11 una lângă alta, în ordinea primei plecări
+                        tuple("11", "Cartierul Primăverii"), tuple("11", "Aumovio"),
+                        tuple("11b", "Aeroport"),
+                        tuple("19", "Marquardt"), tuple("19", "Cartier Magnolia"),
+                        tuple("118", "Gușterița"),
+                        // o linie fără număr, după toate cele cu număr
+                        tuple("T1", "Tramvai"));
+    }
 }

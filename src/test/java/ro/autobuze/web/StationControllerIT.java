@@ -171,4 +171,50 @@ class StationControllerIT {
         mvc.perform(get("/statie/S_B"))
                 .andExpect(content().string(not(containsString("Raportează o abatere</a>"))));
     }
+
+    /** Mini-feed-ul cu încă 5 grupuri din Turnul Sfatului (S_B), miercuri seara, după 22:00. */
+    static byte[] withMoreLines() {
+        String[][] trips = {{"R118", "118", "Gușterița", "22:10:00"}, {"R19", "19", "Marquardt", "22:20:00"},
+                {"R11B", "11b", "Aeroport", "22:30:00"}, {"R11", "11", "Aumovio", "22:40:00"},
+                {"R11", "11", "Cartierul Primăverii", "22:35:00"}};
+        StringBuilder routes = new StringBuilder(MiniFeed.file("routes.txt"));
+        StringBuilder tripRows = new StringBuilder(MiniFeed.file("trips.txt"));
+        StringBuilder times = new StringBuilder(MiniFeed.file("stop_times.txt"));
+        java.util.Set<String> added = new java.util.HashSet<>();
+        for (int i = 0; i < trips.length; i++) {
+            String[] t = trips[i];
+            if (added.add(t[0])) {
+                routes.append(t[0]).append(",MINI,").append(t[1]).append(",Linia ").append(t[1]).append(",3\n");
+            }
+            tripRows.append(t[0]).append(",LV,X").append(i).append(',').append(t[2]).append(",0,\n");
+            times.append("X").append(i).append(',').append(t[3]).append(',').append(t[3]).append(",S_B,1\n");
+            times.append("X").append(i).append(",23:59:00,23:59:00,S_CIBIN,2\n");
+        }
+        return MiniFeed.zip(java.util.Map.of("routes.txt", routes.toString(), "trips.txt", tripRows.toString(),
+                "stop_times.txt", times.toString()));
+    }
+
+    @Test
+    void theStationPageSortsByTimeOrByLine() throws Exception {
+        jdbc.execute("truncate feed_versions restart identity cascade");
+        FEED.serve(withMoreLines());
+        importer.importNow();
+
+        // „După oră” rămâne implicit: grupurile după prima plecare
+        mvc.perform(get("/statie/S_B"))
+                .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder(
+                        "aria-label=\"Linia 118 spre Gușterița\"", "aria-label=\"Linia 19 spre Marquardt\"",
+                        "aria-label=\"Linia 11b spre Aeroport\"", "aria-label=\"Linia 11 spre Cartierul Primăverii\"",
+                        "aria-label=\"Linia 11 spre Aumovio\"", "aria-label=\"Linia 2 spre Piața Cibin\"")))
+                .andExpect(content().string(containsString("<a href=\"/statie/S_B\" aria-current=\"page\">După oră</a>")))
+                .andExpect(content().string(containsString("<a href=\"/statie/S_B?ordine=linie\">După linie</a>")));
+
+        // „După linie”: numeric, cu literele după număr și variantele aceleiași linii una lângă alta
+        mvc.perform(get("/statie/S_B").param("ordine", "linie"))
+                .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder(
+                        "aria-label=\"Linia 2 spre Piața Cibin\"", "aria-label=\"Linia 11 spre Cartierul Primăverii\"",
+                        "aria-label=\"Linia 11 spre Aumovio\"", "aria-label=\"Linia 11b spre Aeroport\"",
+                        "aria-label=\"Linia 19 spre Marquardt\"", "aria-label=\"Linia 118 spre Gușterița\"")))
+                .andExpect(content().string(containsString("<a href=\"/statie/S_B?ordine=linie\" aria-current=\"page\">După linie</a>")));
+    }
 }

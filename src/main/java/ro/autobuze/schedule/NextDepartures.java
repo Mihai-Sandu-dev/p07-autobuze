@@ -114,6 +114,11 @@ public class NextDepartures {
         return Map.copyOf(colors);
     }
 
+    /** Grupurile ordonate după numărul liniei; încă nu. */
+    public static List<StationBoard.Group> byLine(List<StationBoard.Group> groups) {
+        throw new UnsupportedOperationException("încă nu");
+    }
+
     /**
      * Grupurile pe linie + capăt, cu primele 3 plecări, ordonate după prima plecare.
      * {@code departures} vine în ordinea orei ({@link Departures#between}).
