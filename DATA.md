@@ -188,7 +188,17 @@ oprire (pe Tursib, 10 s; toate cele 93.218 opriri au sosirea diferită de plecar
 | 22:30 (3 în fereastra scurtă) | 9 ms | 86 ms, maxim 291 ms |
 | 23:30 (sub 3: revenire la fereastra completă; al treilea e a doua zi, 05:30) | 42 ms | 195 ms, maxim 403 ms |
 
-Pe live: de completat după deploy.
+**Măsurat pe live** (Render gratuit → Neon, deploy `ee5434d`), `GET /api/planificator?de=1054&la=4181&data=2026-12-02&ora=…`,
+10 cereri calde după 4, `curl -w %{time_starttransfer}` din WSL, 29.11.2026, 21:23. Itinerariile sunt cele de mai sus:
+
+| Live, Casa Armatei → Turnișor | Mediana | Maxim | Minim | Peste 1 s |
+|---|---:|---:|---:|---:|
+| 08:00 (fereastra scurtă) | **394 ms** | 492 ms | 292 ms | 0 din 10 |
+| 23:30 (revenire la fereastra completă) | 589 ms | 893 ms | 486 ms | 0 din 10 |
+
+Cerința din fișă (sub 1 s, rută cu transfer între 2 stații reale) e îndeplinită în ambele cazuri. Ținta stabilită
+de autor (mediana sub 500 ms, niciuna peste 1 s) e atinsă pe cazul măsurat de la început (08:00). Seara, cu
+revenire, mediana e 589 ms: sub 1 s, dar peste 500 ms. Prima cerere după o pauză: 0,73–0,79 s.
 
 **Transferul pe aceeași linie, în sens invers.** Pe Metro → Turnișor, planificatorul trimite călătorul o stație
 mai departe pe linia 11 (până la Lidl), unde trece strada și ia tot linia 11, în sens invers, înapoi prin Metro

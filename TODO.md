@@ -94,7 +94,7 @@
 
 ## Livrare · jo 03.12
 
-- [ ] **12. (lu 30.11) Twist 3: planificatorul** cu maxim un transfer (stații comune sau ≤ 150 m), sub 1 s,
+- [x] **12. (lu 30.11) Twist 3: planificatorul** cu maxim un transfer (stații comune sau ≤ 150 m), sub 1 s,
       teste pe mini-feed (D-002, D-012, D-013, D-033)
   - [x] `stop_transfers` precalculat la import (D-063, V4); `TripPlanner`, `Itineraries`, `/planificator` și
         `/api/planificator` (D-064, D-065, C-004); „Planificator” în antet
@@ -103,7 +103,7 @@
   - [x] Sub 1 s local pe 3 perechi reale (29–69 ms, DATA.md → Planificatorul)
   - [x] Perechea pentru demo: Casa Armatei → Turnișor (DATA.md → Planificatorul)
   - [x] Măsurat pe live (29.11.2026): mediana 993 ms, maxim 1.496 ms, 4 din 10 peste 1 s (DATA.md → Planificatorul)
-  - [ ] Sub 1 s pe live, sigur: încă nu (mai puține drumuri până la Neon; de propus prin `/plan`)
+  - [x] Sub 1 s pe live, sigur: fereastra scurtă (29.11.2026, `ee5434d`), vezi mai jos
 - [ ] **13. (ma 01.12) Abateri raportate și admin** (D-009, D-016, D-017, D-021, D-025, D-028, D-035, D-036)
   - [ ] Rapoartele de abatere și media pe intervale orare
   - [ ] Seed-ul din observațiile de teren (tabelul de corespondență: Q-020)
@@ -131,8 +131,8 @@
         (era 993), 7 din 10 peste 1 s: ținta **neatinsă**; cauza: 0,1 CPU și rândurile procesate (DATA.md)
   - [x] Fereastra scurtă (3 h, cu revenire la fereastra completă sub 3 itinerarii): local cu 0,1 CPU, 81 ms
         la 08:00 și 195 ms la 23:30 (revenire); `TripPlannerIT` (+2), testele vechi neschimbate
-  - [ ] Măsurat pe live după deploy: Casa Armatei → Turnișor la 08:00 și la 23:30 (revenire); ținta: mediana
-        sub 500 ms, niciuna din 10 peste 1 s; apoi bifat punctul 12
+  - [x] Măsurat pe live (`ee5434d`, 29.11.2026): 08:00 mediana 394 ms, maxim 492 ms; 23:30 (revenire) mediana
+        589 ms, maxim 893 ms; niciuna din 20 peste 1 s (DATA.md → Planificatorul)
 - [ ] Gruparea stațiilor cu nume numerotat (ex. „Aeroport 1” + „Aeroport 2”) la ≤ 150 m. Pe feed-ul real, D-031
       nu unește nimic: cele două părți ale drumului au nume diferite (DATA.md → Stațiile pe hartă). Nu e cerută
       de fișă; o regulă nouă de grupare ar schimba D-031 (PROPOSAL, prin `/plan`).
