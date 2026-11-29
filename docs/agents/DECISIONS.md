@@ -80,5 +80,6 @@
 - D-053 · Leaflet se servește din fișiere copiate în `static/vendor/leaflet/`
 - D-055 · Primul admin: la fiecare pornire, contul cu `ADMIN_EMAIL` primește rolul ADMIN și parola din `ADMIN_PASSWORD`
 - D-058 · Rutele: public totul, în afară de `/favorite/**` (login) și `/admin/**` (ADMIN); `/admin/import` doar cu token
+- D-066 · Datele care nu se schimbă într-o versiune de feed stau în memorie, golite la fiecare import
 
 ---

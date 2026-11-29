@@ -17,7 +17,7 @@
 - **Rejected:** sărbători deduse doar din excepțiile din calendar_dates.txt.
 - **Evidence:** interviul de scope, 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-25
+- **Confirmed:** 2026-11-29
 
 ## D-018 · Următoarele plecări: primele 3 pe fiecare linie și sens, completate cu ziua următoare
 - **Status:** approved

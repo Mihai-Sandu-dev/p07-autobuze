@@ -117,3 +117,13 @@
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 10, 2026-11-26
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-29
+
+## D-066 · Datele care nu se schimbă într-o versiune de feed stau în memorie, golite la fiecare import
+- **Status:** approved
+- **Date:** 2026-11-29
+- **Rule:** Stațiile (`Stations`, `StationDirectory.all`), perioada de valabilitate și culorile liniilor stau în memorie, per `feed_version_id`, și se golesc la fiecare import reușit (evenimentul `FeedImported`). Sărbătorile legale (D-015) se citesc o dată pe pornire: se schimbă doar prin migrare. Fără framework de cache (o clasă mică, `PerFeedVersion`).
+- **Why:** Pe live, cererile treceau de prag din cauza drumurilor până la Neon (DATA.md → Performanță, Planificatorul): 17 interogări la planificator, 13 la pagina de stație.
+- **Rejected:** Spring Cache / Caffeine (dependență și configurare pentru câteva valori); cheia `(id, imported_at)` (schimba semnătura `activeFeedVersion()` în 6 locuri).
+- **Evidence:** planul „mai puține drumuri până la Neon”, aprobat de autor 2026-11-29
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-29
