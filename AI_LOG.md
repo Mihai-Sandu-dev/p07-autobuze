@@ -23,7 +23,12 @@
 **Ce am făcut cu răspunsul**
 - Am ales: perechile de transfer precalculate în DB (D-063); fără itinerarii dominate (D-064); pagină randată pe
   server plus JSON (D-065, C-004); nume potrivite fără diacritice.
-- Am aprobat înlocuirea aserțiunii din `MapControllerIT`.
+- Am aprobat înlocuirea aserțiunii din `MapControllerIT` (antetul fără „Planificator”): era scrisă când pagina nu
+  exista și se schimbă odată cu D-065, care pune „Planificator” în antet.
+- Am ales perechea pentru demo: Casa Armatei → Turnișor. Transferul pe aceeași linie în sens invers (Metro → Lidl →
+  linia 11 înapoi) rămâne: e corect după feed, explicat în DATA.md.
+- **Am cerut eu un mesaj separat pentru oră:** „Scrie ora în formatul HH:MM.”, adăugat în D-065, cu test în
+  `PlannerControllerIT`.
 
 ## 2026-11-29 · „Acasă” cu favoritele strânse, D-062
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/acasa-restrans`.

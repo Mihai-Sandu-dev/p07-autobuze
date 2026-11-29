@@ -134,4 +134,13 @@ calde după 3 de încălzire, `curl -w %{time_starttransfer}`, 29.11.2026):
 | Zidul Cetății → Teatru | 2 până la Aida, 76 m pe jos până la Poliție, 2 până la Teatru (08:03 → 08:11) | 69 ms | 74 ms |
 | Metro → Turnișor | 11 până la Lidl, 13 m pe jos, 11 în sens invers până la Turnișor (08:02 → 08:09) | 29 ms | 31 ms |
 
-Perechea pentru demo și măsurarea pe live (Render → Neon): de completat după alegerea autorului și după deploy.
+**Perechea pentru demo: Casa Armatei → Turnișor** (aleasă de autor, 29.11.2026): transfer între două linii
+diferite, în aceeași stație (7 până la A. Șaguna, apoi 19). Măsurarea pe live (Render → Neon): de completat după deploy.
+
+**Transferul pe aceeași linie, în sens invers.** Pe Metro → Turnișor, planificatorul trimite călătorul o stație
+mai departe pe linia 11 (până la Lidl), unde trece strada și ia tot linia 11, în sens invers, înapoi prin Metro
+spre Turnișor. E corect după feed: stația „Metro” are în `stops.txt` un singur rând (`4119`), pe sensul spre
+AUMOVIO; rândul de pe celălalt sens are alt nume, deci nu e în aceeași stație (D-031) și nu e o plecare din
+„Metro”. Linia 11 nu se termină la Lidl (capetele ei sunt Cartierul Primăverii, AUMOVIO, Aeroport și
+IFM-Bilstein). Sosirea e cea mai devreme posibilă (D-064), deci itinerariul rămâne așa (decizia autorului, 29.11.2026).
+La fel, pe Zidul Cetății → Teatru: linia 2 până la Aida, apoi linia 2 înapoi de la Poliție.
