@@ -19,7 +19,7 @@ import ro.autobuze.schedule.StationBoard;
 /**
  * Pagina de stație (DS-autobuze-statie), randată pe server, și aceleași date în JSON (C-002, D-050).
  * Ora curentă e cea de pe ceas, în Europe/Bucharest (D-047). Pentru utilizatorul logat, butonul de
- * favorită și, după a 11-a, mesajul limitei (D-057).
+ * favorită și, după a 11-a, mesajul limitei (D-062).
  */
 @Controller
 class StationController {

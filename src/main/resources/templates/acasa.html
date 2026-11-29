@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="ro" xmlns:th="http://www.thymeleaf.org">
-<!-- DS-autobuze-acasa (mock aprobat): „/” pentru utilizatorul logat (D-022). Pentru fiecare favorită, ordonate
-     după nume, următoarea plecare din fiecare grup linie + capăt (D-018, D-051, D-057), randat pe server (D-050);
-     dedesubt, harta favoritelor (static/js/harta-mini.js). -->
+<!-- DS-autobuze-acasa (mock aprobat): „/” pentru utilizatorul logat (D-022). Fiecare favorită, ordonate după
+     nume, e strânsă (D-062): în rând, numele (link) și cea mai apropiată plecare; desfăcută (elementul details, fără JS),
+     următoarea plecare din fiecare grup linie + capăt (D-018, D-051), randat pe server (D-050). Linkul stă lângă
+     summary, nu în el; summary acoperă tot rândul cu CSS. Dedesubt, harta favoritelor (static/js/harta-mini.js). -->
 <head th:replace="~{fragments/head :: head('Acasă · Staționar — când vine autobuzul?', null)}"></head>
 <body>
 <header th:replace="~{fragments/antet :: antet('acasa')}"></header>
 <svg class="sprite" aria-hidden="true">
+  <symbol id="i-jos" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-ceas" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-sageata" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
   <symbol id="i-stea" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
@@ -31,29 +33,43 @@
 
   <th:block th:if="${feedImported and !#lists.isEmpty(favorite)}">
     <div class="favorite">
-      <section class="fav" th:each="f : ${favorite}" th:attr="aria-label=${f.name}">
-        <h2 th:if="${f.gone}"><svg class="ic" aria-hidden="true"><use href="#i-stea"/></svg><span th:text="${f.name}">Piața Cibin 3</span></h2>
-        <h2 th:unless="${f.gone}"><svg class="ic" aria-hidden="true"><use href="#i-stea"/></svg><a href="/statie/1051"
-            th:href="@{/statie/{id}(id=${f.stopId})}" th:text="${f.name}">Metro</a></h2>
+      <section class="fav" th:each="f : ${favorite}" th:attr="aria-label=${f.name}" th:with="n=${f.nearest()}">
         <th:block th:if="${f.gone}">
+          <h2><svg class="ic" aria-hidden="true"><use href="#i-stea"/></svg><span th:text="${f.name}">Piața Cibin 3</span></h2>
           <p class="nota">Stația nu mai e în orarul actual Tursib.</p>
           <form action="#" th:action="@{/favorite/{id}/sterge(id=${f.stopId})}" method="post">
             <input type="hidden" name="inapoi" value="/">
             <button class="btn sterge" type="submit">Șterge din favorite</button>
           </form>
         </th:block>
-        <p class="nota" th:if="${!f.gone and #lists.isEmpty(f.groups)}">Nicio plecare azi sau mâine.</p>
-        <ul class="randuri" th:if="${!f.gone and !#lists.isEmpty(f.groups)}">
-          <li th:each="g : ${f.groups}" th:with="d=${g.departures[0]}">
-            <span class="eticheta" th:classappend="${g.color == 'FFFFFF'} ? 'fara-culoare'"
-                  th:style="${'background: #' + g.color + '; color: #' + g.textColor}" th:text="${g.line}">11</span>
-            <span class="sens"><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg><span class="sr">spre </span><span
-                th:text="${g.headsign}">Aumovio</span></span>
-            <span class="cand-ora"><span class="sr">Următoarea plecare: </span><span class="ora" th:text="${d.time}">16:43</span>
+        <th:block th:unless="${f.gone}">
+          <div class="fav-cap">
+            <h2><svg class="ic" aria-hidden="true"><use href="#i-stea"/></svg><a href="/statie/1051"
+                th:href="@{/statie/{id}(id=${f.stopId})}" th:text="${f.name}">Metro</a></h2>
+            <p class="nota" th:if="${n == null}">Nicio plecare azi sau mâine.</p>
+            <p class="prima" th:if="${n != null}" th:with="d=${n.departures[0]}"><span class="sr">Cea mai apropiată plecare: linia </span><span
+                class="eticheta" th:classappend="${n.color == 'FFFFFF'} ? 'fara-culoare'"
+                th:style="${'background: #' + n.color + '; color: #' + n.textColor}" th:text="${n.line}">11</span>
+              <span class="cand-ora"><span class="ora" th:text="${d.time}">16:43</span>
               <span class="cand" th:if="${d.tomorrow}"><span class="chip-maine">mâine</span></span>
-              <span class="cand" th:unless="${d.tomorrow}" th:text="${d.untilText()}">în 3 min</span></span>
-          </li>
-        </ul>
+              <span class="cand" th:unless="${d.tomorrow}" th:text="${d.untilText()}">în 3 min</span></span></p>
+            <svg class="ic chevron" th:if="${n != null}" aria-hidden="true"><use href="#i-jos"/></svg>
+          </div>
+          <details class="fav-plecari" th:if="${n != null}">
+            <summary><span class="sr" th:text="${'Toate plecările din ' + f.name}">Toate plecările din Metro</span></summary>
+            <ul class="randuri">
+              <li th:each="g : ${f.groups}" th:with="d=${g.departures[0]}">
+                <span class="eticheta" th:classappend="${g.color == 'FFFFFF'} ? 'fara-culoare'"
+                      th:style="${'background: #' + g.color + '; color: #' + g.textColor}" th:text="${g.line}">11</span>
+                <span class="sens"><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg><span class="sr">spre </span><span
+                    th:text="${g.headsign}">Aumovio</span></span>
+                <span class="cand-ora"><span class="sr">Următoarea plecare: </span><span class="ora" th:text="${d.time}">16:43</span>
+                  <span class="cand" th:if="${d.tomorrow}"><span class="chip-maine">mâine</span></span>
+                  <span class="cand" th:unless="${d.tomorrow}" th:text="${d.untilText()}">în 3 min</span></span>
+              </li>
+            </ul>
+          </details>
+        </th:block>
       </section>
     </div>
 

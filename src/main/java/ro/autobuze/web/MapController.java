@@ -27,7 +27,7 @@ import ro.autobuze.schedule.StationDirectory;
 /**
  * Pagina hărții (DS-autobuze-harta) la „/” și la „/harta” (D-022, D-030) și stațiile ei în JSON
  * (C-003). Pagina își citește stațiile din API în browser; căutarea se face acolo (D-054).
- * Utilizatorul logat vede la „/” pagina „Acasă” (DS-autobuze-acasa, D-022, D-057).
+ * Utilizatorul logat vede la „/” pagina „Acasă” (DS-autobuze-acasa, D-022, D-062).
  */
 @Controller
 class MapController {
@@ -46,6 +46,11 @@ class MapController {
      */
     record HomeStation(String stopId, String name, boolean gone, StationBoard.Station station,
             List<StationBoard.Group> groups) {
+
+        /** Grupul cu cea mai apropiată plecare, pentru rândul strâns (D-062); null fără grupuri. */
+        public StationBoard.Group nearest() {
+            return groups.stream().min(Comparator.comparing(g -> g.departures().get(0).at())).orElse(null);
+        }
     }
 
     private static final Comparator<HomeStation> BY_NAME =

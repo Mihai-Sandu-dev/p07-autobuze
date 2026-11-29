@@ -1,5 +1,5 @@
 // Hărțile mici, fără zoom și fără tragere, pe tile-uri OSM (D-005): pe pagina de stație, stația
-// (data-lat, data-lon, din C-002); pe „Acasă”, favoritele (data-puncte: [[lat, lon], ...], D-057);
+// (data-lat, data-lon, din C-002); pe „Acasă”, favoritele (data-puncte: [[lat, lon], ...], D-062);
 // pe pagina de linie, traseele (data-trasee) și stațiile (data-statii), D-060, cu zoom și tragere.
 // Coordonatele vin randate pe server; harta stă într-un link spre harta mare, deci atribuirea e text simplu.
 (function () {

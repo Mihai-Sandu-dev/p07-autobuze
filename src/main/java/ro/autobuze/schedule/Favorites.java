@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 
 /**
  * Stațiile favorite ale unui utilizator (D-020, D-044): cheia stabilă a unui rând al stației
- * ({@code stop_key} = {@code stop_id}, Q-019), fără legătură cu o versiune de feed; cel mult 10 (D-057).
+ * ({@code stop_key} = {@code stop_id}, Q-019), fără legătură cu o versiune de feed; cel mult 10 (D-062).
  * Utilizatorul e cel autentificat, după email.
  */
 @Repository
@@ -47,7 +47,7 @@ public class Favorites {
                 new MapSqlParameterSource("email", email).addValue("keys", keys), Boolean.class));
     }
 
-    /** Adaugă cheia; nimic dacă e deja acolo sau dacă utilizatorul are deja 10 (D-057). */
+    /** Adaugă cheia; nimic dacă e deja acolo sau dacă utilizatorul are deja 10 (D-062). */
     public Added add(String email, String key) {
         int rows = jdbc.update(ADD, new MapSqlParameterSource("email", email).addValue("key", key)
                 .addValue("limit", LIMIT));

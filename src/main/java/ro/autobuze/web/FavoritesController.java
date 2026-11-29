@@ -19,7 +19,7 @@ import ro.autobuze.security.ReturnTo;
 
 /**
  * Butonul de favorită de pe pagina de stație (DS-autobuze-statie), cu formulare POST și CSRF (D-058).
- * Se salvează primul {@code stop_id} al stației (D-044); cel mult 10 (D-057).
+ * Se salvează primul {@code stop_id} al stației (D-044); cel mult 10 (D-062).
  */
 @Controller
 @RequestMapping("/favorite")
