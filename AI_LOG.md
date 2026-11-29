@@ -3,6 +3,24 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-29 · Mai puține drumuri până la Neon, D-066
+**Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `perf/neon-drumuri`.
+
+**Ce am cerut**
+- Pe live, planificatorul avea mediana 993 ms (4 din 10 cereri peste 1 s). `/plan` pentru: serviciile pe toate
+  zilele într-o interogare, cursele de plecare și de sosire câte o interogare, stațiile și perioada de valabilitate
+  în memorie per versiune; dacă e simplu, la fel la pagina de stație. Ținta: mediana pe live sub 500 ms, niciuna
+  din 10 cereri calde peste 1 s. Testele existente, fără aserțiuni schimbate. Apoi `/build`.
+
+**Ce am primit**
+- Numărătoarea: 17 interogări la planificator, 13 la pagina de stație. Planul cu 5 și 4; D-066 ca PROPOSAL, cu
+  culorile liniilor și sărbătorile în plus față de lista mea.
+- Testele întâi; codul; `./mvnw verify` cu 157 de teste IT trecute, 0 linii șterse din teste. Local, timpii
+  rămân aproape aceiași (câștigul e în drumurile până la Neon).
+
+**Ce am făcut cu răspunsul**
+- Am aprobat planul și D-066, inclusiv culorile și sărbătorile. Deploy-ul îl fac eu; măsurarea pe live, după.
+
 ## 2026-11-29 · Planificatorul (punctul 12), D-063–D-065, C-004
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/planificator`.
 

@@ -97,7 +97,21 @@ gratuit Render. Cererile „la rece” (Render adormit ~1 min, Neon adormit) nu 
 Pe live, cererea **trece de 300 ms** (mediana 438 ms). Diferența față de local (16 ms) nu vine din
 interogări (pragul, (a)), ci din cele 13 drumuri până la Neon și din cei 0,1 CPU ai planului gratuit:
 doar drumul până la Render, fără aplicație, a durat 108 ms (`GET /`, aceeași sesiune). Nu s-a
-optimizat acum (decizia autorului, 2026-11-25); comasarea interogărilor e o temă separată în TODO.
+optimizat atunci (decizia autorului, 2026-11-25).
+
+**După comasare (D-066, 29.11.2026).** O cerere face **4 interogări** în loc de 13: versiunea activă,
+serviciile pe toate zilele, plecările pe toate zilele (o singură interogare, cu zilele ca `values`) și
+ultimele opriri (D-048). Stația, culorile liniilor și sărbătorile legale stau în memorie, per versiune de
+feed, golite la fiecare import. Numărat cu `log_statement = all` pe Postgres-ul din Compose, după o cerere de
+încălzire. Planificatorul: 5 în loc de 17. Interogările noi sunt în
+[`docs/perf/next-departures.sql`](docs/perf/next-departures.sql) (cele de mai sus, 13, sunt în istoricul git).
+
+| Unde | Suma „Execution Time” (4 interogări) | Cererea întreagă (mediana / maxim) | Cum |
+|---|---:|---:|---|
+| Local, `GET /api/statii/1051/plecari` | 4,8–5,7 ms (3 rulări) | 15 ms / 17 ms | `psql` pe fișierul de mai sus; 10 cereri calde, 29.11.2026 |
+| Live (Render gratuit → Neon) | — | de completat după deploy | |
+
+Plecările folosesc în continuare indexul `stop_times_stop_departure` (Bitmap Index Scan, 1.730 de rânduri).
 
 ## Probleme găsite
 <!-- se completează la import -->
@@ -147,8 +161,10 @@ după 4 de încălzire (prima: 2,2 s), `curl -w %{time_starttransfer}` din WSL, 
 
 Itinerariile sunt aceleași ca local. Doar drumul până la Render (`GET /`, aceeași sesiune) a durat 95 ms.
 Mediana e **la limita** cerinței de 1 s, iar 4 cereri din 10 trec de ea. Ca la „următoarele plecări”, diferența
-față de local (56 ms) vine din drumurile până la Neon (~17 interogări pe cerere: 3 zile de serviciu × 3, plus
+față de local (56 ms) vine din drumurile până la Neon (17 interogări pe cerere: 3 zile de serviciu × 3, plus
 stațiile, calendarul, perechile) și din cei 0,1 CPU ai planului gratuit Render, nu din interogări (~4 ms fiecare).
+După comasare (D-066): 5 interogări pe cerere; local, mediana 58 ms (maxim 65 ms), aceeași cerere, 29.11.2026.
+Pe live: de completat după deploy.
 
 **Transferul pe aceeași linie, în sens invers.** Pe Metro → Turnișor, planificatorul trimite călătorul o stație
 mai departe pe linia 11 (până la Lidl), unde trece strada și ia tot linia 11, în sens invers, înapoi prin Metro

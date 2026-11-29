@@ -53,8 +53,11 @@ Pagina de stație (construită): browser → `GET /statie/{stopId}` (sau `/api/s
 `StationController` cu ora din `Clock` → `NextDepartures.at`: eticheta zilei, versiunea activă,
 `Stations.of` (rândurile cu același nume la ≤ 150 m), `Departures.between` de acum până la sfârșitul
 zilei de mâine, scoaterea curselor care se termină în stație (ultimul `stop_sequence`), culorile
-liniilor, gruparea pe linie + capăt cu primele 3 → `statie.html` sau JSON. 13 interogări pe cerere
-(DATA.md → Performanță).
+liniilor, gruparea pe linie + capăt cu primele 3 → `statie.html` sau JSON. 4 interogări pe cerere
+(D-066): versiunea activă, serviciile pe toate zilele (`ServiceCalendar.activeServices(fv, from, to)`), plecările
+pe toate zilele (`ServiceDays` → un `values` cu zi, fereastră și serviciu), ultimele opriri; stația, culorile,
+perioada de valabilitate și sărbătorile stau în memorie (`PerFeedVersion`), golite la `FeedImported`
+(DATA.md → Performanță). Planificatorul: 5 interogări pe cerere.
 
 Plan, din deciziile aprobate:
 1. **Import (construit):** `import.yml` → `POST /admin/import` (token) → `GtfsImportService` pe un fir separat: descarcă arhiva într-un fișier temporar, calculează SHA-256; același checksum ca versiunea activă → `UNCHANGED`, fără versiune nouă. Altfel, într-o tranzacție: rând nou în `feed_versions`, fișierele în ordinea cheilor străine (agency → stops → routes → calendar → calendar_dates → shapes → trips → stop_times), fiecare printr-un singur `COPY ... FROM STDIN`, activarea, ștergerea versiunilor mai vechi decât cea anterioară, `ANALYZE`. Orice eroare → rollback, starea `FAILED`, versiunea activă rămâne. Starea e în memorie; workflow-ul o întreabă la fiecare minut. Raportul de diferențe (D-003): încă nu.

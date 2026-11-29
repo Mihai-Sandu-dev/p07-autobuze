@@ -125,6 +125,10 @@
       `NextDeparturesTest`. Îl scrie autorul, ca pregătire pentru modificarea surpriză.
 - [ ] Comasarea interogărilor pentru „următoarele plecări” (cererea pe live: mediana 438 ms; 13 drumuri până
       la Neon pe cerere, DATA.md → Performanță). De propus prin `/plan`; nu e cerința de 300 ms, care e pe interogare.
+  - [x] Comasat (D-066, 29.11.2026): 4 interogări pe cerere în loc de 13 (planificatorul: 5 în loc de 17);
+        `ServiceDays`, `PerFeedVersion`, `FeedImported`; testele vechi neschimbate, 4 noi IT + `PerFeedVersionTest` (3)
+  - [ ] Măsurat pe live după deploy: pagina de stație (1051) și planificatorul (Casa Armatei → Turnișor),
+        ținta planificatorului: mediana sub 500 ms, niciuna din 10 cereri calde peste 1 s
 - [ ] Gruparea stațiilor cu nume numerotat (ex. „Aeroport 1” + „Aeroport 2”) la ≤ 150 m. Pe feed-ul real, D-031
       nu unește nimic: cele două părți ale drumului au nume diferite (DATA.md → Stațiile pe hartă). Nu e cerută
       de fișă; o regulă nouă de grupare ar schimba D-031 (PROPOSAL, prin `/plan`).
