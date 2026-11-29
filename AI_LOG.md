@@ -3,6 +3,20 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · Lista adminului și „După linie” pe pagina de stație
+**Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/ordine-linie`.
+
+**Ce am cerut**
+- Două schimbări mici, fără `/plan`: pe /admin, același aranjament al rapoartelor la 360 și 1280 px, cu „Șterge” mai
+  mic, secundar; pe pagina de stație, comutatorul „După oră” | „După linie” (sortare numerică, „11b” după 11).
+
+**Ce am primit**
+- Verificarea că D-018 și D-051 nu fixează ordinea grupurilor (deci fără PROPOSAL); teste întâi (unitar + IT); codul,
+  mock-urile actualizate, screenshot-urile. JSON-ul paginii de stație (C-002) rămâne în ordinea orei.
+
+**Ce am făcut cu răspunsul**
+- Am cerut merge și push după teste.
+
 ## 2026-11-29 · Abateri raportate și admin (punctul 13), D-067–D-069
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/abateri-admin`.
 
