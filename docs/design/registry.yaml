@@ -46,7 +46,7 @@ designs:
     source: src/main/resources/templates/linie.html  # + LineController, schedule/Lines
     screenshots: [screens/DS-autobuze-linie.light.360.png, screens/DS-autobuze-linie.light.1280.png, screens/DS-autobuze-linie.dark.360.png, screens/DS-autobuze-linie.dark.1280.png]
     design_ref: mocks/DS-autobuze-linie.html
-    status: implemented  # punctul 11, 2026-11-26; harta cu zoom și tragere (fără rotiță) și traseul cu contur, 2026-11-26; fără abaterile medii (punctul 13)
+    status: implemented  # punctul 11, 2026-11-26; harta cu zoom și tragere (fără rotiță) și traseul cu contur, 2026-11-26; abaterile raportate (D-016, D-035), punctul 13, 2026-11-29
   - id: DS-autobuze-planificator
     kind: screen
     note: "de la stația A la B, acum sau la o oră dată; primele 3 itinerarii (D-002, D-012, D-013)"
@@ -57,10 +57,10 @@ designs:
   - id: DS-autobuze-raport-abatere
     kind: screen
     note: "formularul de raport, deschis din pagina de stație — plecarea aleasă din ultimele 60 de minute + ora reală (D-017, D-028, D-036, D-069)"
-    source: none
-    screenshots: []
+    source: src/main/resources/templates/raport.html  # + ReportController; butonul din statie.html
+    screenshots: [screens/DS-autobuze-raport-abatere.light.360.png, screens/DS-autobuze-raport-abatere.light.1280.png, screens/DS-autobuze-raport-abatere.dark.360.png, screens/DS-autobuze-raport-abatere.dark.1280.png]
     design_ref: mocks/DS-autobuze-raport-abatere.html
-    status: approved  # punctul 13, confirmat de autor 2026-11-29
+    status: implemented  # punctul 13, 2026-11-29
   - id: DS-autobuze-login
     kind: screen
     note: "autentificare cu email și parolă (D-011)"
@@ -78,10 +78,10 @@ designs:
   - id: DS-autobuze-admin
     kind: screen
     note: "/admin, doar ADMIN — importul (stare + buton, D-019, D-038), diferențele față de versiunea anterioară (D-003, D-068), rapoartele de abatere cu ștergere (D-045); înlocuiește admin-import, admin-diferente, admin-rapoarte (punctul 13)"
-    source: none
-    screenshots: []
+    source: src/main/resources/templates/admin.html  # + AdminController, schedule/FeedDiff, schedule/Deviations
+    screenshots: [screens/DS-autobuze-admin.light.360.png, screens/DS-autobuze-admin.light.1280.png, screens/DS-autobuze-admin.dark.360.png, screens/DS-autobuze-admin.dark.1280.png]
     design_ref: mocks/DS-autobuze-admin.html
-    status: approved  # punctul 13, confirmat de autor 2026-11-29
+    status: implemented  # punctul 13, 2026-11-29; starea „Fără import” (după pornirea aplicației) nu era în mock
   - id: DS-autobuze-eroare
     kind: screen
     note: "pagina comună pentru 403, 404 și 500 — mesaj pentru om și următorul pas, fără detalii tehnice"

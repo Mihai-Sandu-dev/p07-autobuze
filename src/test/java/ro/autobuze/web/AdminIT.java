@@ -160,4 +160,23 @@ class AdminIT {
         mvc.perform(post("/admin/rapoarte/" + id + "/sterge").with(csrf()).with(user("ana@exemplu.ro").roles("USER")))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void theHeadsignIsThatOfTheTripAtTheReportedTime() throws Exception {
+        // Linia 2, sensul 0, din Turnul Sfatului: 07:15 (T2_LV) și 23:50 (T2_NOAPTE) merg spre „Piața Cibin”; o
+        // variantă cu T2_NOAPTE spre „Depou” arată că se ia capătul cursei de la ora raportului, nu cel mai des.
+        FEED.serve(MiniFeed.zip(Map.of("trips.txt", MiniFeed.file("trips.txt")
+                .replace("R2,LV,T2_NOAPTE,Piața Cibin,0,", "R2,LV,T2_NOAPTE,Depou,0,")
+                .replace("R2,DUM,T2_DUM_NOAPTE,Piața Cibin,0,", "R2,DUM,T2_DUM_NOAPTE,Depou,0,"))));
+        importer.importNow();
+        TestUsers.create(jdbc, REPORTER, "USER");
+        jdbc.update("""
+                insert into deviation_reports (source, user_id, route_short_name, stop_key, direction_id, service_date,
+                    feed_time_sec, actual_time_sec, deviation_min)
+                select 'utilizator', id, '2', 'S_B', 0, date '2026-11-25', 26100, 26400, 5 from users where email = ?""",
+                REPORTER);
+
+        mvc.perform(get("/admin").with(ADMIN))
+                .andExpect(content().string(containsString("25.11 · linia 2 spre Piața Cibin · Turnul Sfatului · 07:15 → 07:20")));
+    }
 }

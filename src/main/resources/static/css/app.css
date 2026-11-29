@@ -451,6 +451,8 @@ table.medii { border-collapse: collapse; width: 100%; font: var(--text-sm) var(-
 .rapoarte li:first-child { border-top: 0; }
 .ultimele .abatere, .rapoarte .abatere { font: 700 var(--text-md) var(--font-mono); min-width: 3.5em; }
 .ultimele .text, .rapoarte .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* Pe ecran îngust, textul raportului ia primul rând; sursa și „Șterge” trec dedesubt */
+.rapoarte .text { flex: 1 1 14em; }
 .sursa {
   font: 600 var(--text-xs) var(--font-text); color: var(--color-text-muted); border: 1px solid var(--color-border);
   border-radius: var(--radius-pill); padding: 0 var(--space-2);

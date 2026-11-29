@@ -3,6 +3,26 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-29 · Abateri raportate și admin (punctul 13), D-067–D-069
+**Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/abateri-admin`.
+
+**Ce am cerut**
+- `/plan` pentru punctul 13, cât mai mic: raportul de abatere de pe pagina de stație, media pe ore pe pagina de linie,
+  seed-ul de teren, pagina de admin (import, diferențe, moderare). Apoi `/build`.
+
+**Ce am primit**
+- Patru întrebări: cine completează tabelul de corespondență (Q-020), cum intră seed-ul, ce e un „traseu schimbat”,
+  ce validează serverul. Planul, cu D-058 schimbat (`/raport/**`) și D-067–D-069.
+- Pasul 0: tabelul precompletat din feed (18 din 20 de observații potrivite la minut; linia 21 lăsată mie) și 3 mock-uri.
+- Testele întâi, apoi codul; o aserțiune veche în conflict cu planul, adusă mie înainte de schimbare; un defect găsit
+  în screenshot-uri (capătul greșit în lista adminului), cu test care îl reproduce, apoi reparat.
+
+**Ce am făcut cu răspunsul**
+- **Am corectat riscurile planului:** traseele schimbate nu se taie din raportul de diferențe (cerință din fișă).
+- Am ales sensul 1 („AEROPORT”) pentru linia 21 și am păstrat observațiile neschimbate; discrepanța de ore e notată
+  în FIELD.md și DATA.md. Am confirmat tabelul și mock-urile.
+- Am aprobat înlocuirea aserțiunii din `LineControllerIT` („fără abateri”), care se schimbă odată cu D-035.
+
 ## 2026-11-29 · Măsurarea pe live, „Ieșire” roșu, fereastra scurtă a planificatorului
 **Unealta:** Claude Code (model Claude Opus 5.5), pe `main` și pe branch-urile `fix/iesire-rosu` și `perf/fereastra-scurta`.
 

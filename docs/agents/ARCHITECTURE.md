@@ -35,6 +35,7 @@ pe Render, din `Dockerfile`, și baza pe Neon (D-037).
 | favorite și „Acasă” | `src/main/java/ro/autobuze/schedule/Favorites.java`, `web/FavoritesController.java`, `templates/acasa.html` | favoritele (maxim 10, D-062) cu formulare POST pe pagina de stație; „/” pentru cine e logat: fiecare favorită strânsă (`<details>`), cu cea mai apropiată plecare în rând (`HomeStation.nearest()`) și, desfăcută, următoarea plecare pe grup din `NextDepartures`; dedesubt, harta lor (D-022, D-062) | orar, db |
 | pagina de linie | `src/main/java/ro/autobuze/schedule/Lines.java`, `LinePage.java`, `web/LineController.java`, `templates/linie.html` | `GET /linie/{route_short_name}` (D-060): pentru fiecare sens, traseul cel mai des, stațiile și shape-ul; orarul din prima stație pe rânduri de oră, din următoarea zi lucrătoare, sâmbătă și duminică (`ServiceCalendar.nextOf` + `activeServices`); harta din `harta-mini.js` | orar, db |
 | planificator | `src/main/java/ro/autobuze/schedule/TripPlanner.java`, `Itineraries.java`, `Plan.java`, `web/PlannerController.java`, `templates/planificator.html`, `static/js/planificator.js` | `GET /planificator` (formular GET randat pe server, D-065) și `GET /api/planificator` (C-004): cel mult un transfer (D-002), perechile din `stop_transfers` (D-063), fereastra până la sfârșitul zilei următoare și fără itinerarii dominate (D-064), validarea datei în perioada feed-ului (`ServiceCalendar.validity`, D-033), numele potrivite fără diacritice (`StationDirectory.byName`) | orar, db |
+| abateri și admin | `src/main/java/ro/autobuze/schedule/Deviations.java`, `FeedDiff.java`, `web/ReportController.java`, `web/AdminController.java`, `templates/raport.html`, `templates/admin.html`, `db/migration/V5__field_seed.sql` | raportul de abatere de pe pagina de stație, doar logat (`/raport`, D-058), validat pe server (D-069); media pe ora din orar și tip de zi și ultimele 20 de rapoarte pe pagina de linie (D-016, D-035); seed-ul de teren (D-067); `/admin` doar ADMIN: importul cu butonul (același `GtfsImportService.start`), diferențele calculate la citire (D-068), ștergerea definitivă (D-045) | orar, import, db |
 | endpoint import | `src/main/java/ro/autobuze/web/ImportController.java` | `POST`/`GET /admin/import` cu token (C-001); importul pe `applicationTaskExecutor` | import |
 | workflow import | `.github/workflows/import.yml` | cron zilnic 01:30 UTC + manual: pornește importul pe live și întreabă starea la fiecare minut | endpoint import |
 | pagini | `src/main/resources/templates/` | Thymeleaf; fragmentele comune `fragments/head`, `antet` (DS-autobuze-antet), `subsol` (DS-autobuze-subsol, D-008) | — |
@@ -71,7 +72,11 @@ Plan, din deciziile aprobate:
    cu sosirea cea mai devreme, căutat în urcările sortate după plecare; apoi fără cele dominate, primele 3 după sosire.
    Căutarea se face întâi pe 3 h de la ora aleasă (cu capătul spre sosire mutat cu D, cea mai mare diferență
    plecare − sosire, D-066); dacă nu ies 3 itinerarii care ajung în fereastră, se reia pe fereastra completă.
-4. **Rapoarte:** D-009, D-028, D-035, D-036.
+4. **Rapoarte (construit):** pagina de stație → „Raportează o abatere” pe grup (logat) → `GET /raport` cu plecările
+   grupului din ultimele 60 de minute (`Departures.between`) → `POST /raport` validează plecarea, ora `HH:MM` și
+   abaterea −30…+120 min față de ora reală cea mai apropiată (D-069) → `deviation_reports` → înapoi pe pagina stației.
+   Pagina de linie citește `Deviations.forLine`: media pe ora din orar și tipul zilei de serviciu (D-061), ultimele 20.
+   Adminul: `/admin` (import, `FeedDiff.latest`, toate rapoartele, ștergere).
 
 ## State and storage
 | What | Where | Owner | Notes |

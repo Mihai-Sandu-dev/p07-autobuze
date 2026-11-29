@@ -157,7 +157,8 @@ erDiagram
 - **Perechile de transfer (D-063, V4).** `stop_transfers`: rândurile din `stops` la cel mult 150 m,
   inclusiv fiecare rând cu el însuși (0 m), precalculate la import pentru planificator. Aparțin
   versiunii de feed: se refac la fiecare versiune nouă și se șterg în cascadă cu ea.
-- **Ce nu e încă în schemă:** tabelul de corespondență teren → feed (Q-020), raportul de
-  diferențe (D-003).
+- **Seed-ul de teren (D-067, V5).** Cele 20 de observații din `field/observations.csv` sunt rânduri în
+  `deviation_reports` cu sursa „teren”, legate de feed prin `field/corespondenta.csv` (fișier, nu tabel).
+- **Raportul de diferențe (D-068)** nu are tabel: se calculează la citire din versiunea activă și cea anterioară.
 - **Termenii:** `stops` = rânduri din `stops.txt` (o stație le grupează), `routes` = linii,
   `trips` = curse, `stop_times` = plecări (CONTEXT.md).

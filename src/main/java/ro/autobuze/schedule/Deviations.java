@@ -56,15 +56,22 @@ public class Deviations {
             select 'utilizator', id, :line, :stop, :direction, :date, :feed, :actual, :deviation
             from users where lower(email) = lower(:email)""";
 
-    /** Rapoartele, cele mai noi primele; capătul = cel mai des al liniei pe sensul raportului, în versiunea activă. */
+    /**
+     * Rapoartele, cele mai noi primele. Capătul, din versiunea activă: al cursei liniei, pe sensul raportului, care
+     * pleacă din stația raportului la minutul din orar; altfel, cel mai des din stația aceea.
+     */
     private static final String ENTRIES = """
             select d.id, d.source, d.route_short_name, d.stop_key, d.service_date, d.feed_time_sec,
                    d.actual_time_sec, d.deviation_min, s.stop_name,
                    (select t.trip_headsign from trips t
                     join routes r on r.feed_version_id = t.feed_version_id and r.route_id = t.route_id
+                    join stop_times st on st.feed_version_id = t.feed_version_id and st.trip_id = t.trip_id
+                                      and st.stop_id = d.stop_key
                     where t.feed_version_id = :fv and r.route_short_name = d.route_short_name
                       and t.direction_id is not distinct from d.direction_id
-                    group by t.trip_headsign order by count(*) desc, t.trip_headsign limit 1) as headsign
+                    group by t.trip_headsign
+                    order by bool_or(st.departure_sec / 60 = d.feed_time_sec / 60) desc, count(*) desc, t.trip_headsign
+                    limit 1) as headsign
             from deviation_reports d
             left join stops s on s.feed_version_id = :fv and s.stop_id = d.stop_key
             where cast(:line as text) is null or d.route_short_name = :line
