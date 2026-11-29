@@ -43,6 +43,18 @@ final class ServiceDays {
         return days;
     }
 
+    /** Aceleași zile, cu fereastra tăiată la {@code until}; zilele rămase fără fereastră ies. */
+    static List<Day> until(List<Day> days, LocalDateTime until) {
+        List<Day> result = new ArrayList<>();
+        for (Day day : days) {
+            long untilSec = Math.min(day.untilSec(), Duration.between(day.date().atStartOfDay(), until).toSeconds());
+            if (untilSec > 0 && day.fromSec() < untilSec) {
+                result.add(new Day(day.date(), day.fromSec(), untilSec, day.services()));
+            }
+        }
+        return result;
+    }
+
     /**
      * Fragmentul {@code (values (zi, de la, până la, serviciu), ...) as v(day, f, u, service_id)}, cu
      * parametrii adăugați în {@code params}; un rând pe zi și serviciu. Se leagă de o cursă cu

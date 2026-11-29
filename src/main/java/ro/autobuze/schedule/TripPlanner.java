@@ -13,9 +13,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
+import ro.autobuze.gtfs.FeedImported;
 
 /**
  * Planificatorul (twist 3): de la o stație la alta, cu cel mult un transfer (D-002, D-012, D-013,
@@ -79,11 +81,15 @@ public class TripPlanner {
             select from_stop_id, to_stop_id, distance_m from stop_transfers
             where feed_version_id = :fv and from_stop_id in (:from) and to_stop_id in (:to)""";
 
+    /** Fereastra scurtă, căutată întâi (D-066); pe Tursib, 3 itinerarii apar de obicei în mai puțin de o oră. */
+    static final int SHORT_WINDOW_HOURS = 3;
+
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.of("ro"));
 
     private final NamedParameterJdbcTemplate jdbc;
     private final ServiceCalendar calendar;
     private final Stations stations;
+    private final PerFeedVersion<Long> maxDwell = new PerFeedVersion<>();
 
     public TripPlanner(NamedParameterJdbcTemplate jdbc, ServiceCalendar calendar, Stations stations) {
         this.jdbc = jdbc;
@@ -116,15 +122,52 @@ public class TripPlanner {
         }
 
         // D-064: de la ora aleasă până la sfârșitul zilei următoare
-        LocalDateTime until = at.toLocalDate().plusDays(2).atStartOfDay();
-        // D-066: o interogare pentru servicii, una pentru plecare și una pentru sosire, pe toate zilele
-        List<ServiceDays.Day> days = ServiceDays.of(calendar, fv, at, until);
-        List<Itineraries.Run> fromOrigin = runs(FROM_ORIGIN, fv, from.stopIds(), days);
+        LocalDateTime end = at.toLocalDate().plusDays(2).atStartOfDay();
+        // Întâi o fereastră scurtă: cele care ajung înainte de capătul ei pleacă și ele în ea, iar tot ce
+        // le-ar ascunde (ajunge la fel sau mai devreme) e citit și el. Deci, dacă sunt 3, sunt exact
+        // primele 3 din fereastra completă. Spre sosire, capătul se mută cu D (cea mai mare diferență
+        // plecare − sosire dintr-o oprire, D-066), fiindcă interogarea filtrează după plecare.
+        LocalDateTime cutoff = at.plusHours(SHORT_WINDOW_HOURS);
+        if (cutoff.isBefore(end)) {
+            LocalDateTime destinationUntil = min(cutoff.plusSeconds(maxDwell(fv)), end);
+            List<Plan.Itinerary> quick = search(fv, from, to, at, cutoff, destinationUntil).stream()
+                    .filter(it -> it.arrival().isBefore(cutoff)).toList();
+            if (quick.size() == Itineraries.LIMIT) {
+                return new Plan(place(from), place(to), at, dayLabel, true, quick);
+            }
+        }
+        // Sub 3: căutarea completă, ca D-064
+        return new Plan(place(from), place(to), at, dayLabel, true, search(fv, from, to, at, end, end));
+    }
+
+    /**
+     * Itinerariile cu prima cursă plecând în {@code [at, originUntil)} și coborârea în stația de sosire
+     * (după ora de plecare din ea) în {@code [at, destinationUntil)}. O interogare pentru servicii, una
+     * pentru plecare, una pentru sosire și una pentru perechi (D-066).
+     */
+    private List<Plan.Itinerary> search(long fv, StationBoard.Station from, StationBoard.Station to,
+            LocalDateTime at, LocalDateTime originUntil, LocalDateTime destinationUntil) {
+        List<ServiceDays.Day> days = ServiceDays.of(calendar, fv, at, destinationUntil);
+        List<Itineraries.Run> fromOrigin = runs(FROM_ORIGIN, fv, from.stopIds(), ServiceDays.until(days, originUntil));
         List<Itineraries.Run> toDestination = runs(TO_DESTINATION, fv, to.stopIds(), days);
         Map<String, Map<String, Double>> walk = transfers(fv, fromOrigin, toDestination);
-        List<Plan.Itinerary> itineraries = Itineraries.best(fromOrigin, new HashSet<>(to.stopIds()), toDestination,
-                walk, at.toLocalDate());
-        return new Plan(place(from), place(to), at, dayLabel, true, itineraries);
+        return Itineraries.best(fromOrigin, new HashSet<>(to.stopIds()), toDestination, walk, at.toLocalDate());
+    }
+
+    private static LocalDateTime min(LocalDateTime a, LocalDateTime b) {
+        return a.isBefore(b) ? a : b;
+    }
+
+    /** D: cea mai mare diferență plecare − sosire dintr-o oprire, în memorie per versiune (D-066). */
+    private long maxDwell(long fv) {
+        return maxDwell.get(fv, v -> jdbc.getJdbcTemplate().queryForObject(
+                "select coalesce(max(departure_sec - arrival_sec), 0) from stop_times where feed_version_id = ?",
+                Long.class, v));
+    }
+
+    @EventListener
+    void clear(FeedImported imported) {
+        maxDwell.clear();
     }
 
     /** „Alege o dată între 1 noiembrie 2026 și 30 iunie 2027.” (D-065) */
