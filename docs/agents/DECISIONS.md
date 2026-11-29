@@ -46,9 +46,9 @@
 - D-052 · O plecare la mai puțin de un minut apare „acum” pe pagina de stație
 - D-054 · Căutarea stațiilor după nume se face în browser, fără diacritice
 - D-056 · După înregistrare, utilizatorul ajunge pe autentificare, cu „Contul a fost creat. Autentifică-te.”
-- D-057 · „Acasă”: următoarea plecare pe grup pentru fiecare favorită, harta favoritelor dedesubt; maxim 10 favorite
 - D-059 · În tema dark, tile-urile OSM sunt întunecate în browser cu un filtru CSS
 - D-060 · Pagina de linie: traseul cel mai des pe fiecare sens, orarul din capăt pe trei zile reale
+- D-062 · „Acasă”: fiecare favorită e o secțiune strânsă, cu cea mai apropiată plecare în rând; maxim 10 favorite
 
 ### [Orar si plecari](decisions/orar-si-plecari.md)
 - D-015 · Lista sărbătorilor legale e în DB, doar pentru eticheta zilei și media abaterilor

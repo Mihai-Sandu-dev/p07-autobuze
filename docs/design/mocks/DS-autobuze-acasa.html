@@ -6,9 +6,10 @@
 <title>DS-autobuze-acasa · mock</title>
 <!-- Mock pentru punctul 10 (2026-11-26), status draft: de confirmat de autor în browser.
      Același stil ca DS-autobuze-statie (D-042 scris direct în mock).
-     Reguli: „/” pentru utilizatorul logat (D-022). Pentru fiecare favorită, ordonate după nume: numele (link spre
-     pagina stației) și următoarea plecare din fiecare grup linie + capăt (D-018, D-051); dedesubt, harta
-     favoritelor; maxim 10 favorite (D-057). Favoritele se salvează de pe pagina de stație.
+     Reguli: „/” pentru utilizatorul logat (D-022). Fiecare favorită, ordonate după nume, e strânsă (D-062, 2026-11-29):
+     în rând, numele (link spre pagina stației, lângă <summary>, nu în el) și cea mai apropiată plecare; desfăcută,
+     următoarea plecare din fiecare grup linie + capăt (D-018, D-051); dedesubt, harta favoritelor; maxim 10
+     favorite. Favoritele se salvează de pe pagina de stație.
      Harta e un desen schematic; în aplicație e Leaflet cu tile-uri OSM (D-005, D-053). -->
 <style>
 /* ===== Tokens — DESIGN.md, cu culorile, umbrele și mișcarea din D-042 (varianta „rece”) ===== */
@@ -217,6 +218,19 @@ a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--spac
 .randuri .ora { font: 700 var(--text-time-sm) var(--font-mono); font-variant-numeric: tabular-nums; }
 .fav .nota { margin: 0; color: var(--color-text-muted); font: var(--text-sm) var(--font-text); }
 .fav .sterge { margin-top: var(--space-3); }
+/* D-062: <summary> întins peste favorită, sub link și sub listă (ca în app.css) */
+.fav { position: relative; }
+.fav-cap { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-3); align-items: center; min-height: 44px; }
+.fav-cap h2 { margin: 0; }
+.fav-cap h2 a { position: relative; z-index: 1; }
+.fav-cap .prima { margin: 0; display: flex; gap: var(--space-2); align-items: center; }
+.fav-cap .cand-ora { text-align: end; display: grid; justify-items: end; }
+.fav-cap .ora { font: 700 var(--text-time-sm) var(--font-mono); font-variant-numeric: tabular-nums; }
+.fav-cap .chevron { color: var(--color-text-muted); transition: transform var(--motion-fast, .15s); }
+.fav:has(> .fav-plecari[open]) .chevron { transform: rotate(180deg); }
+.fav-plecari > summary { position: absolute; inset: 0; list-style: none; cursor: pointer; border-radius: var(--radius-md); }
+.fav-plecari > summary::-webkit-details-marker { display: none; }
+.fav-plecari .randuri { position: relative; margin-top: var(--space-2); border-top: 1px solid var(--color-divider); cursor: auto; }
 .harta-fav-titlu { font: 600 var(--text-lg) var(--font-text); margin: var(--space-6) 0 var(--space-2); }
 .harta-mini .pin.mic { stroke-width: 2; }
 .page .fav { box-shadow: var(--shadow-card); animation: apare var(--motion-base) var(--ease-out) both; }
@@ -226,6 +240,7 @@ a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--spac
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r="0.5"/><circle cx="16" cy="14.5" r="0.5"/></symbol>
+  <symbol id="i-jos" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-ceas" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-sageata" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
   <symbol id="i-stea" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
@@ -294,13 +309,20 @@ function fav(f) {
   if (f.disparuta) return `<section class="fav" aria-label="${f.nume}"><h2>${icon("stea")}${f.nume}</h2>
     <p class="nota">Stația nu mai e în orarul actual Tursib.</p>
     <button class="btn sterge" type="button">Șterge din favorite</button></section>`;
-  const continut = f.randuri.length
-    ? `<ul class="randuri">${f.randuri.map(x => `<li>${eticheta(x.linie)}
+  const cand = x => x.maine ? `<span class="cand"><span class="chip-maine">mâine</span></span>` : `<span class="cand">${x.cand}</span>`;
+  const nume = `<h2>${icon("stea")}<a href="DS-autobuze-statie.html" data-mock data-logat>${f.nume}</a></h2>`;
+  if (!f.randuri.length) return `<section class="fav" aria-label="${f.nume}"><div class="fav-cap">${nume}
+    <p class="nota">Nicio plecare azi sau mâine.</p></div></section>`;
+  const p = [...f.randuri].sort((a, b) => (a.maine - b.maine) || a.ora.localeCompare(b.ora))[0];
+  return `<section class="fav" aria-label="${f.nume}"><div class="fav-cap">${nume}
+    <p class="prima"><span class="sr">Cea mai apropiată plecare: linia </span>${eticheta(p.linie)}
+      <span class="cand-ora"><span class="ora">${p.ora}</span>${cand(p)}</span></p>
+    <svg class="ic chevron" aria-hidden="true"><use href="#i-jos"/></svg></div>
+    <details class="fav-plecari"><summary><span class="sr">Toate plecările din ${f.nume}</span></summary>
+    <ul class="randuri">${f.randuri.map(x => `<li>${eticheta(x.linie)}
         <span class="sens">${icon("sageata")}<span class="sr">spre </span>${x.sens}</span>
         <span class="cand-ora"><span class="sr">Următoarea plecare: </span><span class="ora">${x.ora}</span>
-          ${x.maine ? `<span class="cand"><span class="chip-maine">mâine</span></span>` : `<span class="cand">${x.cand}</span>`}</span></li>`).join("")}</ul>`
-    : `<p class="nota">Nicio plecare azi sau mâine.</p>`;
-  return `<section class="fav" aria-label="${f.nume}"><h2>${icon("stea")}<a href="DS-autobuze-statie.html" data-mock data-logat>${f.nume}</a></h2>${continut}</section>`;
+          ${cand(x)}</span></li>`).join("")}</ul></details></section>`;
 }
 function harta(n) {
   const pins = [[120,70],[205,60],[260,95],[160,110],[300,50],[90,40],[230,125],[330,110],[60,100],[180,35]].slice(0, n);

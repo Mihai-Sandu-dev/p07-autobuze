@@ -151,14 +151,13 @@
 - **Confirmed:** 2026-11-26
 
 ## D-057 · „Acasă”: următoarea plecare pe grup pentru fiecare favorită, harta favoritelor dedesubt; maxim 10 favorite
-- **Status:** approved
+- **Status:** superseded-by D-062
 - **Date:** 2026-11-26
 - **Rule:** Completează D-022. Pe „Acasă”, pentru fiecare stație favorită (ordonate după nume): numele, ca link spre pagina stației, și următoarea plecare din fiecare grup linie + capăt (D-018, D-051), din aceleași date ca pagina de stație; dedesubt, o hartă cu favoritele. Un utilizator are cel mult 10 favorite; la a 11-a, pagina de stație arată „Ai deja 10 stații favorite. Șterge una ca să adaugi alta.” și favorita nu se salvează.
 - **Why:** Alegerea utilizatorului la /plan pentru punctul 10: o pagină scurtă; limita ține „Acasă” sub câteva secunde pe live (13 interogări pe favorită).
 - **Rejected:** toate grupurile cu primele 3 plecări pentru fiecare favorită; favorite nelimitate.
 - **Evidence:** răspunsul utilizatorului la /plan și la aprobarea planului pentru punctul 10, 2026-11-26
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
 
 ## D-059 · În tema dark, tile-urile OSM sunt întunecate în browser cu un filtru CSS
 - **Status:** approved
@@ -179,3 +178,13 @@
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 11, 2026-11-26
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-26
+
+## D-062 · „Acasă”: fiecare favorită e o secțiune strânsă, cu cea mai apropiată plecare în rând; maxim 10 favorite
+- **Status:** approved
+- **Date:** 2026-11-29
+- **Rule:** Completează D-022 și înlocuiește D-057. Pe „Acasă”, stațiile favorite sunt ordonate după nume și fiecare e o secțiune strânsă implicit, desfăcută cu un `<details>`, fără JS (ca sensurile de pe pagina de linie, D-060). Rândul strâns arată steaua, numele stației ca link spre `/statie/{id}` și, în dreapta, cea mai apropiată plecare dintre toate grupurile stației: eticheta liniei, ora și „în X min” (sau „acum” sub un minut, D-052, ori „mâine”), plus săgeata. Linkul cu numele stă **lângă** `<summary>`, nu în el: arată la fel și se comportă la fel la click (pe nume → pagina stației; în rest pe rând → se desface lista), dar fără element interactiv în alt element interactiv. Din tastatură se ajung separat linkul și comutatorul (Enter / Space desface). Lista desfăcută e cea de până acum: următoarea plecare din fiecare grup linie + capăt (D-018, D-051), din aceleași date ca pagina de stație. Fără plecări, rândul spune „Nicio plecare azi sau mâine” și nu se desface. O favorită care nu mai e în feed rămâne ca înainte: nota și „Șterge din favorite”. Dedesubt, harta favoritelor. Un utilizator are cel mult 10 favorite; la a 11-a, pagina de stație arată „Ai deja 10 stații favorite. Șterge una ca să adaugi alta.” și favorita nu se salvează.
+- **Why:** Cererea autorului (2026-11-29): cu mai multe favorite, lista desfăcută e lungă; din prima trebuie să se vadă doar cea mai apropiată plecare. Accesibilitatea e cerință din catalog (Lighthouse Accessibility e bonus), deci fără link în `<summary>`.
+- **Rejected:** linkul cu numele în `<summary>` (element interactiv în altul, semnalat de axe ca `nested-interactive`); lista desfăcută implicit (D-057).
+- **Evidence:** răspunsul autorului la PROPOSAL, 2026-11-29
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-29
