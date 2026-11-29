@@ -174,6 +174,20 @@ class PlannerControllerIT {
     }
 
     @Test
+    void aBadlyWrittenTimeHasItsOwnMessage() throws Exception {
+        // D-065: ora greșit scrisă are mesajul ei, separat de „Alege o dată între…”
+        mvc.perform(get("/planificator").param("de", "Gară").param("la", "Turnișor")
+                        .param("cand", "ora").param("data", "2026-11-26").param("ora", "25:99"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Scrie ora în formatul HH:MM.")))
+                .andExpect(content().string(not(containsString("Alege o dată între"))))
+                .andExpect(content().string(matchesPattern("(?s).*id=\"ora-data\"[^>]*aria-invalid=\"true\".*")));
+        mvc.perform(get("/api/planificator").param("de", "S_GARA").param("la", "S_CIBIN").param("ora", "8 dimineața"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Scrie ora în formatul HH:MM."));
+    }
+
+    @Test
     void withoutAnImportedFeed() throws Exception {
         jdbc.execute("truncate feed_versions restart identity cascade");
 
