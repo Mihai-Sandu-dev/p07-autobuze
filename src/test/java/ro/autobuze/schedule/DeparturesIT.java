@@ -120,4 +120,18 @@ class DeparturesIT {
                 tuple("S_B", LocalDateTime.of(2026, 11, 26, 7, 15)),        // T2_LV, joi
                 tuple("S_B", LocalDateTime.of(2026, 11, 26, 23, 50)));      // T2_NOAPTE, joi
     }
+
+    @Test
+    void aWindowOfTwoDaysHasTheSameTripOnBothServiceDays() {
+        // miercuri 00:00 → vineri 00:00: T2_LV pleacă din S_B la 07:15 și miercuri, și joi; T2_NOAPTE la 23:50
+        List<Departure> result = departures.between(fv, List.of("S_B"),
+                LocalDateTime.of(2026, 11, 25, 0, 0), LocalDateTime.of(2026, 11, 27, 0, 0));
+
+        assertThat(result).extracting(Departure::tripId, Departure::serviceDate, Departure::time)
+                .containsExactly(
+                        tuple("T2_LV", LocalDate.of(2026, 11, 25), LocalDateTime.of(2026, 11, 25, 7, 15)),
+                        tuple("T2_NOAPTE", LocalDate.of(2026, 11, 25), LocalDateTime.of(2026, 11, 25, 23, 50)),
+                        tuple("T2_LV", LocalDate.of(2026, 11, 26), LocalDateTime.of(2026, 11, 26, 7, 15)),
+                        tuple("T2_NOAPTE", LocalDate.of(2026, 11, 26), LocalDateTime.of(2026, 11, 26, 23, 50)));
+    }
 }

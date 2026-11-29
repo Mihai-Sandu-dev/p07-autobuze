@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -44,6 +45,11 @@ public class ServiceCalendar {
                 + " order by service_id";
         return new LinkedHashSet<>(jdbc.queryForList(sql, String.class,
                 feedVersionId, date, feedVersionId, date, feedVersionId, date));
+    }
+
+    /** Serviciile active în fiecare zi din {@code [from, to]}, într-o singură interogare; o zi fără servicii are setul gol. */
+    public Map<LocalDate, Set<String>> activeServices(long feedVersionId, LocalDate from, LocalDate to) {
+        throw new UnsupportedOperationException("încă nu");
     }
 
     /** Perioada de valabilitate a unei versiuni de feed: prima și ultima zi cu servicii (D-033). */

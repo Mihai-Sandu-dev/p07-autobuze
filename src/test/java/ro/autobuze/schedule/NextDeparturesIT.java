@@ -149,4 +149,16 @@ class NextDeparturesIT {
         assertThat(none.station()).isNull();
         assertThat(none.groups()).isEmpty();
     }
+
+    @Test
+    void afterANewImportTheStationHasItsNewName() {
+        // D-066: stațiile stau în memorie per versiune și se golesc la import; id-ul 1 se refolosește aici
+        assertThat(board("S_B", LocalDateTime.of(2026, 11, 25, 22, 0)).station().name()).isEqualTo("Turnul Sfatului");
+        jdbc.execute("truncate feed_versions restart identity cascade");
+        FEED.serve(MiniFeed.zip(java.util.Map.of("stops.txt",
+                MiniFeed.file("stops.txt").replace("Turnul Sfatului", "Turnul Sfatului Nou"))));
+        importer.importNow();
+
+        assertThat(board("S_B", LocalDateTime.of(2026, 11, 25, 22, 0)).station().name()).isEqualTo("Turnul Sfatului Nou");
+    }
 }

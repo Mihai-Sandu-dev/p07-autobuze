@@ -207,4 +207,14 @@ class TripPlannerIT {
         assertThat(plan.from()).isNull();
         assertThat(plan.itineraries()).isEmpty();
     }
+
+    @Test
+    void afterANewImportTheValidityIsTheNewOne() {
+        // D-066: perioada stă în memorie per versiune și se golește la import; id-ul 1 se refolosește aici
+        assertThat(planner.plan("S_GARA", "S_CIBIN", LocalDateTime.of(2027, 5, 3, 8, 0)).feedImported()).isTrue();
+        importFeed(MiniFeed.zip(Map.of("calendar.txt", MiniFeed.file("calendar.txt").replace("20270630", "20270331"))));
+
+        assertThatThrownBy(() -> planner.plan("S_GARA", "S_CIBIN", LocalDateTime.of(2027, 5, 3, 8, 0)))
+                .hasMessage("Alege o dată între 1 noiembrie 2026 și 31 martie 2027.");
+    }
 }

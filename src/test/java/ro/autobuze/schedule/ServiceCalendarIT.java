@@ -3,6 +3,8 @@ package ro.autobuze.schedule;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -121,5 +123,21 @@ class ServiceCalendarIT {
         assertThat(jdbc.queryForObject(
                 "select name from public_holidays where date = date '2026-11-30'", String.class))
                 .isEqualTo("Sfântul Andrei");
+    }
+
+    @Test
+    void activeServicesForARangeInOneQuery() {
+        // D-066: aceleași reguli, pe zile; 30.11 și 01.12 LV e scos, 05.12 EXTRA e adăugat
+        Map<LocalDate, Set<String>> days = calendar.activeServices(fv, LocalDate.of(2026, 11, 25), LocalDate.of(2026, 12, 6));
+
+        assertThat(days).hasSize(12);
+        assertThat(days.get(LocalDate.of(2026, 11, 25))).containsExactly("LV");
+        assertThat(days.get(LocalDate.of(2026, 11, 28))).isEmpty();
+        assertThat(days.get(LocalDate.of(2026, 11, 29))).containsExactly("DUM");
+        assertThat(days.get(LocalDate.of(2026, 11, 30))).isEmpty();
+        assertThat(days.get(LocalDate.of(2026, 12, 1))).isEmpty();
+        assertThat(days.get(LocalDate.of(2026, 12, 2))).containsExactly("LV");
+        assertThat(days.get(LocalDate.of(2026, 12, 5))).containsExactly("EXTRA");
+        assertThat(days.get(LocalDate.of(2026, 12, 6))).containsExactly("DUM");
     }
 }
