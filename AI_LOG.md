@@ -3,6 +3,23 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-29 · Măsurarea pe live, „Ieșire” roșu, fereastra scurtă a planificatorului
+**Unealta:** Claude Code (model Claude Opus 5.5), pe `main` și pe branch-urile `fix/iesire-rosu` și `perf/fereastra-scurta`.
+
+**Ce am cerut**
+- Măsurarea pe live după comasare; textul „Ieșire” roșu; apoi `/plan` și `/build` pentru căutarea întâi pe o
+  fereastră scurtă, cu revenire la fereastra completă sub 3 itinerarii, cu testele vechi neschimbate.
+
+**Ce am primit**
+- Pe live, comasarea n-a ajutat planificatorul (1.093 ms); cauza, verificată local cu `--cpus 0.1`: procesorul
+  de 0,1 CPU și rândurile procesate. Nu a bifat punctul 12.
+- Pentru „Ieșire”: un PROPOSAL, pentru că `--color-danger` era doar pentru erori și ștergere.
+- Fereastra scurtă: rezultate identice (argumentul în DATA.md), 2 teste noi; local cu 0,1 CPU, 81 ms dimineața
+  și 195 ms seara, cu revenire.
+
+**Ce am făcut cu răspunsul**
+- Am aprobat „Ieșire” roșu, planul ferestrei scurte și D în D-066. Deploy-ul îl fac eu; măsurarea pe live, după.
+
 ## 2026-11-29 · Mai puține drumuri până la Neon, D-066
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `perf/neon-drumuri`.
 

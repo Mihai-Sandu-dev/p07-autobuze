@@ -176,6 +176,20 @@ container limitat cu `docker update --cpus 0.1` dă ~170–700 ms pentru aceeaș
 Deci timpul vine din rândurile procesate (~5.100 pentru plecare și ~2.500 pentru sosire pe zi de serviciu, pe 3
 zile), nu din numărul de drumuri până la Neon. Punctul 12 rămâne deschis (TODO).
 
+**Fereastra scurtă (29.11.2026).** Planificatorul caută întâi de la ora aleasă până la +3 h. Păstrează doar
+itinerariile care ajung înainte de capătul ferestrei. Dacă sunt 3, ele sunt exact primele 3 din fereastra
+completă: tot ce le-ar ascunde ajunge la fel sau mai devreme, deci e citit și el. Altfel caută pe fereastra
+completă (D-064). Spre stația de sosire, capătul se mută cu D = cea mai mare diferență plecare − sosire dintr-o
+oprire (pe Tursib, 10 s; toate cele 93.218 opriri au sosirea diferită de plecare), în memorie per versiune (D-066).
+
+| Local, Casa Armatei → Turnișor, 02.12.2026 | Fără limită | Cu `--cpus 0.1` (ca Render) |
+|---|---:|---:|
+| 08:00 (3 itinerarii în fereastra scurtă) | 12 ms (era 50) | 81 ms, maxim 195 ms (era ~170–700) |
+| 22:30 (3 în fereastra scurtă) | 9 ms | 86 ms, maxim 291 ms |
+| 23:30 (sub 3: revenire la fereastra completă; al treilea e a doua zi, 05:30) | 42 ms | 195 ms, maxim 403 ms |
+
+Pe live: de completat după deploy.
+
 **Transferul pe aceeași linie, în sens invers.** Pe Metro → Turnișor, planificatorul trimite călătorul o stație
 mai departe pe linia 11 (până la Lidl), unde trece strada și ia tot linia 11, în sens invers, înapoi prin Metro
 spre Turnișor. E corect după feed: stația „Metro” are în `stops.txt` un singur rând (`4119`), pe sensul spre

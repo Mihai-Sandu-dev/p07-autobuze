@@ -129,6 +129,10 @@
         `ServiceDays`, `PerFeedVersion`, `FeedImported`; testele vechi neschimbate, 4 noi IT + `PerFeedVersionTest` (3)
   - [x] Măsurat pe live (`1d63398`, 29.11.2026): pagina de stație 387 ms (era 438); planificatorul 1.093 ms
         (era 993), 7 din 10 peste 1 s: ținta **neatinsă**; cauza: 0,1 CPU și rândurile procesate (DATA.md)
+  - [x] Fereastra scurtă (3 h, cu revenire la fereastra completă sub 3 itinerarii): local cu 0,1 CPU, 81 ms
+        la 08:00 și 195 ms la 23:30 (revenire); `TripPlannerIT` (+2), testele vechi neschimbate
+  - [ ] Măsurat pe live după deploy: Casa Armatei → Turnișor la 08:00 și la 23:30 (revenire); ținta: mediana
+        sub 500 ms, niciuna din 10 peste 1 s; apoi bifat punctul 12
 - [ ] Gruparea stațiilor cu nume numerotat (ex. „Aeroport 1” + „Aeroport 2”) la ≤ 150 m. Pe feed-ul real, D-031
       nu unește nimic: cele două părți ale drumului au nume diferite (DATA.md → Stațiile pe hartă). Nu e cerută
       de fișă; o regulă nouă de grupare ar schimba D-031 (PROPOSAL, prin `/plan`).

@@ -69,6 +69,8 @@ Plan, din deciziile aprobate:
    `stop_times_stop_departure` + cheia primară); perechile de transfer dintre opririle lor. `Itineraries.best`
    combină în memorie: direct, sau, pentru fiecare primă cursă, transferul fezabil (2 min + mersul la 1,2 m/s, D-012)
    cu sosirea cea mai devreme, căutat în urcările sortate după plecare; apoi fără cele dominate, primele 3 după sosire.
+   Căutarea se face întâi pe 3 h de la ora aleasă (cu capătul spre sosire mutat cu D, cea mai mare diferență
+   plecare − sosire, D-066); dacă nu ies 3 itinerarii care ajung în fereastră, se reia pe fereastra completă.
 4. **Rapoarte:** D-009, D-028, D-035, D-036.
 
 ## State and storage
