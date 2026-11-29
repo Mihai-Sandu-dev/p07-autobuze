@@ -199,6 +199,8 @@ oprire (pe Tursib, 10 s; toate cele 93.218 opriri au sosirea diferită de plecar
 Cerința din fișă (sub 1 s, rută cu transfer între 2 stații reale) e îndeplinită în ambele cazuri. Ținta stabilită
 de autor (mediana sub 500 ms, niciuna peste 1 s) e atinsă pe cazul măsurat de la început (08:00). Seara, cu
 revenire, mediana e 589 ms: sub 1 s, dar peste 500 ms. Prima cerere după o pauză: 0,73–0,79 s.
+A doua rulare, la 21:29, același deploy: 08:00 mediana 387 ms (maxim 399 ms); 23:30 mediana 645 ms (maxim 785 ms);
+niciuna peste 1 s.
 
 **Transferul pe aceeași linie, în sens invers.** Pe Metro → Turnișor, planificatorul trimite călătorul o stație
 mai departe pe linia 11 (până la Lidl), unde trece strada și ia tot linia 11, în sens invers, înapoi prin Metro
