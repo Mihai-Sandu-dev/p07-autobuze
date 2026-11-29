@@ -135,7 +135,20 @@ calde după 3 de încălzire, `curl -w %{time_starttransfer}`, 29.11.2026):
 | Metro → Turnișor | 11 până la Lidl, 13 m pe jos, 11 în sens invers până la Turnișor (08:02 → 08:09) | 29 ms | 31 ms |
 
 **Perechea pentru demo: Casa Armatei → Turnișor** (aleasă de autor, 29.11.2026): transfer între două linii
-diferite, în aceeași stație (7 până la A. Șaguna, apoi 19). Măsurarea pe live (Render → Neon): de completat după deploy.
+diferite, în aceeași stație (7 până la A. Șaguna, apoi 19).
+
+**Măsurat pe live** (Render gratuit → Neon, deploy `f77317c`), aceeași cerere: `GET
+https://autobuze.onrender.com/api/planificator?de=1054&la=4181&data=2026-12-02&ora=08:00`, 10 cereri calde
+după 4 de încălzire (prima: 2,2 s), `curl -w %{time_starttransfer}` din WSL, 29.11.2026, 19:05:
+
+| Unde | Mediana | Maxim | Minim | Peste 1 s |
+|---|---:|---:|---:|---:|
+| Live, Casa Armatei → Turnișor | 993 ms | 1.496 ms | 792 ms | 4 din 10 |
+
+Itinerariile sunt aceleași ca local. Doar drumul până la Render (`GET /`, aceeași sesiune) a durat 95 ms.
+Mediana e **la limita** cerinței de 1 s, iar 4 cereri din 10 trec de ea. Ca la „următoarele plecări”, diferența
+față de local (56 ms) vine din drumurile până la Neon (~17 interogări pe cerere: 3 zile de serviciu × 3, plus
+stațiile, calendarul, perechile) și din cei 0,1 CPU ai planului gratuit Render, nu din interogări (~4 ms fiecare).
 
 **Transferul pe aceeași linie, în sens invers.** Pe Metro → Turnișor, planificatorul trimite călătorul o stație
 mai departe pe linia 11 (până la Lidl), unde trece strada și ia tot linia 11, în sens invers, înapoi prin Metro

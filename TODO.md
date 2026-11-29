@@ -102,7 +102,8 @@
         `StationDirectoryIT` (+2), `PlanificatorUiTest` (4); screenshot-uri `DS-autobuze-planificator`
   - [x] Sub 1 s local pe 3 perechi reale (29–69 ms, DATA.md → Planificatorul)
   - [x] Perechea pentru demo: Casa Armatei → Turnișor (DATA.md → Planificatorul)
-  - [ ] Măsurarea pe live după deploy, notată în DATA.md
+  - [x] Măsurat pe live (29.11.2026): mediana 993 ms, maxim 1.496 ms, 4 din 10 peste 1 s (DATA.md → Planificatorul)
+  - [ ] Sub 1 s pe live, sigur: încă nu (mai puține drumuri până la Neon; de propus prin `/plan`)
 - [ ] **13. (ma 01.12) Abateri raportate și admin** (D-009, D-016, D-017, D-021, D-025, D-028, D-035, D-036)
   - [ ] Rapoartele de abatere și media pe intervale orare
   - [ ] Seed-ul din observațiile de teren (tabelul de corespondență: Q-020)
