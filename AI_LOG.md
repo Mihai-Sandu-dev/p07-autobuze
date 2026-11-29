@@ -3,6 +3,23 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · Plecarea trecută rămâne vizibilă 15 minute (D-070), din testul pe teren
+**Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/plecare-trecuta`.
+
+**Ce am cerut**
+- O îmbunătățire care vine **din testul meu pe teren de joi, 26.11.2026**: autobuzul din orar la 16:41 a venit la
+  16:55, iar în aplicație plecarea dispăruse la 16:42. `/plan`: plecarea rămâne încă 15 minute, ca rând estompat, cu
+  întârzierea obișnuită raportată (aceeași linie, oră din orar, tip de zi) și „A venit? Raportează” pentru logat.
+
+**Ce am primit**
+- Planul, cu D-070 și câmpul `recent` în C-002; presupunerile (un rând pe grup, 1–15 minute, minute întregi).
+- Testele întâi (fereastra, media cu și fără rapoarte, miezul nopții, grupul doar cu rândul trecut, linkul doar
+  pentru logat, JSON, „Acasă”), apoi codul; testele vechi neschimbate.
+
+**Ce am făcut cu răspunsul**
+- **Am ajustat o presupunere:** un grup fără plecări viitoare, dar cu una în ultimele 15 minute, apare doar cu rândul
+  trecut („ultimul autobuz din seară întârzie”). Am confirmat mock-urile din descriere.
+
 ## 2026-11-30 · „Aproape de mine” mai rapid
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `fix/aproape-rapid`.
 

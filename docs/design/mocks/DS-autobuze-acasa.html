@@ -235,6 +235,12 @@ a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--spac
 .harta-mini .pin.mic { stroke-width: 2; }
 .page .fav { box-shadow: var(--shadow-card); animation: apare var(--motion-base) var(--ease-out) both; }
 .page .fav:hover { box-shadow: var(--shadow-card-hover); }
+/* D-070 (autor, 2026-11-30): plecarea de acum 1–15 minute, rând mic estompat deasupra celor 3 viitoare */
+.recent { margin: var(--space-2) 0 0; font: var(--text-xs) var(--font-text); color: var(--color-text-muted);
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
+.recent .ora { display: inline; font: 600 var(--text-xs) var(--font-mono); color: var(--color-text-muted); }
+.recent a { color: var(--color-accent); }
+.randuri .recent { grid-column: 1 / -1; margin: 0; }
 </style>
 </head>
 <body>
@@ -319,7 +325,7 @@ function fav(f) {
       <span class="cand-ora"><span class="ora">${p.ora}</span>${cand(p)}</span></p>
     <svg class="ic chevron" aria-hidden="true"><use href="#i-jos"/></svg></div>
     <details class="fav-plecari"><summary><span class="sr">Toate plecările din ${f.nume}</span></summary>
-    <ul class="randuri">${f.randuri.map(x => `<li>${eticheta(x.linie)}
+    <ul class="randuri">${f.randuri.map((x, i) => `<li>${i === 0 ? `<p class="recent"><span class="ora">16:36</span><span>trebuia acum 4 min · poate întârzia</span><a href="#">A venit? Raportează</a></p>` : ""}${eticheta(x.linie)}
         <span class="sens">${icon("sageata")}<span class="sr">spre </span>${x.sens}</span>
         <span class="cand-ora"><span class="sr">Următoarea plecare: </span><span class="ora">${x.ora}</span>
           ${cand(x)}</span></li>`).join("")}</ul></details></section>`;

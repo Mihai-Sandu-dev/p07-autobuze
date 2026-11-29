@@ -113,6 +113,10 @@ feed, golite la fiecare import. Numărat cu `log_statement = all` pe Postgres-ul
 
 Plecările folosesc în continuare indexul `stop_times_stop_departure` (Bitmap Index Scan, 1.730 de rânduri).
 
+**Plecarea trecută (D-070, 30.11.2026).** Interogarea plecărilor pornește cu 15 minute mai devreme (aceeași
+interogare). Când stația are o plecare de acum 1–15 minute, se adaugă o interogare: media rapoartelor pe linie, oră
+din orar și tip de zi, din `deviation_reports`, calculată la fiecare cerere (deci 5 interogări în loc de 4).
+
 ## Probleme găsite
 - **Datele de teren față de feed (punctul 13, 2026-11-29).** Din cele 20 de observații din `field/observations.csv`,
   18 au în feed o plecare a liniei din stația notată exact la minutul notat „ora din feed”, în ziua observației.

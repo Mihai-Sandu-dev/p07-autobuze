@@ -53,6 +53,12 @@ Toate cele 20 de observații intră în seed, ca rapoarte de abatere cu sursa �
 16:49 la Ambient 1) nu se regăsesc în feed: pe sensul 1, linia 21 pleacă de acolo la 16:29 și 16:31. Fie orarul s-a
 schimbat între timp, fie ora a fost citită de la altă cursă. Observațiile rămân cum au fost notate (autor, 2026-11-29).
 
+## Test cu aplicația pe teren (joi, 26.11.2026)
+Notat de autor: autobuzul din orar la 16:41 a venit la 16:55 (~14 minute întârziere). În aplicație, plecarea a dispărut
+din listă la 16:42, așa că nu se știa dacă autobuzul a trecut sau întârzie. De aici vine D-070: plecarea trecută rămâne
+vizibilă încă 15 minute, cu întârzierea obișnuită raportată pentru aceeași linie, oră din orar și tip de zi. Testul nu e
+o observație din `field/observations.csv` (nu intră în seed).
+
 ## Poze cu panourile din stații
 Pozele din 2026-11-17 stau în `field/photos/2026-11-17/` (D-010): maxim 1600 px, fără metadate
 EXIF sau GPS. Stația fiecărei poze a fost confirmată de autor. În CSV, coloana `poza` are prima

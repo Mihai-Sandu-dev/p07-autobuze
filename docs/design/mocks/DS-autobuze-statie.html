@@ -214,6 +214,12 @@ a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--spac
 /* Alte suprafețe ale paginii */
 .page .harta-mini { box-shadow: var(--shadow-card); }
 @media (prefers-reduced-motion: reduce) { .page, .page * { transition: none !important; animation: none !important; } }
+/* D-070 (autor, 2026-11-30): plecarea de acum 1–15 minute, rând mic estompat deasupra celor 3 viitoare */
+.recent { margin: var(--space-2) 0 0; font: var(--text-xs) var(--font-text); color: var(--color-text-muted);
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
+.recent .ora { display: inline; font: 600 var(--text-xs) var(--font-mono); color: var(--color-text-muted); }
+.recent a { color: var(--color-accent); }
+.randuri .recent { grid-column: 1 / -1; margin: 0; }
 </style>
 </head>
 <body>
@@ -235,6 +241,7 @@ a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--spac
       <option value="logat">Utilizator logat</option>
       <option value="logat-favorita">Logat, stația e la favorite</option>
       <option value="logat-limita">Logat, deja 10 favorite</option>
+      <option value="logat-trecuta">Logat, o plecare de acum 4 min (D-070)</option>
       <option value="maine">Seara: completat cu „mâine”</option>
       <option value="noapte">00:30: curse de după miezul nopții</option>
       <option value="sarbatoare">00:30, luni, sărbătoare legală</option>
@@ -362,6 +369,7 @@ function grup(gr) {
     <div class="grup-cap">${eticheta(gr.linie)}
       <span class="sens">${icon("sageata")}<span class="sr">spre </span>${gr.sens}${putine}</span>
     </div>
+    ${gr.trecuta ? `<p class="recent"><span class="ora">${gr.trecuta}</span><span>trebuia acum 4 min · de obicei +6 min la ora asta (4 rapoarte)</span>${logat ? `<a href="#">A venit? Raportează</a>` : ""}</p>` : ""}
     <div class="urmatoarea"><span class="sr">Următoarea plecare: </span><span class="ora">${prima.ora}</span>${cand(prima)}</div>
     ${rest.length ? `<ul class="altele" aria-label="Plecările următoare">${rest.map(x =>
       `<li><span class="ora">${x.ora}</span>${cand(x)}</li>`).join("")}</ul>` : ""}
@@ -409,7 +417,7 @@ function randeaza() {
       <p>După orarul Tursib, nicio linie nu mai pleacă de aici azi sau mâine.</p>
       <a class="btn btn-primar" href="DS-autobuze-harta.html" data-mock>Caută altă stație pe hartă</a></div>`;
   } else {
-    const d = DATE[stare.startsWith("logat") ? "normal" : stare];
+    const d = DATE[stare.startsWith("logat") ? "normal" : stare].map((g, i) => stare === "logat-trecuta" && i === 0 ? { ...g, trecuta: "16:36" } : g);
     // „După oră” | „După linie” (?ordine=linie, linkuri, fără JS; cerut de autor, 2026-11-30): mock-ul arată doar comutatorul
     c.innerHTML = `<nav class="ordine" aria-label="Ordinea liniilor"><a href="#" aria-current="page">După oră</a><a href="#">După linie</a></nav>
       <div class="plecari">${d.map(grup).join("")}</div>`;
