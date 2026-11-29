@@ -3,6 +3,21 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · Antetul pe mobil
+**Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `fix/antet-mobil`.
+
+**Ce am cerut**
+- Sub ~700 px, antetul pe două rânduri fixe: logo + butonul de temă, apoi toate linkurile pe un rând care se derulează,
+  cu linkul curent vizibil; fără JS; desktop neschimbat. Test UI la 360 px, mock-ul actualizat.
+
+**Ce am primit**
+- D-030 nu e atins (doar unde duce „Hartă”), deci fără PROPOSAL. Grilă CSS sub 700 px; linkul curent derulat în vedere
+  cu `scroll-initial-target` (CSS, fără JS). `AntetUiTest` (3), picat întâi; verificat la 320, 360, 390 și 1280 px,
+  light și dark, pentru vizitator, logat și admin.
+
+**Ce am făcut cu răspunsul**
+- Am cerut merge și push după teste.
+
 ## 2026-11-30 · Lista adminului și „După linie” pe pagina de stație
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/ordine-linie`.
 

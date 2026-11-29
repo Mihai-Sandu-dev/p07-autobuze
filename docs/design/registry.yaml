@@ -95,7 +95,7 @@ designs:
     note: "antetul cu navigarea (hartă, planificator; Autentificare pentru vizitator; Acasă și Ieșire pentru utilizatorul logat; admin pentru ADMIN)"
     source: src/main/resources/templates/fragments/antet.html  # „Hartă” (D-030) din punctul 9; „Planificator” (D-065) din punctul 12; „Autentificare” / „Acasă” + „Ieșire” din punctul 10
     design_ref: mocks/DS-autobuze-antet.html
-    status: approved  # D-042 confirmat 2026-11-19; culorile D-042 aplicate în cod 2026-11-26 (umbrele și mișcarea, încă nu). Logo-ul (pătratul cu autobuzul, docs/design/brand/) în locul iconiței, ales de autor 2026-11-26; celelalte mock-uri au încă iconița veche în antet. „Ieșire” cu textul în --color-danger, aprobat de autor 2026-11-29
+    status: approved  # D-042 confirmat 2026-11-19; culorile D-042 aplicate în cod 2026-11-26 (umbrele și mișcarea, încă nu). Logo-ul (pătratul cu autobuzul, docs/design/brand/) în locul iconiței, ales de autor 2026-11-26; celelalte mock-uri au încă iconița veche în antet. „Ieșire” cu textul în --color-danger, aprobat de autor 2026-11-29; pe mobil (sub 700 px) două rânduri fixe: logo + temă, apoi linkurile derulabile cu linkul curent în vedere, cerut de autor 2026-11-30
   - id: DS-autobuze-subsol
     kind: component
     note: "subsolul cu „Date de transport: Tursib S.A.” și „Aplicație neoficială. Nu este afiliată cu Tursib S.A.” pe fiecare pagină (D-008, D-049)"
