@@ -29,6 +29,7 @@ class PlannerController {
 
     static final String NO_FROM = "Alege stația de plecare.";
     static final String NO_TO = "Alege stația de sosire.";
+    static final String BAD_TIME = "Scrie ora în formatul HH:MM.";
 
     private final TripPlanner planner;
     private final ServiceCalendar calendar;
@@ -120,14 +121,21 @@ class PlannerController {
                 .orElseThrow(() -> new PlanException(field, TripPlanner.unknownStation(text.strip())));
     }
 
-    /** Data și ora alese; o valoare care nu se poate citi primește mesajul perioadei de valabilitate. */
+    /**
+     * Data și ora alese (D-065): o dată care nu se poate citi primește mesajul perioadei de valabilitate,
+     * o oră care nu se poate citi, „Scrie ora în formatul HH:MM.”.
+     */
     private static LocalDateTime at(String data, String ora, LocalDateTime now, ServiceCalendar.Validity validity) {
+        LocalDate date;
         try {
-            LocalDate date = data == null || data.isBlank() ? now.toLocalDate() : LocalDate.parse(data);
-            LocalTime time = ora == null || ora.isBlank() ? now.toLocalTime() : LocalTime.parse(ora);
-            return date.atTime(time);
+            date = data == null || data.isBlank() ? now.toLocalDate() : LocalDate.parse(data.strip());
         } catch (DateTimeParseException e) {
             throw new PlanException("data", TripPlanner.outsideValidity(validity));
+        }
+        try {
+            return date.atTime(ora == null || ora.isBlank() ? now.toLocalTime() : LocalTime.parse(ora.strip()));
+        } catch (DateTimeParseException e) {
+            throw new PlanException("ora", BAD_TIME);
         }
     }
 }

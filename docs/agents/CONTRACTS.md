@@ -55,7 +55,7 @@
 - **Status:** approved
 - **Date:** 2026-11-29
 - **Interface:** `GET /api/planificator?de=<stopId>&la=<stopId>[&data=YYYY-MM-DD&ora=HH:mm]`, public. `de` și `la` sunt orice `stop_id` al stației (D-031); fără `data` și `ora`, acum (Europe/Bucharest, D-047). Aceleași date ca pagina `/planificator` (D-065). Regulile: D-002, D-012, D-013, D-033, D-063, D-064.
-- **Responses:** `200` + JSON; `400` + `{"message": "..."}` pentru o stație lipsă sau necunoscută, aceeași stație la plecare și la sosire, o dată sau o oră greșită ori în afara perioadei de valabilitate a feed-ului (textele din D-065). Fără versiune de feed activă: `200` cu `feedImported: false` și `itineraries` gol.
+- **Responses:** `200` + JSON; `400` + `{"message": "..."}` pentru o stație lipsă sau necunoscută, aceeași stație la plecare și la sosire, o dată greșită ori în afara perioadei de valabilitate a feed-ului, o oră greșită (textele din D-065). Fără versiune de feed activă: `200` cu `feedImported: false` și `itineraries` gol.
 - **Body (JSON):** `from`, `to` {`stopId`, `name`}, `at` (ISO-8601, ora locală de la care se caută), `dayLabel`, `feedImported` (bool), `itineraries[]` (cel mult 3, după sosire) {`departure`, `arrival` (ISO-8601, ora locală), `tomorrow` (bool: pleacă în ziua de după `at`), `transfers` (0 sau 1), `legs[]` {`line`, `headsign`, `color`, `textColor` (hex fără `#`), `from`, `to` {`stopId`, `name`}, `departure`, `arrival` (ISO-8601)}, `transfer` {`fromStop`, `toStop` {`stopId`, `name`}, `walkM` (int), `walkMin` (int, rotunjit în sus), `waitMin` (int)} sau `null`}.
 - **Consumers:** niciunul încă (pagina `/planificator` e randată pe server din același serviciu).
 - **Evidence:** planul punctului 12, aprobat de autor 2026-11-29

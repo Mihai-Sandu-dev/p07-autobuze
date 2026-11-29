@@ -63,9 +63,9 @@
 ## D-065 · Pagina /planificator: formular GET randat pe server, stațiile potrivite fără diacritice
 - **Status:** approved
 - **Date:** 2026-11-29
-- **Rule:** Completează D-050. `/planificator` e un formular GET randat pe server; același serviciu dă JSON-ul (C-004). Stațiile se scriu în câmpuri cu sugestii (toate numele stațiilor) și se potrivesc fără majuscule și diacritice (ca D-054). „Planificator” apare în antet după „Hartă”, pentru toți. Textele: „Alege stația de plecare.” / „Alege stația de sosire.” (lipsă), „Nu găsim stația „X”. Alege una din listă.”, „Alege două stații diferite.”, „Alege o dată între <prima> și <ultima zi a feed-ului>.”; fără itinerarii, textul din mock. Fără stările „Se caută” și „Eroare” din mock (cer JS).
+- **Rule:** Completează D-050. `/planificator` e un formular GET randat pe server; același serviciu dă JSON-ul (C-004). Stațiile se scriu în câmpuri cu sugestii (toate numele stațiilor) și se potrivesc fără majuscule și diacritice (ca D-054). „Planificator” apare în antet după „Hartă”, pentru toți. Textele: „Alege stația de plecare.” / „Alege stația de sosire.” (lipsă), „Nu găsim stația „X”. Alege una din listă.”, „Alege două stații diferite.”, „Alege o dată între <prima> și <ultima zi a feed-ului>.” (o dată în afara perioadei sau scrisă greșit), „Scrie ora în formatul HH:MM.” (o oră scrisă greșit); fără itinerarii, textul din mock. Fără stările „Se caută” și „Eroare” din mock (cer JS).
 - **Why:** Mock-ul are stări din JS; pagina rămâne randată pe server, iar URL-ul se poate trimite.
 - **Rejected:** pagină cu JS care cheamă JSON-ul; doar pagina, fără JSON.
-- **Evidence:** răspunsul autorului la /plan pentru punctul 12, 2026-11-29
+- **Evidence:** răspunsul autorului la /plan pentru punctul 12, 2026-11-29; mesajul pentru oră, cerut de autor după build, 2026-11-29
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-29

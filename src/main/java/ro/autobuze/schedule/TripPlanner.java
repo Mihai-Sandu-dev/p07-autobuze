@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class TripPlanner {
 
-    /** O cerere greșită: câmpul ({@code de}, {@code la} sau {@code data}) și mesajul (D-065). */
+    /** O cerere greșită: câmpul ({@code de}, {@code la}, {@code data} sau {@code ora}) și mesajul (D-065). */
     public static class PlanException extends RuntimeException {
         private final String field;
 

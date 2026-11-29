@@ -33,7 +33,7 @@
              th:min="${validitate != null ? validitate.first : null}" th:max="${validitate != null ? validitate.last : null}"
              th:attr="aria-invalid=${campEroare == 'data'} ? 'true'">
       <label class="sr" for="ora-data">Ora plecării</label>
-      <input type="time" id="ora-data" name="ora" th:value="${ora}">
+      <input type="time" id="ora-data" name="ora" th:value="${ora}" th:attr="aria-invalid=${campEroare == 'ora'} ? 'true'">
     </fieldset>
     <div class="trimite"><button class="btn btn-primar" type="submit">Caută itinerarii</button></div>
   </form>
