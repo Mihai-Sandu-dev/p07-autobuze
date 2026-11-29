@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,8 +38,42 @@ final class Itineraries {
     private record Candidate(Plan.Itinerary itinerary, double walkM, String order) {
     }
 
-    /** O urcare posibilă în a doua cursă. */
-    private record Boarding(Run run, Stop stop) {
+    /** O urcare posibilă în a doua cursă: oprirea de urcare și coborârea în stația de sosire. */
+    private record Boarding(Run run, Stop stop, Stop end) {
+    }
+
+    /**
+     * Urcările dintr-un stop, sortate după plecare, cu indicele celei care ajunge cel mai devreme
+     * dintre cele de la fiecare poziție încolo.
+     */
+    private record Boardings(List<Boarding> byDeparture, int[] earliestFrom) {
+
+        static Boardings of(List<Boarding> list) {
+            List<Boarding> sorted = new ArrayList<>(list);
+            sorted.sort(Comparator.comparing((Boarding b) -> b.stop().departure()).thenComparing(b -> b.run().key()));
+            int[] earliest = new int[sorted.size()];
+            for (int i = sorted.size() - 1; i >= 0; i--) {
+                boolean better = i == sorted.size() - 1
+                        || !sorted.get(earliest[i + 1]).end().arrival().isBefore(sorted.get(i).end().arrival());
+                earliest[i] = better ? i : earliest[i + 1];
+            }
+            return new Boardings(sorted, earliest);
+        }
+
+        /** Urcarea care ajunge cel mai devreme, dintre cele care pleacă la {@code ready} sau după. */
+        Boarding earliestArrivalFrom(LocalDateTime ready) {
+            int lo = 0;
+            int hi = byDeparture.size();
+            while (lo < hi) {
+                int mid = (lo + hi) >>> 1;
+                if (byDeparture.get(mid).stop().departure().isBefore(ready)) {
+                    lo = mid + 1;
+                } else {
+                    hi = mid;
+                }
+            }
+            return lo < byDeparture.size() ? byDeparture.get(earliestFrom[lo]) : null;
+        }
     }
 
     private Itineraries() {
@@ -101,54 +134,70 @@ final class Itineraries {
     }
 
     /**
-     * Pentru fiecare pereche (prima cursă, a doua cursă), transferul fezabil cu mersul cel mai scurt;
-     * plecarea și sosirea nu depind de locul transferului.
+     * Pentru fiecare primă cursă, transferul cu sosirea cea mai devreme (la egalitate, mersul cel mai
+     * scurt): plecarea e aceeași, deci celelalte ar fi oricum dominate (D-064). Urcările din fiecare stop
+     * sunt sortate după plecare, deci nu se încearcă toate perechile de curse.
      */
     private static List<Candidate> withTransfer(List<Run> fromOrigin, Set<String> destination,
             List<Run> toDestination, Map<String, Map<String, Double>> walkM, LocalDate today) {
-        // Urcările posibile în a doua cursă, după stop: (cursa, oprirea)
-        Map<String, List<Boarding>> boardings = new HashMap<>();
+        Map<String, List<Boarding>> byStop = new HashMap<>();
         for (Run second : toDestination) {
             List<Stop> stops = second.stops();
+            Stop end = stops.get(stops.size() - 1);
             for (Stop s : stops.subList(0, stops.size() - 1)) {
-                boardings.computeIfAbsent(s.stopId(), k -> new ArrayList<>()).add(new Boarding(second, s));
+                byStop.computeIfAbsent(s.stopId(), k -> new ArrayList<>()).add(new Boarding(second, s, end));
             }
         }
-        Map<String, Candidate> best = new LinkedHashMap<>();
+        Map<String, Boardings> boardings = new HashMap<>();
+        byStop.forEach((stop, list) -> boardings.put(stop, Boardings.of(list)));
+
+        List<Candidate> result = new ArrayList<>();
         for (Run first : fromOrigin) {
             Stop board = first.stops().get(0);
+            Stop bestAlight = null;
+            Boarding best = null;
+            double bestMeters = 0;
             for (Stop alight : first.stops().subList(1, first.stops().size())) {
                 if (destination.contains(alight.stopId())) {
                     break; // de aici e direct
                 }
                 for (Map.Entry<String, Double> pair : walkM.getOrDefault(alight.stopId(), Map.of()).entrySet()) {
+                    Boardings at = boardings.get(pair.getKey());
+                    if (at == null) {
+                        continue;
+                    }
                     double meters = pair.getValue();
-                    long walkSec = (long) Math.ceil(meters / WALK_M_PER_SEC);
-                    LocalDateTime ready = alight.arrival().plusSeconds(MIN_TRANSFER_SEC + walkSec);
-                    for (Boarding b : boardings.getOrDefault(pair.getKey(), List.of())) {
-                        Run second = b.run();
-                        Stop next = b.stop();
-                        if (second.key().equals(first.key()) || next.departure().isBefore(ready)) {
-                            continue;
-                        }
-                        String key = first.key() + "|" + second.key();
-                        Candidate known = best.get(key);
-                        if (known != null && known.walkM() <= meters) {
-                            continue;
-                        }
-                        Stop end = second.stops().get(second.stops().size() - 1);
-                        long waitSec = Duration.between(alight.arrival(), next.departure()).toSeconds() - walkSec;
-                        Plan.Transfer transfer = new Plan.Transfer(place(alight), place(next),
-                                (int) Math.round(meters), (int) Math.ceil(walkSec / 60.0), (int) (waitSec / 60));
-                        Plan.Itinerary it = new Plan.Itinerary(board.departure(), end.arrival(),
-                                board.departure().toLocalDate().isAfter(today), 1,
-                                List.of(leg(first, board, alight), leg(second, next, end)), transfer);
-                        best.put(key, new Candidate(it, meters, key));
+                    Boarding b = at.earliestArrivalFrom(
+                            alight.arrival().plusSeconds(MIN_TRANSFER_SEC + walkSec(meters)));
+                    // aceeași cursă, mai departe: e itinerariul direct, care oricum câștigă
+                    if (b == null || b.run().key().equals(first.key())) {
+                        continue;
+                    }
+                    int order = best == null ? -1 : b.end().arrival().compareTo(best.end().arrival());
+                    if (best == null || order < 0 || (order == 0 && meters < bestMeters)) {
+                        best = b;
+                        bestAlight = alight;
+                        bestMeters = meters;
                     }
                 }
             }
+            if (best != null) {
+                long walkSec = walkSec(bestMeters);
+                long waitSec = Duration.between(bestAlight.arrival(), best.stop().departure()).toSeconds() - walkSec;
+                Plan.Transfer transfer = new Plan.Transfer(place(bestAlight), place(best.stop()),
+                        (int) Math.round(bestMeters), (int) Math.ceil(walkSec / 60.0), (int) (waitSec / 60));
+                Plan.Itinerary it = new Plan.Itinerary(board.departure(), best.end().arrival(),
+                        board.departure().toLocalDate().isAfter(today), 1,
+                        List.of(leg(first, board, bestAlight), leg(best.run(), best.stop(), best.end())), transfer);
+                result.add(new Candidate(it, bestMeters, first.key() + "|" + best.run().key()));
+            }
         }
-        return new ArrayList<>(best.values());
+        return result;
+    }
+
+    /** Secundele de mers pe jos la 1,2 m/s, rotunjite în sus (D-012, D-064). */
+    private static long walkSec(double meters) {
+        return (long) Math.ceil(meters / WALK_M_PER_SEC);
     }
 
     private static Plan.Leg leg(Run run, Stop from, Stop to) {
