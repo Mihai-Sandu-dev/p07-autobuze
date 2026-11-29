@@ -1,6 +1,7 @@
 package ro.autobuze.web;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -110,5 +111,68 @@ class LineControllerIT {
                 .andExpect(content().string(containsString("Orarul nu e încă importat")))
                 .andExpect(content().string(containsString(
                         "Liniile apar după primul import al orarului Tursib. Revino peste câteva minute.")));
+    }
+
+    @Autowired
+    ro.autobuze.schedule.Deviations deviations;
+
+    /** Un raport de teren pe linia 3, din Bulevardul Victoriei (S_C). */
+    void report(String date, String hhmm, int deviation) {
+        String[] p = hhmm.split(":");
+        int feed = Integer.parseInt(p[0]) * 3600 + Integer.parseInt(p[1]) * 60;
+        jdbc.update("insert into deviation_reports (source, route_short_name, stop_key, direction_id, service_date,"
+                + " feed_time_sec, actual_time_sec, deviation_min) values ('teren', '3', 'S_C', 0, ?::date, ?, ?, ?)",
+                date, feed, feed + deviation * 60, deviation);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void removeReports() {
+        jdbc.update("delete from deviation_reports where route_short_name = '3'");
+    }
+
+    @Test
+    void theLinePageShowsTheAverageDeviationPerHourAndDayType() throws Exception {
+        removeReports();
+        report("2026-11-25", "07:10", 4);  // miercuri, lucrătoare
+        report("2026-11-25", "07:40", 5);
+        report("2026-11-25", "16:20", 6);
+        report("2026-11-28", "07:10", -1); // sâmbătă
+        report("2026-11-29", "07:10", 2);  // duminică
+        report("2026-11-30", "07:10", 4);  // luni, Sf. Andrei: sărbătoare legală (D-061)
+
+        // D-016: media pe ora din orar, pe tip de zi; cu o zecimală și numărul de rapoarte; doar orele cu rapoarte
+        mvc.perform(get("/linie/3"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<h2>Abateri raportate</h2>")))
+                .andExpect(content().string(matchesPattern("(?s).*<th scope=\"row\">07:00–07:59</th>\\s*"
+                        + "<td>\\+4,5 <small>\\(2\\)</small></td>\\s*<td>−1,0 <small>\\(1\\)</small></td>\\s*"
+                        + "<td>\\+3,0 <small>\\(2\\)</small></td>.*")))
+                .andExpect(content().string(matchesPattern("(?s).*<th scope=\"row\">16:00–16:59</th>\\s*"
+                        + "<td>\\+6,0 <small>\\(1\\)</small></td>\\s*<td class=\"gol\">—</td>.*")))
+                .andExpect(content().string(not(containsString("10:00–10:59"))))
+                // D-035: ultimele rapoarte, cele mai noi primele, cu sursa
+                .andExpect(content().string(matchesPattern("(?s).*<h3>Ultimele rapoarte</h3>.*"
+                        + "30\\.11 · Bulevardul Victoriei · 07:10 → 07:14.*<span class=\"sursa\">teren</span>.*"
+                        + "29\\.11 · Bulevardul Victoriei.*")));
+    }
+
+    @Test
+    void aDeletedReportLeavesTheAverage() throws Exception {
+        removeReports();
+        report("2026-11-29", "07:10", 2);
+        report("2026-11-30", "07:10", 4);
+        long holiday = jdbc.queryForObject("select id from deviation_reports where route_short_name = '3'"
+                + " and service_date = date '2026-11-30'", Long.class);
+
+        deviations.delete(holiday);
+
+        mvc.perform(get("/linie/3"))
+                .andExpect(content().string(matchesPattern("(?s).*<td>\\+2,0 <small>\\(1\\)</small></td>.*")));
+    }
+
+    @Test
+    void aLineWithoutReportsSaysSo() throws Exception {
+        mvc.perform(get("/linie/1"))
+                .andExpect(content().string(containsString("Încă nu sunt rapoarte de abatere pentru linia 1.")));
     }
 }

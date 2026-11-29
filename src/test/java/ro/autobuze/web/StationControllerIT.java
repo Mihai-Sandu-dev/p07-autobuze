@@ -2,6 +2,7 @@ package ro.autobuze.web;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -158,5 +159,16 @@ class StationControllerIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.feedImported").value(false))
                 .andExpect(jsonPath("$.groups").isEmpty());
+    }
+
+    @Test
+    void aLoggedInUserCanReportADeviationOnEachGroup() throws Exception {
+        // D-028: un singur buton pe fiecare grup linie + capăt, doar pentru utilizatorul logat
+        mvc.perform(get("/statie/S_B").with(user("ana@exemplu.ro").roles("USER")))
+                .andExpect(content().string(containsString(
+                        "aria-label=\"Raportează o abatere pentru linia 2 spre Piața Cibin\">Raportează o abatere</a>")))
+                .andExpect(content().string(containsString("href=\"/raport?statie=S_B&amp;linie=2&amp;capat=")));
+        mvc.perform(get("/statie/S_B"))
+                .andExpect(content().string(not(containsString("Raportează o abatere</a>"))));
     }
 }

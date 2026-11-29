@@ -69,4 +69,50 @@ class ScreenshotUiTest extends UiTest {
                     .setPath(SCREENS.resolve("DS-autobuze-acasa." + scheme + "." + width + ".png")));
         }
     }
+
+    /** Formularul de raport cere un cont: unul nou la fiecare rulare, din primul grup al Gării (1051). */
+    @ParameterizedTest(name = "DS-autobuze-raport-abatere · {0} · {1} px")
+    @CsvSource({"light, 360", "light, 1280", "dark, 360", "dark, 1280"})
+    void reportScreenshot(String scheme, int width) {
+        var options = new Browser.NewContextOptions()
+                .setColorScheme("dark".equals(scheme) ? ColorScheme.DARK : ColorScheme.LIGHT)
+                .setViewportSize(width, 800);
+        try (BrowserContext context = browser.newContext(options)) {
+            Page page = context.newPage();
+            AuthUiTest.registerAndLogIn(page, "/statie/1051", AuthUiTest.newEmail());
+            page.click(".grup a.raporteaza >> nth=0");
+            page.waitForLoadState(LoadState.NETWORKIDLE);
+            page.screenshot(new Page.ScreenshotOptions()
+                    .setFullPage(true)
+                    .setPath(SCREENS.resolve("DS-autobuze-raport-abatere." + scheme + "." + width + ".png")));
+        }
+    }
+
+    /**
+     * Pagina de admin cere contul de admin al aplicației din Compose (D-055): ADMIN_EMAIL și ADMIN_PASSWORD în
+     * mediul testului, aceleași ca la pornirea Compose. Fără ele, screenshot-ul se sare.
+     */
+    @ParameterizedTest(name = "DS-autobuze-admin · {0} · {1} px")
+    @CsvSource({"light, 360", "light, 1280", "dark, 360", "dark, 1280"})
+    void adminScreenshot(String scheme, int width) {
+        String email = System.getenv("ADMIN_EMAIL");
+        String password = System.getenv("ADMIN_PASSWORD");
+        org.junit.jupiter.api.Assumptions.assumeTrue(email != null && !email.isBlank() && password != null,
+                "ADMIN_EMAIL și ADMIN_PASSWORD lipsesc din mediul testului");
+        var options = new Browser.NewContextOptions()
+                .setColorScheme("dark".equals(scheme) ? ColorScheme.DARK : ColorScheme.LIGHT)
+                .setViewportSize(width, 800);
+        try (BrowserContext context = browser.newContext(options)) {
+            Page page = context.newPage();
+            page.navigate(BASE_URL + "/autentificare?inapoi=/admin");
+            page.fill("#email", email);
+            page.fill("#parola", password);
+            page.click("button:text-is('Autentifică-te')");
+            page.waitForURL(BASE_URL + "/admin");
+            page.waitForLoadState(LoadState.NETWORKIDLE);
+            page.screenshot(new Page.ScreenshotOptions()
+                    .setFullPage(true)
+                    .setPath(SCREENS.resolve("DS-autobuze-admin." + scheme + "." + width + ".png")));
+        }
+    }
 }
