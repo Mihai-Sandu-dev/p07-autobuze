@@ -38,7 +38,7 @@
 - **Rejected:** —
 - **Evidence:** interviul de scope, 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-027 · Direcția vizuală: bază neutră, un accent, stil de panou doar la plecări și linii
 - **Status:** superseded-by D-042
@@ -97,7 +97,7 @@
 - **Evidence:** `docs/design/mocks/DS-autobuze-statie.variante.html` (coloana „B · Rece”, cu valorile light și dark și contrastul calculat în pagină); răspunsul autorului, 2026-11-19
 - **Source:** user · confidence high
 - **Owner note:** 2026-11-19: aprobată și propunerea de tokens (culorile variantei „rece”, `--color-time`, `--shadow-card`, `--shadow-card-hover`, `--shadow-button`, `--shadow-button-hover`, `--ease-out` și regulile de mișcare). Până la /plan-ul care le aplică, DESIGN.md și `tokens.css` rămân neschimbate (altfel pică TokensTest); valorile sunt în mock-ul de mai sus.
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-29
 
 
 ## D-049 · Subsolul spune că aplicația e neoficială, lângă atribuirea Tursib
@@ -118,7 +118,7 @@
 - **Rejected:** pagina goală care citește endpoint-ul JSON cu JS.
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 8, 2026-11-25
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-25
+- **Confirmed:** 2026-11-29
 
 ## D-052 · O plecare la mai puțin de un minut apare „acum” pe pagina de stație
 - **Status:** approved
@@ -138,7 +138,7 @@
 - **Rejected:** căutarea pe server cu `unaccent`; doar primele 10 rezultate.
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 9, 2026-11-26
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-29
 
 ## D-056 · După înregistrare, utilizatorul ajunge pe autentificare, cu „Contul a fost creat. Autentifică-te.”
 - **Status:** approved

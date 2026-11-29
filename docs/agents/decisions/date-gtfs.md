@@ -8,7 +8,7 @@
 - **Rejected:** înlocuirea datelor pe loc, fără versiuni (nu permite raportul de diferențe).
 - **Evidence:** răspunsul utilizatorului la Q-002, 2026-11-18
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-18
+- **Confirmed:** 2026-11-29
 
 ## D-004 · Doar orarul static GTFS; GTFS-Realtime e în afara scopului
 - **Status:** approved
@@ -28,7 +28,7 @@
 - **Rejected:** doar import manual; săptămânal; păstrarea tuturor versiunilor; activare manuală de către admin.
 - **Evidence:** interviul de scope, 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-24
+- **Confirmed:** 2026-11-29
 
 ## D-020 · Rapoartele și favoritele se leagă de identificatori stabili, nu de o versiune de feed
 - **Status:** approved
@@ -47,7 +47,7 @@
 - **Why:** Răspunsul utilizatorului. Aceeași stație are câte un stop pe fiecare sens (fișa de teren, foaia Instrucțiuni A11); mock-ul paginii de stație arată mai multe sensuri.
 - **Evidence:** răspunsul utilizatorului la recapitularea din 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-038 · Importul rulează pe Render, pornit de un cron din GitHub Actions printr-un endpoint protejat
 - **Status:** approved
@@ -68,7 +68,7 @@
 - **Rejected:** textul `HH:MM:SS` din GTFS; `interval`.
 - **Evidence:** răspunsul utilizatorului la /plan pentru schema DB, 2026-11-24; `V2__schema.sql`
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-25
+- **Confirmed:** 2026-11-29
 
 ## D-044 · Schema: tabele GTFS pe versiune de feed, datele utilizatorilor fără chei spre GTFS
 - **Status:** approved
@@ -78,5 +78,5 @@
 - **Rejected:** tabele GTFS fără versiune, înlocuite la fiecare import; nume de tabele în română.
 - **Evidence:** răspunsul utilizatorului la /plan pentru schema DB, 2026-11-24; `V2__schema.sql`, `docs/schema.md`
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-25
+- **Confirmed:** 2026-11-29
 

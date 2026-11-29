@@ -63,6 +63,9 @@
 - D-012 · Transfer: stații la maxim 150 m; timp minim 2 min plus mersul pe jos la 1,2 m/s
 - D-013 · Planificatorul arată primele 3 itinerarii, ordonate după sosire
 - D-033 · Planificatorul: data și ora alese în perioada de valabilitate a feed-ului; continuă cu ziua următoare
+- D-063 · Planificatorul: perechile de transfer se precalculează la import, pe versiunea de feed
+- D-064 · Planificatorul: fereastra până la sfârșitul zilei următoare, fără itinerarii dominate
+- D-065 · Pagina /planificator: formular GET randat pe server, stațiile potrivite fără diacritice
 
 ### [Stack si infrastructura](decisions/stack-si-infrastructura.md)
 - D-001 · Stack: Java 21 + Spring Boot, PostgreSQL/PostGIS, Flyway, Thymeleaf + Leaflet; dezvoltare locală în Docker Compose

@@ -9,7 +9,7 @@
 - **Evidence:** cerința utilizatorului la setup, 2026-11-18 (nu există cod încă)
 - **Source:** user · confidence high
 - **Owner note:** 2026-11-18: reformulat din „totul rulează local” după D-007 (găzduire publică).
-- **Confirmed:** 2026-11-25
+- **Confirmed:** 2026-11-29
 
 ## D-006 · Build cu Maven (./mvnw); teste cu JUnit 5 și Testcontainers PostGIS
 - **Status:** approved
@@ -19,7 +19,7 @@
 - **Rejected:** Gradle.
 - **Evidence:** răspunsul utilizatorului la Q-006, 2026-11-18
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-25
+- **Confirmed:** 2026-11-29
 
 ## D-007 · Aplicația e găzduită pe un URL public, cu HTTPS
 - **Status:** approved
@@ -48,7 +48,7 @@
 - **Why:** Răspunsul utilizatorului la Q-007. Definition of done cere screenshot-uri light și dark; nu există altă unealtă în repo.
 - **Evidence:** răspunsul utilizatorului la Q-007, 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-29
 
 ## D-032 · Autentificare și înregistrare: întoarcere pe pagina de origine; email unic, parolă de minim 8 caractere și maxim 72 de octeți
 - **Status:** approved
@@ -66,7 +66,7 @@
 - **Why:** Răspunsul utilizatorului la Q-012; limitele verificate pe 2026-11-19 sunt în Q-012.
 - **Evidence:** răspunsul utilizatorului la Q-012, 2026-11-19; render.com/docs/free; neon.com/docs/introduction/free-tier
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-25
+- **Confirmed:** 2026-11-29
 
 ## D-040 · Conexiunea la Neon verifică certificatul serverului: sslmode=verify-full
 - **Status:** approved
@@ -116,4 +116,4 @@
 - **Rejected:** `/admin/import` cu token sau sesiune ADMIN (schimbarea lui C-001).
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 10, 2026-11-26
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-29
