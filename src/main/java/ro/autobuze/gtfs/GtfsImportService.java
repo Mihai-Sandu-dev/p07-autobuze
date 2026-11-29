@@ -35,6 +35,7 @@ import org.postgresql.copy.PGCopyOutputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceUtils;
 import org.springframework.stereotype.Service;
@@ -70,6 +71,7 @@ public class GtfsImportService {
     private final DataSource dataSource;
     private final TransactionTemplate transaction;
     private final URI feedUrl;
+    private final ApplicationEventPublisher events;
     private final HttpClient http = HttpClient.newBuilder()
             .followRedirects(HttpClient.Redirect.NORMAL)
             .connectTimeout(Duration.ofSeconds(30))
@@ -79,11 +81,12 @@ public class GtfsImportService {
     private volatile ImportStatus status = ImportStatus.idle();
 
     public GtfsImportService(JdbcTemplate jdbc, DataSource dataSource, TransactionTemplate transaction,
-            @Value("${autobuze.import.feed-url}") URI feedUrl) {
+            @Value("${autobuze.import.feed-url}") URI feedUrl, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.dataSource = dataSource;
         this.transaction = transaction;
         this.feedUrl = feedUrl;
+        this.events = events;
     }
 
     /** Starea ultimului import. */
@@ -157,6 +160,8 @@ public class GtfsImportService {
                     loaded.rows(), null);
             log.info("Import GTFS: versiunea {} activă (checksum {}), rânduri {}, în {} ms",
                     loaded.feedVersionId(), checksum, loaded.rows(), status.durationMs());
+            // D-066: după commit, datele ținute în memorie pentru versiunea veche se golesc
+            events.publishEvent(new FeedImported(loaded.feedVersionId()));
         } catch (Exception e) {
             String message = e instanceof GtfsException ? e.getMessage() : e.toString();
             status = ImportStatus.finished(State.FAILED, startedAt, checksum, sourceUrl, null, null, message);

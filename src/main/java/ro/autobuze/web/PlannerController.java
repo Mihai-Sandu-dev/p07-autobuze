@@ -8,6 +8,7 @@ import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -73,7 +74,7 @@ class PlannerController {
             model.addAttribute("de", from.name());
             StationDirectory.MapStation to = station(fv, la, "la", NO_TO);
             model.addAttribute("la", to.name());
-            LocalDateTime at = atTime ? at(data, ora, now, validity) : now;
+            LocalDateTime at = atTime ? at(data, ora, now, () -> validity) : now;
             model.addAttribute("plan", planner.plan(from.stopId(), to.stopId(), at));
         } catch (PlanException e) {
             model.addAttribute("eroare", e.getMessage());
@@ -96,11 +97,10 @@ class PlannerController {
             LocalDateTime now = now();
             LocalDateTime at = now;
             if ((data != null && !data.isBlank()) || (ora != null && !ora.isBlank())) {
-                Optional<Long> active = calendar.activeFeedVersion();
-                if (active.isPresent()) {
-                    at = at(data == null || data.isBlank() ? now.toLocalDate().toString() : data,
-                            ora == null || ora.isBlank() ? "00:00" : ora, now, calendar.validity(active.get()));
-                }
+                // D-066: perioada de valabilitate se citește doar pentru mesajul unei date greșite
+                at = at(data == null || data.isBlank() ? now.toLocalDate().toString() : data,
+                        ora == null || ora.isBlank() ? "00:00" : ora, now,
+                        () -> calendar.activeFeedVersion().map(calendar::validity).orElse(null));
             }
             return ResponseEntity.ok(planner.plan(de.strip(), la.strip(), at));
         } catch (PlanException e) {
@@ -125,12 +125,17 @@ class PlannerController {
      * Data și ora alese (D-065): o dată care nu se poate citi primește mesajul perioadei de valabilitate,
      * o oră care nu se poate citi, „Scrie ora în formatul HH:MM.”.
      */
-    private static LocalDateTime at(String data, String ora, LocalDateTime now, ServiceCalendar.Validity validity) {
+    private static LocalDateTime at(String data, String ora, LocalDateTime now,
+            Supplier<ServiceCalendar.Validity> validity) {
         LocalDate date;
         try {
             date = data == null || data.isBlank() ? now.toLocalDate() : LocalDate.parse(data.strip());
         } catch (DateTimeParseException e) {
-            throw new PlanException("data", TripPlanner.outsideValidity(validity));
+            ServiceCalendar.Validity known = validity.get();
+            if (known == null) {
+                return now; // fără feed importat: răspunsul spune asta (feedImported: false)
+            }
+            throw new PlanException("data", TripPlanner.outsideValidity(known));
         }
         try {
             return date.atTime(ora == null || ora.isBlank() ? now.toLocalTime() : LocalTime.parse(ora.strip()));

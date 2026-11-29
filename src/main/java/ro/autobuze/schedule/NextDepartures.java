@@ -13,9 +13,11 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
+import ro.autobuze.gtfs.FeedImported;
 
 /**
  * Următoarele plecări dintr-o stație (punctul 8). Fereastra ține de acum până la sfârșitul zilei de
@@ -45,6 +47,7 @@ public class NextDepartures {
     private final Stations stations;
     private final Departures departures;
     private final NamedParameterJdbcTemplate jdbc;
+    private final PerFeedVersion<Map<String, LineColors>> colors = new PerFeedVersion<>();
 
     public NextDepartures(ServiceCalendar calendar, Stations stations, Departures departures,
             NamedParameterJdbcTemplate jdbc) {
@@ -87,13 +90,23 @@ public class NextDepartures {
         return found.stream().filter(d -> !Integer.valueOf(d.stopSequence()).equals(last.get(d.tripId()))).toList();
     }
 
+    /** Culorile liniilor, în memorie per versiune, golite la import (D-066). */
     private Map<String, LineColors> colors(long fv) {
+        return colors.get(fv, this::loadColors);
+    }
+
+    @EventListener
+    void clear(FeedImported imported) {
+        colors.clear();
+    }
+
+    private Map<String, LineColors> loadColors(long fv) {
         Map<String, LineColors> colors = new HashMap<>();
         jdbc.query(COLORS, new MapSqlParameterSource("fv", fv), rs -> {
             colors.putIfAbsent(rs.getString("route_short_name"),
                     LineColors.of(rs.getString("route_color"), rs.getString("route_text_color")));
         });
-        return colors;
+        return Map.copyOf(colors);
     }
 
     /**

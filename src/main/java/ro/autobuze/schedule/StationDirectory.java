@@ -12,8 +12,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import ro.autobuze.gtfs.FeedImported;
 
 /**
  * Stațiile pentru hartă și „aproape de mine” (C-003). O stație = rândurile din stops.txt cu același
@@ -60,13 +62,23 @@ public class StationDirectory {
     }
 
     private final JdbcTemplate jdbc;
+    private final PerFeedVersion<List<MapStation>> all = new PerFeedVersion<>();
 
     public StationDirectory(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
-    /** Toate stațiile versiunii {@code feedVersionId}, ordonate după nume (D-054). */
+    /** Toate stațiile versiunii {@code feedVersionId}, ordonate după nume (D-054); în memorie per versiune (D-066). */
     public List<MapStation> all(long feedVersionId) {
+        return all.get(feedVersionId, this::load);
+    }
+
+    @EventListener
+    void clear(FeedImported imported) {
+        all.clear();
+    }
+
+    private List<MapStation> load(long feedVersionId) {
         Map<String, String> names = new LinkedHashMap<>();
         Map<String, List<Row>> neighbours = new LinkedHashMap<>();
         jdbc.query(NEIGHBOURS, rs -> {
@@ -92,7 +104,7 @@ public class StationDirectory {
                     members.stream().map(Row::stopId).toList()));
         }
         stations.sort(BY_NAME);
-        return stations;
+        return List.copyOf(stations);
     }
 
     /**

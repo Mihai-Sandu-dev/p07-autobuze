@@ -1,6 +1,5 @@
 package ro.autobuze.schedule;
 
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -44,7 +43,7 @@ public class TripPlanner {
 
     /** Cursele care pleacă din stația de plecare în fereastră, cu oprirea de urcare și cele de după. */
     private static final String FROM_ORIGIN = """
-            select o.trip_id, o.stop_sequence as key_sequence, st.stop_id, s.stop_name, st.stop_sequence,
+            select v.day, o.trip_id, o.stop_sequence as key_sequence, st.stop_id, s.stop_name, st.stop_sequence,
                    st.arrival_sec, st.departure_sec, r.route_short_name, r.route_color, r.route_text_color,
                    t.trip_headsign
             from stop_times o
@@ -53,15 +52,15 @@ public class TripPlanner {
             join stop_times st on st.feed_version_id = o.feed_version_id and st.trip_id = o.trip_id
                               and st.stop_sequence >= o.stop_sequence
             join stops s on s.feed_version_id = st.feed_version_id and s.stop_id = st.stop_id
+            join %s on v.service_id = t.service_id and o.departure_sec >= v.f and o.departure_sec < v.u
             where o.feed_version_id = :fv
               and o.stop_id in (:stops)
-              and o.departure_sec >= :from and o.departure_sec < :until
-              and t.service_id in (:services)
-            order by o.trip_id, o.stop_sequence, st.stop_sequence""";
+              and o.departure_sec >= :minFrom and o.departure_sec < :maxUntil
+            order by v.day, o.trip_id, o.stop_sequence, st.stop_sequence""";
 
     /** Cursele care ajung în stația de sosire în fereastră, cu opririle de dinainte și coborârea. */
     private static final String TO_DESTINATION = """
-            select d.trip_id, d.stop_sequence as key_sequence, st.stop_id, s.stop_name, st.stop_sequence,
+            select v.day, d.trip_id, d.stop_sequence as key_sequence, st.stop_id, s.stop_name, st.stop_sequence,
                    st.arrival_sec, st.departure_sec, r.route_short_name, r.route_color, r.route_text_color,
                    t.trip_headsign
             from stop_times d
@@ -70,11 +69,11 @@ public class TripPlanner {
             join stop_times st on st.feed_version_id = d.feed_version_id and st.trip_id = d.trip_id
                               and st.stop_sequence <= d.stop_sequence
             join stops s on s.feed_version_id = st.feed_version_id and s.stop_id = st.stop_id
+            join %s on v.service_id = t.service_id and d.departure_sec >= v.f and d.departure_sec < v.u
             where d.feed_version_id = :fv
               and d.stop_id in (:stops)
-              and d.departure_sec >= :from and d.departure_sec < :until
-              and t.service_id in (:services)
-            order by d.trip_id, d.stop_sequence, st.stop_sequence""";
+              and d.departure_sec >= :minFrom and d.departure_sec < :maxUntil
+            order by v.day, d.trip_id, d.stop_sequence, st.stop_sequence""";
 
     private static final String TRANSFERS = """
             select from_stop_id, to_stop_id, distance_m from stop_transfers
@@ -118,16 +117,10 @@ public class TripPlanner {
 
         // D-064: de la ora aleasă până la sfârșitul zilei următoare
         LocalDateTime until = at.toLocalDate().plusDays(2).atStartOfDay();
-        List<Itineraries.Run> fromOrigin = new ArrayList<>();
-        List<Itineraries.Run> toDestination = new ArrayList<>();
-        for (LocalDate day = at.toLocalDate().minusDays(1); day.isBefore(until.toLocalDate()); day = day.plusDays(1)) {
-            Set<String> services = calendar.activeServices(fv, day);
-            if (services.isEmpty()) {
-                continue;
-            }
-            fromOrigin.addAll(runs(FROM_ORIGIN, fv, from.stopIds(), services, day, at, until));
-            toDestination.addAll(runs(TO_DESTINATION, fv, to.stopIds(), services, day, at, until));
-        }
+        // D-066: o interogare pentru servicii, una pentru plecare și una pentru sosire, pe toate zilele
+        List<ServiceDays.Day> days = ServiceDays.of(calendar, fv, at, until);
+        List<Itineraries.Run> fromOrigin = runs(FROM_ORIGIN, fv, from.stopIds(), days);
+        List<Itineraries.Run> toDestination = runs(TO_DESTINATION, fv, to.stopIds(), days);
         Map<String, Map<String, Double>> walk = transfers(fv, fromOrigin, toDestination);
         List<Plan.Itinerary> itineraries = Itineraries.best(fromOrigin, new HashSet<>(to.stopIds()), toDestination,
                 walk, at.toLocalDate());
@@ -153,20 +146,20 @@ public class TripPlanner {
     }
 
     /**
-     * Cursele unei zile de serviciu: orele din feed se adună la miezul nopții zilei (D-043, D-047), ca
-     * în {@link Departures}. Fereastra e în secunde de la miezul nopții zilei de serviciu.
+     * Cursele din toate zilele de serviciu ale ferestrei: orele din feed se adună la miezul nopții zilei
+     * de serviciu (D-043, D-047), ca în {@link Departures}.
      */
-    private List<Itineraries.Run> runs(String sql, long fv, Collection<String> stopIds, Set<String> services,
-            LocalDate serviceDate, LocalDateTime from, LocalDateTime until) {
-        LocalDateTime midnight = serviceDate.atStartOfDay();
+    private List<Itineraries.Run> runs(String sql, long fv, Collection<String> stopIds, List<ServiceDays.Day> days) {
+        if (days.isEmpty()) {
+            return List.of();
+        }
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("fv", fv)
-                .addValue("stops", stopIds)
-                .addValue("services", services)
-                .addValue("from", Duration.between(midnight, from).toSeconds())
-                .addValue("until", Duration.between(midnight, until).toSeconds());
+                .addValue("stops", stopIds);
         Map<String, Itineraries.Run> runs = new LinkedHashMap<>();
-        jdbc.query(sql, params, rs -> {
+        jdbc.query(sql.formatted(ServiceDays.values(days, params)), params, rs -> {
+            LocalDate serviceDate = rs.getObject("day", LocalDate.class);
+            LocalDateTime midnight = serviceDate.atStartOfDay();
             // aceeași cursă în altă zi de serviciu, sau urcată în alt rând al stației, e alt Run
             String key = rs.getString("trip_id") + "@" + serviceDate + "#" + rs.getInt("key_sequence");
             Itineraries.Run run = runs.get(key);
