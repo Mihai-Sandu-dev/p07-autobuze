@@ -2,8 +2,10 @@ package ro.autobuze.ui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.ColorScheme;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -62,6 +64,36 @@ class AuthUiTest extends UiTest {
             assertThat(page.textContent("#eroare-email")).isEqualTo("Scrie adresa de email.");
             assertThat(page.textContent("#eroare-parola")).isEqualTo("Scrie parola.");
             assertThat(page.url()).isEqualTo(BASE_URL + "/autentificare");
+        }
+    }
+
+    /** Culoarea calculată a textului „Ieșire” și culoarea --color-danger a temei, în rgb(...). */
+    static String[] logoutAndDanger(Page page) {
+        Object result = page.evaluate("""
+                () => {
+                  const probe = document.createElement('span');
+                  probe.style.color = 'var(--color-danger)';
+                  document.body.appendChild(probe);
+                  const danger = getComputedStyle(probe).color;
+                  probe.remove();
+                  const logout = getComputedStyle(document.querySelector('.antet .iesire button')).color;
+                  return [logout, danger];
+                }""");
+        return ((java.util.List<?>) result).stream().map(String::valueOf).toArray(String[]::new);
+    }
+
+    @Test
+    void logoutIsRedInBothThemes() {
+        // DS-autobuze-antet: „Ieșire” cu textul în --color-danger, fără fundal (aprobat de autor, 2026-11-29)
+        for (ColorScheme scheme : new ColorScheme[] {ColorScheme.LIGHT, ColorScheme.DARK}) {
+            try (BrowserContext context = browser.newContext(new Browser.NewContextOptions().setColorScheme(scheme))) {
+                Page page = context.newPage();
+                registerAndLogIn(page, "/", newEmail());
+                String[] colors = logoutAndDanger(page);
+                assertThat(colors[0]).as(scheme.toString()).isEqualTo(colors[1]);
+                assertThat(page.evaluate("getComputedStyle(document.querySelector('.antet .iesire button')).backgroundColor"))
+                        .isEqualTo("rgba(0, 0, 0, 0)");
+            }
         }
     }
 }
