@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Fluxul din browser (punctul 10): cont nou → autentificare cu „Contul a fost creat” (D-056) →
- * înapoi pe pagina de stație (D-032) → favorită → „Acasă” (D-057) → ieșire. Cere feed-ul real în Compose.
+ * înapoi pe pagina de stație (D-032) → favorită → „Acasă” (D-062) → ieșire. Cere feed-ul real în Compose.
  */
 class AuthUiTest extends UiTest {
 

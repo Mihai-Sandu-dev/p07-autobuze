@@ -31,7 +31,7 @@ import ro.autobuze.gtfs.GtfsImportService;
 import ro.autobuze.gtfs.MiniFeed;
 
 /**
- * „Acasă” la „/” pentru utilizatorul logat (DS-autobuze-acasa, D-022, D-057), pe mini-feed, cu ceasul
+ * „Acasă” la „/” pentru utilizatorul logat (DS-autobuze-acasa, D-022, D-062), pe mini-feed, cu ceasul
  * oprit miercuri 25.11.2026, 22:00, ora României (ca în StationControllerIT).
  */
 @SpringBootTest
@@ -101,6 +101,29 @@ class HomePageIT {
     }
 
     @Test
+    void eachFavoriteIsCollapsedWithTheNearestDepartureInItsRow() throws Exception {
+        TestUsers.favorite(jdbc, EMAIL, "S_B");
+        mvc.perform(get("/").with(ANA))
+                // D-062: rândul strâns — steaua, numele (link), apoi cea mai apropiată plecare: linia 2, 23:50
+                .andExpect(content().string(matchesPattern("(?s).*class=\"fav-cap\".*<a href=\"/statie/S_B\">Turnul Sfatului</a>"
+                        + ".*class=\"prima\".*>2</span>.*>23:50<.*în 1 h 50 min.*<details class=\"fav-plecari\">.*")))
+                // strâns implicit
+                .andExpect(content().string(not(matchesPattern("(?s).*<details class=\"fav-plecari\"[^>]*open.*"))))
+                // linkul e lângă <summary>, nu în el: niciun element interactiv în altul
+                .andExpect(content().string(not(matchesPattern("(?s).*<summary[^>]*>(?:(?!</summary>).)*<a .*"))))
+                .andExpect(content().string(containsString("<span class=\"sr\">Toate plecările din Turnul Sfatului</span>")));
+    }
+
+    @Test
+    void theNearestDepartureTomorrowSaysTomorrow() throws Exception {
+        // Piața Mică: linia 1 pleacă joi la 07:10, nimic azi după 22:00
+        TestUsers.favorite(jdbc, EMAIL, "S_A");
+        mvc.perform(get("/").with(ANA))
+                .andExpect(content().string(matchesPattern(
+                        "(?s).*class=\"prima\".*>1</span>.*>07:10<.*<span class=\"chip-maine\">mâine</span>.*<details.*")));
+    }
+
+    @Test
     void favoritesAreOrderedByNameAndHaveTheMapBelow() throws Exception {
         TestUsers.favorite(jdbc, EMAIL, "S_B");
         TestUsers.favorite(jdbc, EMAIL, "S_A");
@@ -116,7 +139,9 @@ class HomePageIT {
         TestUsers.favorite(jdbc, EMAIL, "S_CIBIN");
         mvc.perform(get("/").with(ANA))
                 .andExpect(content().string(containsString("Piața Cibin, peron 2")))
-                .andExpect(content().string(containsString("Nicio plecare azi sau mâine.")));
+                .andExpect(content().string(containsString("Nicio plecare azi sau mâine.")))
+                // D-062: nimic de desfăcut
+                .andExpect(content().string(not(containsString("<details"))));
     }
 
     @Test

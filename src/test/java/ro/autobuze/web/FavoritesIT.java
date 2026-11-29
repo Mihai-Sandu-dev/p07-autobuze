@@ -30,7 +30,7 @@ import ro.autobuze.gtfs.MiniFeed;
 
 /**
  * Favoritele de pe pagina de stație (DS-autobuze-statie, D-020, D-044): adăugare, ștergere, CSRF,
- * cel mult 10 pe utilizator (D-057), pe mini-feed.
+ * cel mult 10 pe utilizator (D-062), pe mini-feed.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
