@@ -116,7 +116,7 @@
 - **Rejected:** `/admin/import` cu token sau sesiune ADMIN (schimbarea lui C-001).
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 10, 2026-11-26; `/raport/**` adăugat la /plan pentru punctul 13, aprobat de autor 2026-11-29
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ## D-066 · Datele care nu se schimbă într-o versiune de feed stau în memorie, golite la fiecare import
 - **Status:** approved

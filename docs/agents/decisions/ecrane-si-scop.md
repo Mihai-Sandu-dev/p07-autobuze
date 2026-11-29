@@ -118,7 +118,7 @@
 - **Rejected:** pagina goală care citește endpoint-ul JSON cu JS.
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 8, 2026-11-25
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ## D-052 · O plecare la mai puțin de un minut apare „acum” pe pagina de stație
 - **Status:** approved
@@ -128,7 +128,7 @@
 - **Rejected:** „în 0 min”; „sub 1 min”; minutele rotunjite în sus.
 - **Evidence:** răspunsul utilizatorului la Q-025, 2026-11-25
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## D-054 · Căutarea stațiilor după nume se face în browser, fără diacritice
 - **Status:** approved
@@ -187,4 +187,4 @@
 - **Rejected:** linkul cu numele în `<summary>` (element interactiv în altul, semnalat de axe ca `nested-interactive`); lista desfăcută implicit (D-057).
 - **Evidence:** răspunsul autorului la PROPOSAL, 2026-11-29
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30

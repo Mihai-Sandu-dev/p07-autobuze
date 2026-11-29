@@ -28,7 +28,7 @@
 - **Rejected:** aprobare înainte de publicare; media pe toate zilele; doar ultimele 30 de zile.
 - **Evidence:** interviul de scope, 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ## D-017 · Raportul de abatere: utilizatorul alege o plecare din orar și scrie ora reală
 - **Status:** approved
@@ -38,7 +38,7 @@
 - **Rejected:** abaterea scrisă direct în minute.
 - **Evidence:** interviul de scope, 2026-11-19; field/Date_Teren_Autobuze.xlsx, foaia Observații, comentariul H1
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ## D-028 · Raportul de abatere pornește din grupul de linie și sens; doar plecări din ultimele 60 de minute
 - **Status:** approved
@@ -48,7 +48,7 @@
 - **Rejected:** link „Raportează” pe fiecare plecare.
 - **Evidence:** răspunsul utilizatorului, 2026-11-19; docs/design/mocks/DS-autobuze-statie.html
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ## D-021 · Corespondența dintre datele de teren și feed: un tabel completat de autor
 - **Status:** approved
@@ -137,4 +137,4 @@
 - **Rejected:** fără limite; un singur raport al aceluiași utilizator pe plecare.
 - **Evidence:** răspunsul autorului la /plan pentru punctul 13, 2026-11-29
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30

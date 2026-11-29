@@ -17,7 +17,7 @@
 - **Rejected:** sărbători deduse doar din excepțiile din calendar_dates.txt.
 - **Evidence:** interviul de scope, 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ## D-018 · Următoarele plecări: primele 3 pe fiecare linie și sens, completate cu ziua următoare
 - **Status:** approved
@@ -27,7 +27,7 @@
 - **Rejected:** toate plecările din următoarele 60 de minute; maxim 2 ore; doar ziua curentă.
 - **Evidence:** interviul de scope, 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ## D-047 · Orele din feed sunt ora de pe ceas, ca pe panoul din stație
 - **Status:** approved
@@ -47,7 +47,7 @@
 - **Rejected:** afișarea tuturor rândurilor din `stop_times`, inclusiv capătul cursei.
 - **Evidence:** răspunsul utilizatorului la Q-024, 2026-11-25
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 
 ## D-051 · Un grup din „Următoarele plecări” = linie + capăt (trip_headsign)
@@ -58,7 +58,7 @@
 - **Rejected:** un grup pe linie și `direction_id`, cu capătul cel mai des întâlnit ca titlu.
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 8, 2026-11-25
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ## D-061 · Tipuri de zi: lucrătoare, sâmbătă, duminică sau sărbătoare legală (eticheta zilei și media abaterilor)
 - **Status:** approved
@@ -68,4 +68,14 @@
 - **Rejected:** coloana „Duminică și sărbătoare” pe pagina liniei.
 - **Evidence:** calendarul feed-ului local (v4.9), 2026-11-26; răspunsul utilizatorului la /plan pentru punctul 11, 2026-11-26
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
+
+## D-070 · Plecarea trecută rămâne vizibilă 15 minute, cu întârzierea obișnuită raportată
+- **Status:** approved
+- **Date:** 2026-11-30
+- **Rule:** Completează D-018. Pe pagina de stație și în lista desfăcută de pe „Acasă”, pentru fiecare grup (D-051), cea mai recentă plecare de acum 1–15 minute (minute întregi, rotunjite în jos) apare ca un rând mic, în `--color-text-muted` (contrast ≥ 4,5:1), deasupra celor 3 plecări viitoare, fără să ia locul uneia. Text: „trebuia acum X min” + „de obicei ±N min la ora asta (K rapoarte)”, media rapoartelor aceleiași linii (ambele sensuri), aceleiași ore din orar și aceluiași tip de zi (D-016, D-061), calculată la fiecare cerere, rotunjită la minut; fără rapoarte: „poate întârzia”. Pentru utilizatorul logat: linkul „A venit? Raportează”, spre formularul D-028. Un grup fără plecări viitoare, dar cu o plecare în ultimele 15 minute, apare doar cu rândul trecut. Cursele care se termină în stație nu apar (D-048). JSON-ul C-002 are aceleași date (`recent`, D-050).
+- **Why:** Testul pe teren al autorului, joi 26.11.2026: autobuzul din orar la 16:41 a venit la 16:55, iar plecarea a dispărut din aplicație la 16:42.
+- **Rejected:** rândul trecut în locul uneia dintre cele 3 plecări; media precalculată; estomparea cu opacitate.
+- **Evidence:** cererea și răspunsurile autorului la /plan, 2026-11-30
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-30

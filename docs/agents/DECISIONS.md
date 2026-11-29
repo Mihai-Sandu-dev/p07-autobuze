@@ -60,6 +60,7 @@
 - D-048 · Următoarele plecări nu arată cursele care se termină în stație
 - D-051 · Un grup din „Următoarele plecări” = linie + capăt (trip_headsign)
 - D-061 · Tipuri de zi: lucrătoare, sâmbătă, duminică sau sărbătoare legală (eticheta zilei și media abaterilor)
+- D-070 · Plecarea trecută rămâne vizibilă 15 minute, cu întârzierea obișnuită raportată
 
 ### [Planificator](decisions/planificator.md)
 - D-002 · Planificatorul caută itinerarii cu maxim un transfer

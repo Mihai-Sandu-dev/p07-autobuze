@@ -36,10 +36,10 @@
 - **Date:** 2026-11-25
 - **Interface:** `GET /api/statii/{stopId}/plecari`, public. `stopId` e orice `stop_id` al stației (Q-019); răspunsul e pentru toată stația (D-031). Ora curentă e cea de pe ceas, Europe/Bucharest (D-047). Aceleași date ca pagina `/statie/{stopId}` (D-050).
 - **Responses:** `200` + JSON; `404` pentru un `stopId` necunoscut în versiunea de feed activă. Fără versiune de feed activă: `200` cu `feedImported: false`, `station: null` și `groups` gol.
-- **Body (JSON):** `station` {`name`, `stopIds[]`, `lat`, `lon` (media rândurilor stației, WGS84)}, `now` (ISO-8601, ora locală), `dayLabel` (de ex. „Miercuri, 25 noiembrie · zi lucrătoare”), `feedImported` (bool), `groups[]` {`line`, `headsign`, `color`, `textColor` (hex fără `#`, după regula de contrast din DESIGN.md), `departures[]` {`time` („HH:mm”), `at` (ISO-8601, ora locală), `tomorrow` (bool), `minutes` (int, de acum)}}. Regulile listei: D-018, D-048, D-051.
+- **Body (JSON):** `station` {`name`, `stopIds[]`, `lat`, `lon` (media rândurilor stației, WGS84)}, `now` (ISO-8601, ora locală), `dayLabel` (de ex. „Miercuri, 25 noiembrie · zi lucrătoare”), `feedImported` (bool), `groups[]` {`line`, `headsign`, `color`, `textColor` (hex fără `#`, după regula de contrast din DESIGN.md), `departures[]` {`time` („HH:mm”), `at` (ISO-8601, ora locală), `tomorrow` (bool), `minutes` (int, de acum)}, `recent` (null sau {`time` („HH:mm”), `at` (ISO-8601), `minutesAgo` (int), `usualText` (string, ca pe pagină), `usualMinutes` (int sau null), `reports` (int)}: plecarea din ultimele 15 minute, D-070)}. Un grup poate avea `departures` gol, doar cu `recent` (D-070). Regulile listei: D-018, D-048, D-051, D-070.
 - **Consumers:** pagina de stație (harta mică, `static/js/harta-mini.js`, din aceleași date randate pe server); mai târziu „Acasă” (punctul 10).
-- **Evidence:** planul punctului 8, aprobat de utilizator 2026-11-25; `lat`/`lon` adăugate prin planul punctului 9, aprobat 2026-11-26
-- **Confirmed:** 2026-11-29
+- **Evidence:** planul punctului 8, aprobat de utilizator 2026-11-25; `lat`/`lon` adăugate prin planul punctului 9, aprobat 2026-11-26; `recent` adăugat prin planul D-070, aprobat de autor 2026-11-30
+- **Confirmed:** 2026-11-30
 
 ### C-003 · Stațiile și „aproape de mine”, în JSON
 - **Status:** approved
