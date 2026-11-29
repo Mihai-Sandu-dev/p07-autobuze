@@ -118,6 +118,19 @@ class HartaUiTest extends UiTest {
     }
 
     @Test
+    void nearMeSaysWeAreLocatingAtOnceAndAsksForAFastPosition() {
+        // getCurrentPosition înlocuit: reține opțiunile și nu răspunde, ca mesajul să rămână vizibil
+        try (BrowserContext context = browser.newContext()) {
+            context.addInitScript("navigator.geolocation.getCurrentPosition = (ok, ko, opts) => { window.__geoOpts = opts; };");
+            Page page = open(context, "/harta");
+            page.click("#aproape");
+            assertThat(page.textContent("#rezultate .mesaj")).isEqualTo("Te localizăm…");
+            assertThat(page.evaluate("JSON.stringify(window.__geoOpts)"))
+                    .isEqualTo("{\"enableHighAccuracy\":false,\"maximumAge\":60000,\"timeout\":8000}");
+        }
+    }
+
+    @Test
     void refusedLocationSaysWhatToDo() {
         try (BrowserContext context = browser.newContext()) {
             Page page = open(context, "/harta");
