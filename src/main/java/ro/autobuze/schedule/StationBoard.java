@@ -16,8 +16,24 @@ public record StationBoard(Station station, LocalDateTime now, String dayLabel, 
     public record Station(String name, List<String> stopIds, double lat, double lon) {
     }
 
-    /** O linie cu un capăt (D-051), cu primele 3 plecări; culorile sunt hex fără „#”. */
-    public record Group(String line, String headsign, String color, String textColor, List<Entry> departures) {
+    /**
+     * O linie cu un capăt (D-051), cu primele 3 plecări; culorile sunt hex fără „#”. {@code recent}: plecarea din
+     * ultimele 15 minute (D-070), sau null; un grup poate avea doar {@code recent}, fără plecări viitoare.
+     */
+    public record Group(String line, String headsign, String color, String textColor, List<Entry> departures,
+            Recent recent) {
+
+        public Group(String line, String headsign, String color, String textColor, List<Entry> departures) {
+            this(line, headsign, color, textColor, departures, null);
+        }
+    }
+
+    /**
+     * Plecarea de acum 1–15 minute (D-070): ora din orar, momentul, minutele trecute, întârzierea obișnuită raportată
+     * (textul de pe pagină, media rotunjită sau null, numărul de rapoarte).
+     */
+    public record Recent(String time, LocalDateTime at, int minutesAgo, String usualText, Integer usualMinutes,
+            int reports) {
     }
 
     /**

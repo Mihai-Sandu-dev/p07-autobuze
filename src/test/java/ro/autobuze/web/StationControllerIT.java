@@ -217,4 +217,34 @@ class StationControllerIT {
                         "aria-label=\"Linia 19 spre Marquardt\"", "aria-label=\"Linia 118 spre Gușterița\"")))
                 .andExpect(content().string(containsString("<a href=\"/statie/S_B?ordine=linie\" aria-current=\"page\">După linie</a>")));
     }
+
+    /** Mini-feed-ul cu o cursă a liniei 2 din Turnul Sfatului la 21:50 (acum 10 min, la 22:00). */
+    static byte[] withADepartureTenMinutesAgo() {
+        return MiniFeed.zip(java.util.Map.of(
+                "trips.txt", MiniFeed.file("trips.txt") + "R2,LV,T2_SEARA,Piața Cibin,0,\n",
+                "stop_times.txt", MiniFeed.file("stop_times.txt")
+                        + "T2_SEARA,21:50:00,21:50:00,S_B,1\nT2_SEARA,22:00:00,22:00:00,S_CIBIN,2\n"));
+    }
+
+    @Test
+    void thePastDepartureShowsAboveTheGroupWithTheReportLinkOnlyForAUser() throws Exception {
+        jdbc.execute("truncate feed_versions restart identity cascade");
+        FEED.serve(withADepartureTenMinutesAgo());
+        importer.importNow();
+
+        // D-070: deasupra celor 3 plecări viitoare
+        mvc.perform(get("/statie/S_B"))
+                .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder(
+                        "aria-label=\"Linia 2 spre Piața Cibin\"", "class=\"recent\"",
+                        "trebuia acum 10 min · poate întârzia", "class=\"urmatoarea\"", ">23:50<")))
+                .andExpect(content().string(not(containsString("A venit? Raportează"))));
+        mvc.perform(get("/statie/S_B").with(user("ana@exemplu.ro").roles("USER")))
+                .andExpect(content().string(containsString(">A venit? Raportează</a>")));
+        // C-002: aceleași date în JSON
+        mvc.perform(get("/api/statii/S_B/plecari"))
+                .andExpect(jsonPath("$.groups[0].recent.time").value("21:50"))
+                .andExpect(jsonPath("$.groups[0].recent.minutesAgo").value(10))
+                .andExpect(jsonPath("$.groups[0].recent.usualText").value("poate întârzia"))
+                .andExpect(jsonPath("$.groups[0].departures[0].time").value("23:50"));
+    }
 }

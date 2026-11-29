@@ -169,4 +169,19 @@ class HomePageIT {
         mvc.perform(get("/").with(ANA))
                 .andExpect(content().string(containsString("Orarul nu e încă importat")));
     }
+
+    @Test
+    void theExpandedListShowsThePastDepartureAndTheCollapsedRowStaysOnTheNextOne() throws Exception {
+        jdbc.execute("truncate feed_versions restart identity cascade");
+        FEED.serve(StationControllerIT.withADepartureTenMinutesAgo());
+        importer.importNow();
+        TestUsers.favorite(jdbc, EMAIL, "S_B");
+
+        mvc.perform(get("/").with(ANA))
+                // D-062: rândul strâns arată tot cea mai apropiată plecare viitoare
+                .andExpect(content().string(matchesPattern("(?s).*class=\"prima\".*>23:50<.*<details class=\"fav-plecari\">.*")))
+                // D-070: în lista desfăcută, rândul trecut și linkul de raport
+                .andExpect(content().string(matchesPattern("(?s).*<details class=\"fav-plecari\">.*"
+                        + "trebuia acum 10 min · poate întârzia.*>A venit\\? Raportează</a>.*</details>.*")));
+    }
 }

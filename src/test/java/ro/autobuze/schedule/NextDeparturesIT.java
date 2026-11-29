@@ -161,4 +161,80 @@ class NextDeparturesIT {
 
         assertThat(board("S_B", LocalDateTime.of(2026, 11, 25, 22, 0)).station().name()).isEqualTo("Turnul Sfatului Nou");
     }
+
+    /** Un raport de teren pe linia 2, dintr-o stație de test, la ora din orar {@code hhmm}. */
+    void report(String date, String hhmm, int deviation) {
+        String[] p = hhmm.split(":");
+        int feed = Integer.parseInt(p[0]) * 3600 + Integer.parseInt(p[1]) * 60;
+        jdbc.update("insert into deviation_reports (source, route_short_name, stop_key, direction_id, service_date,"
+                + " feed_time_sec, actual_time_sec, deviation_min) values ('teren', '2', 'TEST_D070', 0, ?::date, ?, ?, ?)",
+                date, feed, feed + deviation * 60, deviation);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void removeTestReports() {
+        jdbc.update("delete from deviation_reports where stop_key = 'TEST_D070'");
+    }
+
+    @Test
+    void aDepartureStaysAsAPastRowForFifteenMinutesAboveTheNextThree() {
+        // D-070: 07:15 a trecut acum 5 min; cele 3 plecări viitoare rămân aceleași
+        StationBoard board = board("S_B", LocalDateTime.of(2026, 11, 25, 7, 20));
+
+        StationBoard.Group g = board.groups().get(0);
+        assertThat(g.recent()).isNotNull();
+        assertThat(g.recent().time()).isEqualTo("07:15");
+        assertThat(g.recent().minutesAgo()).isEqualTo(5);
+        assertThat(g.recent().usualText()).isEqualTo("poate întârzia");
+        assertThat(g.departures()).extracting(StationBoard.Entry::time).containsExactly("23:50", "07:15", "23:50");
+    }
+
+    @Test
+    void thePastRowDisappearsAfterFifteenMinutes() {
+        assertThat(board("S_B", LocalDateTime.of(2026, 11, 25, 7, 29)).groups().get(0).recent().minutesAgo()).isEqualTo(14);
+        assertThat(board("S_B", LocalDateTime.of(2026, 11, 25, 7, 30)).groups().get(0).recent()).isNull();
+        // sub un minut, plecarea e încă în lista viitoare („acum”, D-052), nu rând trecut
+        assertThat(board("S_B", LocalDateTime.of(2026, 11, 25, 7, 15, 30)).groups().get(0).recent()).isNull();
+    }
+
+    @Test
+    void theUsualDelayIsTheAverageForTheSameLineHourAndDayType() {
+        removeTestReports();
+        report("2026-11-18", "07:10", 4);  // miercuri, lucrătoare, ora 07
+        report("2026-11-25", "07:40", 8);  // miercuri, lucrătoare, ora 07
+        report("2026-11-25", "08:10", 30); // altă oră: nu intră
+        report("2026-11-28", "07:10", 30); // sâmbătă: nu intră
+
+        StationBoard.Recent recent = board("S_B", LocalDateTime.of(2026, 11, 25, 7, 20)).groups().get(0).recent();
+        assertThat(recent.usualText()).isEqualTo("de obicei +6 min la ora asta (2 rapoarte)");
+        assertThat(recent.usualMinutes()).isEqualTo(6);
+        assertThat(recent.reports()).isEqualTo(2);
+
+        // un raport nou intră imediat
+        report("2026-11-25", "07:15", 9);
+        assertThat(board("S_B", LocalDateTime.of(2026, 11, 25, 7, 20)).groups().get(0).recent().usualText())
+                .isEqualTo("de obicei +7 min la ora asta (3 rapoarte)");
+    }
+
+    @Test
+    void thePastRowWorksAcrossMidnight() {
+        // joi 00:04: cursa de 23:50 din ziua de serviciu de miercuri a trecut acum 14 min; la 00:05, nu mai apare
+        StationBoard.Recent recent = board("S_B", LocalDateTime.of(2026, 11, 26, 0, 4)).groups().get(0).recent();
+        assertThat(recent.time()).isEqualTo("23:50");
+        assertThat(recent.at()).isEqualTo(LocalDateTime.of(2026, 11, 25, 23, 50));
+        assertThat(recent.minutesAgo()).isEqualTo(14);
+        assertThat(board("S_B", LocalDateTime.of(2026, 11, 26, 0, 5)).groups().get(0).recent()).isNull();
+    }
+
+    @Test
+    void aGroupWithoutFutureDeparturesShowsOnlyItsPastRow() {
+        // sâmbătă 28.11, 00:04: ultima cursă (vineri 23:50) a trecut acum 14 min; sâmbătă și duminică nu mai pleacă nimic
+        StationBoard board = board("S_B", LocalDateTime.of(2026, 11, 28, 0, 4));
+
+        assertThat(board.groups()).singleElement().satisfies(g -> {
+            assertThat(g.departures()).isEmpty();
+            assertThat(g.recent().time()).isEqualTo("23:50");
+            assertThat(g.recent().minutesAgo()).isEqualTo(14);
+        });
+    }
 }

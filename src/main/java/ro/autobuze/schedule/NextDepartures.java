@@ -117,6 +117,11 @@ public class NextDepartures {
         return Map.copyOf(colors);
     }
 
+    /** „de obicei +6 min la ora asta (4 rapoarte)”, sau „poate întârzia” fără rapoarte (D-070). */
+    public static String usualText(Integer minutes, int reports) {
+        throw new UnsupportedOperationException("încă nu");
+    }
+
     /** Numărul de la începutul liniei („11b” → 11); fără număr, după toate liniile cu număr. */
     private static final Pattern LINE = Pattern.compile("(\\d+)(.*)");
 
