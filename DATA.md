@@ -109,7 +109,7 @@ feed, golite la fiecare import. Numărat cu `log_statement = all` pe Postgres-ul
 | Unde | Suma „Execution Time” (4 interogări) | Cererea întreagă (mediana / maxim) | Cum |
 |---|---:|---:|---|
 | Local, `GET /api/statii/1051/plecari` | 4,8–5,7 ms (3 rulări) | 15 ms / 17 ms | `psql` pe fișierul de mai sus; 10 cereri calde, 29.11.2026 |
-| Live (Render gratuit → Neon) | — | de completat după deploy | |
+| Live (Render gratuit → Neon, deploy `1d63398`) | — | 387 ms / 394 ms (minim 298 ms) | 10 cereri calde după 4, `curl -w %{time_starttransfer}` din WSL, 29.11.2026, 20:40 |
 
 Plecările folosesc în continuare indexul `stop_times_stop_departure` (Bitmap Index Scan, 1.730 de rânduri).
 
@@ -164,7 +164,17 @@ Mediana e **la limita** cerinței de 1 s, iar 4 cereri din 10 trec de ea. Ca la 
 față de local (56 ms) vine din drumurile până la Neon (17 interogări pe cerere: 3 zile de serviciu × 3, plus
 stațiile, calendarul, perechile) și din cei 0,1 CPU ai planului gratuit Render, nu din interogări (~4 ms fiecare).
 După comasare (D-066): 5 interogări pe cerere; local, mediana 58 ms (maxim 65 ms), aceeași cerere, 29.11.2026.
-Pe live: de completat după deploy.
+
+| Live, Casa Armatei → Turnișor | Mediana | Maxim | Minim | Peste 1 s |
+|---|---:|---:|---:|---:|
+| Înainte de D-066 (`f77317c`, 17 interogări) | 993 ms | 1.496 ms | 792 ms | 4 din 10 |
+| După D-066 (`1d63398`, 5 interogări), 29.11.2026, 20:40 | 1.093 ms | 2.093 ms | 889 ms | 7 din 10 |
+
+**Comasarea nu a ajutat planificatorul pe live** (ținta: mediana sub 500 ms, niciuna peste 1 s; neatinsă).
+Timpii vin în trepte de ~100 ms, ca la un proces limitat la 0,1 CPU (Render gratuit). Verificat local: același
+container limitat cu `docker update --cpus 0.1` dă ~170–700 ms pentru aceeași cerere, față de 50 ms fără limită.
+Deci timpul vine din rândurile procesate (~5.100 pentru plecare și ~2.500 pentru sosire pe zi de serviciu, pe 3
+zile), nu din numărul de drumuri până la Neon. Punctul 12 rămâne deschis (TODO).
 
 **Transferul pe aceeași linie, în sens invers.** Pe Metro → Turnișor, planificatorul trimite călătorul o stație
 mai departe pe linia 11 (până la Lidl), unde trece strada și ia tot linia 11, în sens invers, înapoi prin Metro
