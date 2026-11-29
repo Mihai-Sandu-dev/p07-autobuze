@@ -5,12 +5,15 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.context.event.EventListener;
@@ -114,9 +117,27 @@ public class NextDepartures {
         return Map.copyOf(colors);
     }
 
-    /** Grupurile ordonate după numărul liniei; încă nu. */
+    /** Numărul de la începutul liniei („11b” → 11); fără număr, după toate liniile cu număr. */
+    private static final Pattern LINE = Pattern.compile("(\\d+)(.*)");
+
+    private static final Comparator<String> LINE_ORDER = Comparator
+            .comparing((String line) -> LINE.matcher(line).matches() ? 0 : 1)
+            .thenComparingLong(line -> {
+                Matcher m = LINE.matcher(line);
+                return m.matches() ? Long.parseLong(m.group(1)) : 0;
+            })
+            .thenComparing(line -> {
+                Matcher m = LINE.matcher(line);
+                return m.matches() ? m.group(2) : line;
+            }, String.CASE_INSENSITIVE_ORDER);
+
+    /**
+     * Pagina de stație „După linie” (?ordine=linie): grupurile după numărul liniei (2 &lt; 11 &lt; 11b &lt; 19 &lt; 118);
+     * variantele aceleiași linii rămân una lângă alta, în ordinea primei plecări (sortare stabilă peste
+     * {@link #groups}, care vin în ordinea primei plecări).
+     */
     public static List<StationBoard.Group> byLine(List<StationBoard.Group> groups) {
-        throw new UnsupportedOperationException("încă nu");
+        return groups.stream().sorted(Comparator.comparing(StationBoard.Group::line, LINE_ORDER)).toList();
     }
 
     /**

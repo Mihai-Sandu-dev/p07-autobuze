@@ -46,6 +46,11 @@
     <p>După orarul Tursib, nicio linie nu mai pleacă de aici azi sau mâine.</p>
   </div>
 
+  <nav class="ordine" aria-label="Ordinea liniilor" th:unless="${#lists.isEmpty(board.groups)}">
+    <a href="/statie/1051" th:href="@{/statie/{id}(id=${stopId})}" th:aria-current="${!dupaLinie} ? 'page'">După oră</a>
+    <a href="/statie/1051?ordine=linie" th:href="@{/statie/{id}(id=${stopId},ordine='linie')}"
+       th:aria-current="${dupaLinie} ? 'page'">După linie</a>
+  </nav>
   <div class="plecari" th:unless="${#lists.isEmpty(board.groups)}">
     <section class="grup" th:each="g : ${board.groups}" th:style="${'--linie: #' + g.color}"
              th:attr="aria-label=${'Linia ' + g.line + ' spre ' + g.headsign}">

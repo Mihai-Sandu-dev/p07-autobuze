@@ -84,14 +84,19 @@ dl.stare-import dd { margin: 0; overflow-wrap: anywhere; }
   border: 1px solid var(--color-accent); background: var(--color-accent); color: var(--color-on-accent);
   cursor: pointer; min-height: calc(var(--space-7) - var(--space-1)); }
 .btn[disabled] { cursor: progress; opacity: 0.7; }
-.btn-sterge { font: var(--text-sm) var(--font-text); background: none; border: 1px solid var(--color-danger); color: var(--color-danger);
-  border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); min-height: calc(var(--space-7) - var(--space-1)); cursor: pointer; }
+/* „Șterge” secundar: mic, doar textul roșu, fără bordură (cerut de autor, 2026-11-30); ținta rămâne 44 px */
+.btn-sterge { font: 600 var(--text-xs) var(--font-text); background: none; border: 0; color: var(--color-danger);
+  border-radius: var(--radius-sm); padding: 0 var(--space-2); min-height: calc(var(--space-7) - var(--space-1)); cursor: pointer; }
 .dif { display: grid; gap: var(--space-4); }
 .dif h3 { font: 600 var(--text-sm) var(--font-text); margin: 0 0 var(--space-1); }
 .dif ul { margin: 0; padding-inline-start: var(--space-5); font: var(--text-sm) var(--font-text); }
 .dif .gol { color: var(--color-text-muted); font: var(--text-sm) var(--font-text); margin: 0; }
 .rapoarte { list-style: none; margin: 0; padding: 0; display: grid; }
-.rapoarte li { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) 0; border-top: 1px solid var(--color-divider); flex-wrap: wrap; }
+/* Același aranjament la orice lățime: abaterea și textul; dedesubt sursa (stânga) și „Șterge” (dreapta) — autor, 2026-11-30 */
+.rapoarte li { display: grid; grid-template-columns: 3.5em minmax(0, 1fr) auto; grid-template-areas: "abatere text text" ". sursa sterge";
+  gap: var(--space-1) var(--space-3); align-items: center; padding: var(--space-2) 0; border-top: 1px solid var(--color-divider); }
+.rapoarte .abatere { grid-area: abatere; } .rapoarte .text { grid-area: text; }
+.rapoarte .sursa { grid-area: sursa; justify-self: start; } .rapoarte .btn-sterge { grid-area: sterge; }
 .rapoarte li:first-child { border-top: 0; }
 .rapoarte .text { flex: 1; min-width: 0; font: var(--text-sm) var(--font-text); overflow-wrap: anywhere; }
 .rapoarte .abatere { font: 700 var(--text-md) var(--font-mono); min-width: 4.5em; }

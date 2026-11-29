@@ -429,6 +429,16 @@ main.raport .intro .ic { color: var(--color-text-muted); }
 }
 .card input[type="time"][aria-invalid="true"] { border-color: var(--color-danger); }
 .grup .raporteaza { margin-top: var(--space-3); }
+/* Pagina de stație: „După oră” | „După linie” (?ordine=linie), linkuri, fără JS */
+.ordine { display: flex; gap: var(--space-1); margin-top: var(--space-5); flex-wrap: wrap; }
+.ordine a {
+  color: var(--color-text); text-decoration: none; font: var(--text-sm) var(--font-text); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius-pill); min-height: calc(var(--space-7) - var(--space-1));
+  box-sizing: border-box; display: inline-flex; align-items: center;
+}
+.ordine a:hover { background: var(--color-surface); }
+.ordine a[aria-current="page"] { background: var(--color-surface); border-color: var(--color-text); font-weight: 600; }
+.ordine + .plecari { margin-top: var(--space-3); }
 .statie-cap .succes { margin-top: var(--space-4); }
 
 /* DS-autobuze-linie: abaterile raportate (D-016, D-035) */
@@ -444,15 +454,24 @@ table.medii { border-collapse: collapse; width: 100%; font: var(--text-sm) var(-
 .medii tbody tr { border-top: 1px solid var(--color-divider); }
 .medii .gol { color: var(--color-text-muted); }
 .ultimele, .rapoarte { list-style: none; margin: 0; padding: 0; }
-.ultimele li, .rapoarte li {
+.ultimele li {
   display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2) 0; border-top: 1px solid var(--color-divider);
   font: var(--text-sm) var(--font-text); flex-wrap: wrap;
 }
+/* Admin: același aranjament la orice lățime — abaterea și textul, dedesubt sursa (stânga) și „Șterge” (dreapta) */
+.rapoarte li {
+  display: grid; grid-template-columns: 3.5em minmax(0, 1fr) auto; grid-template-areas: "abatere text text" ". sursa sterge";
+  gap: var(--space-1) var(--space-3); align-items: center; padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-divider); font: var(--text-sm) var(--font-text);
+}
 .rapoarte li:first-child { border-top: 0; }
+.rapoarte .abatere { grid-area: abatere; }
+.rapoarte .text { grid-area: text; }
+.rapoarte .sursa { grid-area: sursa; justify-self: start; }
+.rapoarte form { grid-area: sterge; }
 .ultimele .abatere, .rapoarte .abatere { font: 700 var(--text-md) var(--font-mono); min-width: 3.5em; }
 .ultimele .text, .rapoarte .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-/* Pe ecran îngust, textul raportului ia primul rând; sursa și „Șterge” trec dedesubt */
-.rapoarte .text { flex: 1 1 14em; }
+
 .sursa {
   font: 600 var(--text-xs) var(--font-text); color: var(--color-text-muted); border: 1px solid var(--color-border);
   border-radius: var(--radius-pill); padding: 0 var(--space-2);
@@ -476,12 +495,12 @@ dl.stare-import dd { margin: 0; overflow-wrap: anywhere; }
 .dif { display: grid; gap: var(--space-4); margin-top: var(--space-3); }
 .dif h3 { font: 600 var(--text-sm) var(--font-text); margin: 0 0 var(--space-1); }
 .dif ul { margin: 0; padding-inline-start: var(--space-5); font: var(--text-sm) var(--font-text); }
-.rapoarte form { display: contents; }
+/* „Șterge”: buton secundar, mic, doar textul roșu; ținta de atingere rămâne de 44 px înălțime */
 .btn-sterge {
-  font: var(--text-sm) var(--font-text); background: none; border: 1px solid var(--color-danger); color: var(--color-danger);
-  border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); min-height: calc(var(--space-7) - var(--space-1)); cursor: pointer;
+  font: var(--text-xs) var(--font-text); font-weight: 600; background: none; border: 0; color: var(--color-danger);
+  border-radius: var(--radius-sm); padding: 0 var(--space-2); min-height: calc(var(--space-7) - var(--space-1)); cursor: pointer;
 }
-.btn-sterge:hover { background: var(--color-bg); }
+.btn-sterge:hover { background: var(--color-bg); text-decoration: underline; }
 .admin .succes { margin-top: var(--space-3); }
 
 /* DS-autobuze-subsol (D-008) */

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.server.ResponseStatusException;
 import ro.autobuze.schedule.Favorites;
 import ro.autobuze.schedule.NextDepartures;
+import ro.autobuze.schedule.NextDepartures;
 import ro.autobuze.schedule.StationBoard;
 
 /**
@@ -36,8 +37,16 @@ class StationController {
 
     @GetMapping("/statie/{stopId}")
     String page(@PathVariable String stopId, @RequestParam(required = false) String limita,
-            @RequestParam(required = false) String raport, Principal principal, Model model) {
+            @RequestParam(required = false) String raport, @RequestParam(required = false) String ordine,
+            Principal principal, Model model) {
         StationBoard board = board(stopId);
+        // „După oră” e implicit; „După linie” doar pe pagină, JSON-ul (C-002) rămâne după oră
+        boolean byLine = "linie".equals(ordine);
+        if (byLine) {
+            board = new StationBoard(board.station(), board.now(), board.dayLabel(), board.feedImported(),
+                    NextDepartures.byLine(board.groups()));
+        }
+        model.addAttribute("dupaLinie", byLine);
         model.addAttribute("board", board);
         model.addAttribute("stopId", stopId);
         model.addAttribute("favorita", principal != null && board.station() != null
