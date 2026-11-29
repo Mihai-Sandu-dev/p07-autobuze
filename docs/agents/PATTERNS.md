@@ -10,6 +10,7 @@
 - PATTERN-002 · `./mvnw` rulează în imaginea `eclipse-temurin:21-jdk` când gazda nu are JDK · candidate
 - PATTERN-003 · Markerele Leaflet primesc culorile din tokeni prin `className` și CSS, nu prin opțiuni JS · candidate
 - PATTERN-004 · Testele paginilor pentru utilizatorul logat: un rând real în `users` și `user(email)` din spring-security-test · candidate
+- PATTERN-005 · Un scenariu nou de feed se testează pe o variantă a mini-feed-ului, nu schimbând mini-feed-ul · candidate
 
 ---
 
@@ -44,3 +45,12 @@
 - **Example:** `src/test/java/ro/autobuze/web/FavoritesIT.java`, `HomePageIT.java`, `TestUsers.java`
 - **Why:** Favoritele și „Acasă” citesc din DB după email; un utilizator doar în sesiune, fără rând în `users`, n-ar avea favorite.
 - **Evidence:** punctul 10, 2026-11-26
+
+## PATTERN-005 · Un scenariu nou de feed se testează pe o variantă a mini-feed-ului, nu schimbând mini-feed-ul
+- **Status:** candidate
+- **Date:** 2026-11-29
+- **How:** Testul importă `MiniFeed.zip(Map.of("<fișier>.txt", MiniFeed.file("<fișier>.txt").replace(...) + "<rânduri noi>"))` prin `FeedServer.serve(...)` și `importNow()`, în testul care are nevoie de scenariu. Mini-feed-ul din `src/test/resources/gtfs/mini` rămâne neschimbat.
+- **Example:** `src/test/java/ro/autobuze/schedule/TripPlannerIT.java` (`withT2LeavingAt`, `stopsFartherThan150mAreNoTransfer`)
+- **Why:** `GtfsImportIT` numără rândurile mini-feed-ului (8 stații, 5 curse, 12 plecări); un rând adăugat acolo ar schimba aserțiuni existente.
+- **Evidence:** punctul 12, 2026-11-29
+

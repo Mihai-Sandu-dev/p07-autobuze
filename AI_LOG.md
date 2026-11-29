@@ -3,6 +3,28 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-29 · Planificatorul (punctul 12), D-063–D-065, C-004
+**Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/planificator`.
+
+**Ce am cerut**
+- `/plan` pentru punctul 12: planificatorul cu cel mult un transfer, sub 1 s, teste pe mini-feed. Apoi `/build`.
+- 2–3 perechi reale de stații din FIELD.md fără linie directă, ca să aleg una pentru DATA.md și demo.
+
+**Ce am primit**
+- Patru întrebări înainte de plan: ce se precalculează, care sunt „primele 3”, cum se face pagina, ce se întâmplă cu
+  un nume scris greșit.
+- Planul, cu D-063, D-064, D-065 și C-004 ca PROPOSAL; testele întâi (47 noi), apoi codul; `./mvnw verify` și
+  testele de UI trecute; screenshot-urile `DS-autobuze-planificator`.
+- Un test vechi (`MapControllerIT`) cerea ca antetul să nu aibă „Planificator”; mi-a cerut acordul înainte să-l schimbe.
+- Prima variantă a combinării era lentă pe feed-ul real (~425 ms local pentru Zidul Cetății → Teatru); a doua, cu
+  urcările sortate după plecare, dă aceleași itinerarii în 29–69 ms.
+- Perechile: Casa Armatei → Turnișor, Zidul Cetății → Teatru, Metro → Turnișor.
+
+**Ce am făcut cu răspunsul**
+- Am ales: perechile de transfer precalculate în DB (D-063); fără itinerarii dominate (D-064); pagină randată pe
+  server plus JSON (D-065, C-004); nume potrivite fără diacritice.
+- Am aprobat înlocuirea aserțiunii din `MapControllerIT`.
+
 ## 2026-11-29 · „Acasă” cu favoritele strânse, D-062
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/acasa-restrans`.
 

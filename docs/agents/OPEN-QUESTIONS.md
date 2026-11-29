@@ -43,5 +43,6 @@
 
 ### [Planificator](questions/planificator.md)
 - Q-005 · După ce criterii alege planificatorul și cum definim un transfer? · _answered_
+- Q-026 · Două stații cu același nume (la peste 150 m): cum le alege planificatorul după nume?
 
 ---

@@ -96,6 +96,12 @@
 
 - [ ] **12. (lu 30.11) Twist 3: planificatorul** cu maxim un transfer (stații comune sau ≤ 150 m), sub 1 s,
       teste pe mini-feed (D-002, D-012, D-013, D-033)
+  - [x] `stop_transfers` precalculat la import (D-063, V4); `TripPlanner`, `Itineraries`, `/planificator` și
+        `/api/planificator` (D-064, D-065, C-004); „Planificator” în antet
+  - [x] Teste: `ItinerariesTest` (11), `TripPlannerIT` (12), `PlannerControllerIT` (15), `GtfsImportIT` (+2),
+        `StationDirectoryIT` (+2), `PlanificatorUiTest` (4); screenshot-uri `DS-autobuze-planificator`
+  - [x] Sub 1 s local pe 3 perechi reale (29–69 ms, DATA.md → Planificatorul)
+  - [ ] **Autor:** perechea pentru demo; măsurarea pe live după deploy, notată în DATA.md
 - [ ] **13. (ma 01.12) Abateri raportate și admin** (D-009, D-016, D-017, D-021, D-025, D-028, D-035, D-036)
   - [ ] Rapoartele de abatere și media pe intervale orare
   - [ ] Seed-ul din observațiile de teren (tabelul de corespondență: Q-020)

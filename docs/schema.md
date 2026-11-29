@@ -1,7 +1,8 @@
 # Schema bazei de date
 
 Sursa: [`V2__schema.sql`](../src/main/resources/db/migration/V2__schema.sql) și
-[`V3__public_holidays.sql`](../src/main/resources/db/migration/V3__public_holidays.sql) (V1 e goală).
+[`V3__public_holidays.sql`](../src/main/resources/db/migration/V3__public_holidays.sql) și
+[`V4__stop_transfers.sql`](../src/main/resources/db/migration/V4__stop_transfers.sql) (V1 e goală).
 PostgreSQL 17 cu PostGIS, local (Docker Compose) și pe Neon. Deciziile: D-043, D-044.
 
 ```mermaid
@@ -17,6 +18,8 @@ erDiagram
     routes ||--o{ trips : "route_id"
     trips ||--o{ stop_times : "trip_id"
     stops ||--o{ stop_times : "stop_id"
+    feed_versions ||--o{ stop_transfers : ""
+    stops ||--o{ stop_transfers : "from_stop_id, to_stop_id"
     users ||--o{ favorites : "user_id"
     users |o--o{ deviation_reports : "user_id (doar sursa utilizator)"
 
@@ -127,6 +130,12 @@ erDiagram
         date date PK
         text name
     }
+    stop_transfers {
+        bigint feed_version_id PK
+        text from_stop_id PK
+        text to_stop_id PK
+        float distance_m "linie dreapta, <= 150"
+    }
 ```
 
 ## Cum se citește
@@ -145,6 +154,9 @@ erDiagram
   (D-045).
 - **Sărbătorile legale (D-015, V3).** `public_holidays`: 2026–2027, fără legături. Dau doar tipul
   de zi (D-014); plecările vin numai din `calendar` și `calendar_dates`.
+- **Perechile de transfer (D-063, V4).** `stop_transfers`: rândurile din `stops` la cel mult 150 m,
+  inclusiv fiecare rând cu el însuși (0 m), precalculate la import pentru planificator. Aparțin
+  versiunii de feed: se refac la fiecare versiune nouă și se șterg în cascadă cu ea.
 - **Ce nu e încă în schemă:** tabelul de corespondență teren → feed (Q-020), raportul de
   diferențe (D-003).
 - **Termenii:** `stops` = rânduri din `stops.txt` (o stație le grupează), `routes` = linii,

@@ -34,12 +34,13 @@ pe Render, din `Dockerfile`, și baza pe Neon (D-037).
 | autentificare | `src/main/java/ro/autobuze/security/`, `web/AuthController.java`, `web/CurrentUser.java` | `SecurityConfig`: formularul de pe `/autentificare`, sesiune, BCrypt, CSRF, rutele din D-058 (`/admin/import` doar cu token, C-001), ieșirea prin POST pe `/iesire`; `AppUsers`: conturile din `users`, înregistrarea după D-032; `AdminAccount`: adminul din mediu la fiecare pornire (D-055); `ReturnTo`: întoarcerea pe pagina de origine (D-032); `/inregistrare` duce la autentificare (D-056) | db |
 | favorite și „Acasă” | `src/main/java/ro/autobuze/schedule/Favorites.java`, `web/FavoritesController.java`, `templates/acasa.html` | favoritele (maxim 10, D-062) cu formulare POST pe pagina de stație; „/” pentru cine e logat: fiecare favorită strânsă (`<details>`), cu cea mai apropiată plecare în rând (`HomeStation.nearest()`) și, desfăcută, următoarea plecare pe grup din `NextDepartures`; dedesubt, harta lor (D-022, D-062) | orar, db |
 | pagina de linie | `src/main/java/ro/autobuze/schedule/Lines.java`, `LinePage.java`, `web/LineController.java`, `templates/linie.html` | `GET /linie/{route_short_name}` (D-060): pentru fiecare sens, traseul cel mai des, stațiile și shape-ul; orarul din prima stație pe rânduri de oră, din următoarea zi lucrătoare, sâmbătă și duminică (`ServiceCalendar.nextOf` + `activeServices`); harta din `harta-mini.js` | orar, db |
+| planificator | `src/main/java/ro/autobuze/schedule/TripPlanner.java`, `Itineraries.java`, `Plan.java`, `web/PlannerController.java`, `templates/planificator.html`, `static/js/planificator.js` | `GET /planificator` (formular GET randat pe server, D-065) și `GET /api/planificator` (C-004): cel mult un transfer (D-002), perechile din `stop_transfers` (D-063), fereastra până la sfârșitul zilei următoare și fără itinerarii dominate (D-064), validarea datei în perioada feed-ului (`ServiceCalendar.validity`, D-033), numele potrivite fără diacritice (`StationDirectory.byName`) | orar, db |
 | endpoint import | `src/main/java/ro/autobuze/web/ImportController.java` | `POST`/`GET /admin/import` cu token (C-001); importul pe `applicationTaskExecutor` | import |
 | workflow import | `.github/workflows/import.yml` | cron zilnic 01:30 UTC + manual: pornește importul pe live și întreabă starea la fiecare minut | endpoint import |
 | pagini | `src/main/resources/templates/` | Thymeleaf; fragmentele comune `fragments/head`, `antet` (DS-autobuze-antet), `subsol` (DS-autobuze-subsol, D-008) | — |
 | stiluri | `src/main/resources/static/css/` | `tokens.css` (copia tokenilor din DESIGN.md, verificată de `TokensTest`), `app.css` | — |
 | tema | `src/main/resources/static/js/tema.js` + scriptul din `fragments/head` | butonul light/dark, alegerea în `localStorage` (D-039) | — |
-| db | `src/main/resources/db/migration/` | schema doar prin Flyway; V1 goală; V2: PostGIS, tabelele GTFS pe versiune de feed, utilizatori, favorite, rapoarte de abatere (`docs/schema.md`, D-043, D-044); V3: sărbătorile legale 2026–2027 (D-015) | — |
+| db | `src/main/resources/db/migration/` | schema doar prin Flyway; V1 goală; V2: PostGIS, tabelele GTFS pe versiune de feed, utilizatori, favorite, rapoarte de abatere (`docs/schema.md`, D-043, D-044); V3: sărbătorile legale 2026–2027 (D-015); V4: `stop_transfers`, perechile de transfer pe versiune (D-063) | — |
 | teste | `src/test/java/ro/autobuze/` | `*Test` unitare, `*IT` cu Testcontainers (PostGIS 17); `ui/*UiTest` cu Playwright pe Compose (D-029), compilate și rulate doar cu profilul Maven `ui` | db, app |
 
 ## Data flow
@@ -58,7 +59,14 @@ liniilor, gruparea pe linie + capăt cu primele 3 → `statie.html` sau JSON. 13
 Plan, din deciziile aprobate:
 1. **Import (construit):** `import.yml` → `POST /admin/import` (token) → `GtfsImportService` pe un fir separat: descarcă arhiva într-un fișier temporar, calculează SHA-256; același checksum ca versiunea activă → `UNCHANGED`, fără versiune nouă. Altfel, într-o tranzacție: rând nou în `feed_versions`, fișierele în ordinea cheilor străine (agency → stops → routes → calendar → calendar_dates → shapes → trips → stop_times), fiecare printr-un singur `COPY ... FROM STDIN`, activarea, ștergerea versiunilor mai vechi decât cea anterioară, `ANALYZE`. Orice eroare → rollback, starea `FAILED`, versiunea activă rămâne. Starea e în memorie; workflow-ul o întreabă la fiecare minut. Raportul de diferențe (D-003): încă nu.
 2. **Orar (construit):** `Departures.between(fv, stopIds, from, until)` → pentru fiecare zi de serviciu de la ziua dinaintea lui `from` până la ziua lui `until`: `ServiceCalendar.activeServices` și plecările cu `departure_sec` în fereastră (indexul `stop_times_stop_departure`); ora reală = miezul nopții zilei de serviciu + secunde (D-047).
-3. **Trasee, planificator, rapoarte:** D-002, D-012, D-013, D-033, D-009, D-028, D-035, D-036.
+3. **Planificator (construit):** importul umple `stop_transfers` (D-063) în tranzacția versiunii noi. La cerere,
+   `TripPlanner.plan`: versiunea activă, cele două stații (D-031), perioada de valabilitate (D-033); pentru fiecare zi
+   de serviciu din fereastră (de la ora aleasă până la sfârșitul zilei următoare, D-064), cursele care pleacă din
+   stația de plecare cu opririle de după și cele care ajung în stația de sosire cu opririle de dinainte (indexul
+   `stop_times_stop_departure` + cheia primară); perechile de transfer dintre opririle lor. `Itineraries.best`
+   combină în memorie: direct, sau, pentru fiecare primă cursă, transferul fezabil (2 min + mersul la 1,2 m/s, D-012)
+   cu sosirea cea mai devreme, căutat în urcările sortate după plecare; apoi fără cele dominate, primele 3 după sosire.
+4. **Rapoarte:** D-009, D-028, D-035, D-036.
 
 ## State and storage
 | What | Where | Owner | Notes |

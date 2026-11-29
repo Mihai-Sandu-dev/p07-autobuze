@@ -32,7 +32,7 @@ designs:
     source: src/main/resources/templates/harta.html  # + static/js/harta.js
     screenshots: [screens/DS-autobuze-harta.light.360.png, screens/DS-autobuze-harta.light.1280.png, screens/DS-autobuze-harta.dark.360.png, screens/DS-autobuze-harta.dark.1280.png]
     design_ref: mocks/DS-autobuze-harta.html
-    status: implemented  # punctul 9, 2026-11-26; culorile D-042 din 2026-11-26 (fără --color-time, umbre, mișcare). Fără „Planificator” și „Autentificare” în antet (paginile lor nu există încă)
+    status: implemented  # punctul 9, 2026-11-26; culorile D-042 din 2026-11-26 (fără --color-time, umbre, mișcare). „Planificator” în antet din punctul 12 (D-065)
   - id: DS-autobuze-acasa
     kind: screen
     note: "„/” pentru utilizator logat — fiecare favorită strânsă, cu cea mai apropiată plecare în rând; desfăcută, următoarea plecare pe grup; harta favoritelor dedesubt; maxim 10 (D-022, D-062)"
@@ -50,10 +50,10 @@ designs:
   - id: DS-autobuze-planificator
     kind: screen
     note: "de la stația A la B, acum sau la o oră dată; primele 3 itinerarii (D-002, D-012, D-013)"
-    source: none
-    screenshots: []
+    source: src/main/resources/templates/planificator.html  # + PlannerController, schedule/TripPlanner, static/js/planificator.js
+    screenshots: [screens/DS-autobuze-planificator.light.360.png, screens/DS-autobuze-planificator.light.1280.png, screens/DS-autobuze-planificator.dark.360.png, screens/DS-autobuze-planificator.dark.1280.png]
     design_ref: mocks/DS-autobuze-planificator.html
-    status: approved  # confirmat de autor în browser cu D-042, 2026-11-19
+    status: implemented  # punctul 12, 2026-11-29; formular GET pe server, fără stările „Se caută” și „Eroare” din mock (D-065); fără umbre și mișcare (ca celelalte ecrane)
   - id: DS-autobuze-raport-abatere
     kind: screen
     note: "formularul de raport, deschis din pagina de stație — plecarea aleasă + ora reală (D-017)"
@@ -103,7 +103,7 @@ designs:
   - id: DS-autobuze-antet
     kind: component
     note: "antetul cu navigarea (hartă, planificator; Autentificare pentru vizitator; Acasă și Ieșire pentru utilizatorul logat; admin pentru ADMIN)"
-    source: src/main/resources/templates/fragments/antet.html  # „Hartă” (D-030) din punctul 9; „Autentificare” / „Acasă” + „Ieșire” din punctul 10
+    source: src/main/resources/templates/fragments/antet.html  # „Hartă” (D-030) din punctul 9; „Planificator” (D-065) din punctul 12; „Autentificare” / „Acasă” + „Ieșire” din punctul 10
     design_ref: mocks/DS-autobuze-antet.html
     status: approved  # D-042 confirmat 2026-11-19; culorile D-042 aplicate în cod 2026-11-26 (umbrele și mișcarea, încă nu). Logo-ul (pătratul cu autobuzul, docs/design/brand/) în locul iconiței, ales de autor 2026-11-26; celelalte mock-uri au încă iconița veche în antet
   - id: DS-autobuze-subsol

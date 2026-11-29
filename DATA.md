@@ -104,3 +104,34 @@ optimizat acum (decizia autorului, 2026-11-25); comasarea interogărilor e o tem
 
 ## Curățare
 <!-- se completează la import -->
+
+## Planificatorul: ce e precalculat și performanța
+Cerința (fișa P07): planificatorul găsește o rută cu transfer între 2 stații reale în sub 1 secundă, fără să
+scaneze toate cursele la fiecare cerere.
+
+**Ce e precalculat (D-063).** Tabelul `stop_transfers`: perechile de rânduri din `stops` la cel mult 150 m în
+linie dreaptă (PostGIS, D-012), inclusiv fiecare rând cu el însuși, cu distanța. Se calculează la import, cu un
+singur `INSERT … SELECT` cu `ST_DWithin`, în tranzacția versiunii noi, înainte de activare. Pe feed-ul real:
+984 de perechi (512 rânduri cu ele însele + 472 de perechi între rânduri diferite), versiunea 1 locală, 29.11.2026.
+
+**Când se invalidează.** Perechile aparțin versiunii de feed (`feed_version_id`, cascadă): o versiune nouă
+(checksum nou, D-019) își calculează perechile ei; cele vechi dispar odată cu versiunea ștearsă. Un import cu
+același checksum nu schimbă nimic. Migrarea V4 a calculat perechile și pentru versiunile deja importate.
+
+**Ce face o cerere.** Pentru fiecare zi de serviciu din fereastră (de la ora aleasă până la sfârșitul zilei
+următoare, D-064): cursele care pleacă din stația de plecare, cu opririle de după, și cele care ajung în stația
+de sosire, cu opririle de dinainte (indexul `stop_times_stop_departure` + cheia primară; ~4 ms fiecare, local,
+`EXPLAIN ANALYZE`, ~4.000–4.500 de rânduri pe zi pentru stații centrale); apoi perechile de transfer dintre
+opririle lor. Combinarea e în memorie: pentru fiecare primă cursă, transferul cu sosirea cea mai devreme, căutat
+în urcările sortate după plecare.
+
+**Măsurat local** (Docker Compose, feed-ul real, `GET /api/planificator?…&data=2026-12-02&ora=08:00`, 10 cereri
+calde după 3 de încălzire, `curl -w %{time_starttransfer}`, 29.11.2026):
+
+| Pereche (fără linie directă) | Primul itinerariu | Mediana | Maxim |
+|---|---|---:|---:|
+| Casa Armatei → Turnișor | 7 până la A. Șaguna, aștepți 6 min, 19 până la Turnișor (08:00 → 08:14) | 56 ms | 61 ms |
+| Zidul Cetății → Teatru | 2 până la Aida, 76 m pe jos până la Poliție, 2 până la Teatru (08:03 → 08:11) | 69 ms | 74 ms |
+| Metro → Turnișor | 11 până la Lidl, 13 m pe jos, 11 în sens invers până la Turnișor (08:02 → 08:09) | 29 ms | 31 ms |
+
+Perechea pentru demo și măsurarea pe live (Render → Neon): de completat după alegerea autorului și după deploy.
