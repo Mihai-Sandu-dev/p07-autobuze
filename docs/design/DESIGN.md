@@ -118,7 +118,7 @@ Aprobate 2026-11-19 (D-027); culorile înlocuite cu varianta „rece” din D-04
 | `--color-divider` | #d2e0eb | #263646 | separatoare decorative (fără cerință de contrast) |
 | `--color-accent` | #0f62a8 (5,9 / 5,4) | #7cbcf5 (8,7 / 7,5) | butoane, linkuri, inelul de focus |
 | `--color-on-accent` | #ffffff (6,3 pe accent) | #06213a (8,1 pe accent) | text pe accent |
-| `--color-danger` | #b42318 (6,2 / 5,6) | #ff8a80 (7,7 / 6,7) | erori, ștergere |
+| `--color-danger` | #b42318 (6,2 / 5,6) | #ff8a80 (7,7 / 6,7) | erori, ștergere, „Ieșire” din antet (doar textul) |
 | `--color-success` | #1a7340 (5,5 / 5,0) | #6fd49a (9,7 / 8,4) | confirmări |
 | `--color-warning` | #8a5a00 (5,5 / 5,0) | #f0c062 (10,4 / 9,0) | „mâine”, abateri mari |
 

@@ -6,6 +6,7 @@
 <title>DS-autobuze-antet · mock</title>
 <!-- Mock pentru planul „scheletul proiectului” (2026-11-19); confirmat de autor în browser, 2026-11-19.
      Actualizat la D-042 (2026-11-19): culorile „rece”, umbre moi, comutarea temei lină; reconfirmat de autor în browser, 2026-11-19 (status approved).
+     „Ieșire” cu textul în --color-danger, cerut și aprobat de autor, 2026-11-29.
      Antetul cu butonul de temă (D-039): tema urmează sistemul; butonul comută light/dark,
      alegerea se ține în localStorage și are prioritate; două stări, fără „înapoi la sistem”.
      Variantele: doar numele aplicației (pagina „hello”, până există celelalte pagini),
@@ -80,6 +81,8 @@ a { color: var(--color-accent); }
 .antet nav a { color: var(--color-text); text-decoration: none; padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm); font: var(--text-sm) var(--font-text); }
 .antet nav a:hover { background: var(--color-surface); }
+/* „Ieșire”: textul în --color-danger, fără fundal (aprobat de autor, 2026-11-29) */
+.antet nav a.iesire { color: var(--color-danger); }
 /* Butonul de temă (D-039): iconiță, ținta 44 × 44, nume accesibil */
 .tema { width: calc(var(--space-7) - var(--space-1)); height: calc(var(--space-7) - var(--space-1));
   display: grid; place-items: center; border: 0; border-radius: var(--radius-sm); background: none;
@@ -196,7 +199,7 @@ $("varianta").onchange = e => {
   const v = e.target.value, nav = $("nav");
   nav.hidden = v === "hello";
   nav.innerHTML = v === "logat"
-    ? `<a href="#">Acasă</a><a href="#">Hartă</a><a href="#">Planificator</a><a href="#">Ieșire</a>`
+    ? `<a href="#">Acasă</a><a href="#">Hartă</a><a href="#">Planificator</a><a href="#" class="iesire">Ieșire</a>`
     : `<a href="#">Hartă</a><a href="#">Planificator</a><a href="#">Autentificare</a>`;
 };
 root.dataset.sistem = $("sistem").value;
