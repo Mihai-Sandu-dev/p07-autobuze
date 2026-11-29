@@ -217,4 +217,46 @@ class TripPlannerIT {
         assertThatThrownBy(() -> planner.plan("S_GARA", "S_CIBIN", LocalDateTime.of(2027, 5, 3, 8, 0)))
                 .hasMessage("Alege o dată între 1 noiembrie 2026 și 31 martie 2027.");
     }
+
+    /** Mini-feed-ul cu curse în plus pe linia 2, în zilele lucrătoare, Turnul Sfatului → Piața Cibin. */
+    static byte[] withLine2Trips(String... departureArrival) {
+        StringBuilder trips = new StringBuilder(MiniFeed.file("trips.txt"));
+        StringBuilder times = new StringBuilder(MiniFeed.file("stop_times.txt"));
+        for (int i = 0; i < departureArrival.length; i += 2) {
+            String id = "X" + i;
+            trips.append("R2,LV,").append(id).append(",Piața Cibin,0,\n");
+            times.append(id).append(',').append(departureArrival[i]).append(',').append(departureArrival[i])
+                    .append(",S_B,1\n");
+            times.append(id).append(',').append(departureArrival[i + 1]).append(',').append(departureArrival[i + 1])
+                    .append(",S_CIBIN,2\n");
+        }
+        return MiniFeed.zip(Map.of("trips.txt", trips.toString(), "stop_times.txt", times.toString()));
+    }
+
+    @Test
+    void fewerThanThreeInTheShortWindowFallsBackToTheFullWindow() {
+        // De la 07:00, fereastra scurtă (3 h, până la 10:00) are 2 itinerarii care ajung la timp: 07:25 și 07:40.
+        // 09:40 → 10:30 pleacă în fereastră, dar ajunge după ea; pe fereastra completă, 10:00 → 10:20 îl ascunde.
+        importFeed(withLine2Trips("07:30:00", "07:40:00", "09:40:00", "10:30:00", "10:00:00", "10:20:00"));
+
+        Plan plan = planner.plan("S_B", "S_CIBIN", LocalDateTime.of(2026, 11, 25, 7, 0));
+
+        assertThat(plan.itineraries()).extracting(Plan.Itinerary::departure, Plan.Itinerary::arrival)
+                .containsExactly(
+                        tuple(LocalDateTime.of(2026, 11, 25, 7, 15), LocalDateTime.of(2026, 11, 25, 7, 25)),
+                        tuple(LocalDateTime.of(2026, 11, 25, 7, 30), LocalDateTime.of(2026, 11, 25, 7, 40)),
+                        tuple(LocalDateTime.of(2026, 11, 25, 10, 0), LocalDateTime.of(2026, 11, 25, 10, 20)));
+    }
+
+    @Test
+    void threeInTheShortWindowAreTheAnswer() {
+        importFeed(withLine2Trips("07:30:00", "07:40:00", "08:00:00", "08:10:00", "09:40:00", "10:30:00",
+                "10:00:00", "10:20:00"));
+
+        Plan plan = planner.plan("S_B", "S_CIBIN", LocalDateTime.of(2026, 11, 25, 7, 0));
+
+        assertThat(plan.itineraries()).extracting(Plan.Itinerary::arrival).containsExactly(
+                LocalDateTime.of(2026, 11, 25, 7, 25), LocalDateTime.of(2026, 11, 25, 7, 40),
+                LocalDateTime.of(2026, 11, 25, 8, 10));
+    }
 }
