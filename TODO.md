@@ -83,6 +83,8 @@
         `ReturnToTest` (11), `AuthUiTest` (2); screenshot-uri `DS-autobuze-login`, `-inregistrare`, `-acasa`
   - [x] **Autor:** `ADMIN_EMAIL` și `ADMIN_PASSWORD` în Render; deploy și verificare pe live (2026-11-26):
         login admin, favorite + „Acasă”, USER pe /admin → 403, „aproape de mine” pe telefon
+  - [x] „Acasă” strânsă (D-062 înlocuiește D-057, 2026-11-29): fiecare favorită într-un `<details>`, cu cea mai
+        apropiată plecare în rând; teste `HomePageIT` (10), `HomeStationTest` (2), `AcasaUiTest` (3); screenshot-uri `DS-autobuze-acasa`
 - [ ] **11. Pagina de linie**: traseul pe hartă, stațiile în ordine, orarul pe tipuri de zi (D-060, D-061, D-016, D-035; Q-010)
   - [x] `Lines`, `LineController`, `linie.html`: traseul cel mai des pe fiecare sens, stațiile, orarul din capăt pe
         rânduri de oră, din următoarea zi lucrătoare, sâmbătă și duminică (D-060, D-061); link din eticheta liniei

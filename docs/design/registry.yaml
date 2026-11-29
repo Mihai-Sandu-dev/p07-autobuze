@@ -35,11 +35,11 @@ designs:
     status: implemented  # punctul 9, 2026-11-26; culorile D-042 din 2026-11-26 (fără --color-time, umbre, mișcare). Fără „Planificator” și „Autentificare” în antet (paginile lor nu există încă)
   - id: DS-autobuze-acasa
     kind: screen
-    note: "„/” pentru utilizator logat — pentru fiecare favorită, următoarea plecare pe grup; harta favoritelor dedesubt; maxim 10 (D-022, D-057)"
+    note: "„/” pentru utilizator logat — fiecare favorită strânsă, cu cea mai apropiată plecare în rând; desfăcută, următoarea plecare pe grup; harta favoritelor dedesubt; maxim 10 (D-022, D-062)"
     source: src/main/resources/templates/acasa.html  # + MapController („/” pentru utilizatorul logat)
     screenshots: [screens/DS-autobuze-acasa.light.360.png, screens/DS-autobuze-acasa.light.1280.png, screens/DS-autobuze-acasa.dark.360.png, screens/DS-autobuze-acasa.dark.1280.png]
     design_ref: mocks/DS-autobuze-acasa.html
-    status: implemented  # punctul 10, 2026-11-26; culorile D-042 din 2026-11-26
+    status: implemented  # punctul 10, 2026-11-26; culorile D-042 din 2026-11-26; favoritele strânse (D-062), 2026-11-29
   - id: DS-autobuze-linie
     kind: screen
     note: "pagina de linie — traseul pe hartă, stațiile în ordine, orarul pe tipuri de zi (D-060), abaterea medie pe ore (D-061, D-016)"

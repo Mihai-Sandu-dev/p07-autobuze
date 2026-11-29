@@ -3,6 +3,21 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-29 · „Acasă” cu favoritele strânse, D-062
+**Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/acasa-restrans`.
+
+**Ce am cerut**
+- Cu mai multe favorite, lista de pe „Acasă” e lungă: din prima să se vadă doar cea mai apropiată plecare a fiecărei stații.
+
+**Ce am primit**
+- Un PROPOSAL (D-057 → D-062): fiecare favorită strânsă într-un `<details>`, fără JS, cu cea mai apropiată plecare în rând;
+  linkul cu numele lângă `<summary>`, nu în el (altfel axe semnalează `nested-interactive`).
+- Mock-ul actualizat, testele întâi, apoi codul; `./mvnw verify` cu 121 de teste IT și 46 de teste de UI trecute;
+  screenshot-urile `DS-autobuze-acasa`.
+
+**Ce am făcut cu răspunsul**
+- Am aprobat PROPOSAL-ul (D-062 înlocuiește D-057).
+
 ## 2026-11-26 · Pagina de linie (punctul 11), D-060, D-061
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/linie`.
 
