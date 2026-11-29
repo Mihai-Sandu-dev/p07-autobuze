@@ -10,7 +10,7 @@ import org.springframework.security.web.savedrequest.NullRequestCache;
 
 /**
  * Autentificarea (D-011): formular pe /autentificare cu email și parolă, sesiune, BCrypt, roluri USER și
- * ADMIN. Rutele (D-058): public totul, în afară de /favorite/** (login) și /admin/** (ADMIN);
+ * ADMIN. Rutele (D-058): public totul, în afară de /favorite/** și /raport/** (login) și /admin/** (ADMIN);
  * /admin/import rămâne doar cu tokenul lui (C-001), fără sesiune și fără CSRF.
  * După autentificare, înapoi la pagina din câmpul {@code inapoi} (D-032).
  */
@@ -23,7 +23,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/admin/import").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/favorite/**").authenticated()
+                        .requestMatchers("/favorite/**", "/raport/**").authenticated()
                         .anyRequest().permitAll())
                 .csrf(c -> c.ignoringRequestMatchers("/admin/import"))
                 .formLogin(f -> f

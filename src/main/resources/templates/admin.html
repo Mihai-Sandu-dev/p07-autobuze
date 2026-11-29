@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<!-- DS-autobuze-admin (mock aprobat): /admin, doar ADMIN (D-058). Importul cu butonul, același serviciu ca
+     /admin/import (D-019, D-038); diferențele față de versiunea anterioară (D-003, D-068); rapoartele de abatere,
+     cele mai noi primele, cu ștergere definitivă (D-045). -->
+<head th:replace="~{fragments/head :: head('Admin · Staționar — când vine autobuzul?', null)}"></head>
+<body>
+<header th:replace="~{fragments/antet :: antet('admin')}"></header>
+<main class="admin">
+  <h1>Admin</h1>
+
+  <section class="bloc" aria-labelledby="t-import" th:with="i=${importul}">
+    <h2 id="t-import">Importul orarului</h2>
+    <dl class="stare-import">
+      <dt>Stare</dt><dd><span class="chip" th:classappend="${i.chipClass}" th:text="${i.chip}">Gata</span>
+        <th:block th:text="${i.detail}">versiune nouă activă</th:block></dd>
+      <dt>Pornit</dt><dd class="mono" th:text="${i.started}">29.11.2026 01:31</dd>
+      <dt>Durată</dt><dd th:text="${i.duration}">48 s</dd>
+      <dt>Versiune</dt><dd th:text="${i.version}">3</dd>
+      <dt>Checksum</dt><dd class="mono" th:text="${i.checksum}">cb0ddad96bbb…9f91</dd>
+      <dt>Rânduri</dt><dd th:text="${i.rows}">183.886</dd>
+    </dl>
+    <form action="/admin/importa" th:action="@{/admin/importa}" method="post"><button class="btn btn-primar"
+        type="submit" th:disabled="${i.running}" th:text="${i.running ? 'Importul rulează…' : 'Pornește importul'}">Pornește importul</button></form>
+    <p class="meta">Același import ca jobul zilnic: versiune nouă doar dacă feed-ul s-a schimbat.</p>
+  </section>
+
+  <section class="bloc" aria-labelledby="t-dif" th:with="d=${diferente}">
+    <h2 id="t-dif">Diferențe față de versiunea anterioară</h2>
+    <p class="gol" th:if="${d == null}">Nu există o versiune anterioară.</p>
+    <th:block th:if="${d != null}">
+      <p class="meta" th:text="${'Versiunea ' + d.active + ' față de versiunea ' + d.previous + '.'}">Versiunea 3 față de versiunea 2.</p>
+      <p class="gol" th:if="${d.empty()}">Nicio diferență.</p>
+      <div class="dif" th:unless="${d.empty()}">
+        <div><h3 th:text="${'Stații noi (' + #lists.size(d.newStops) + ')'}">Stații noi (2)</h3>
+          <ul><li th:each="s : ${d.newStops}" th:text="${s}">Cartier Arhitecților 1</li></ul></div>
+        <div><h3 th:text="${'Stații dispărute (' + #lists.size(d.goneStops) + ')'}">Stații dispărute (1)</h3>
+          <ul><li th:each="s : ${d.goneStops}" th:text="${s}">Fabrica de Bere</li></ul></div>
+        <div><h3 th:text="${'Trasee schimbate (' + #lists.size(d.routes) + ')'}">Trasee schimbate (3)</h3>
+          <ul><li th:each="r : ${d.routes}" th:text="${'Linia ' + r.line + ' spre ' + r.headsign + ': ' + r.kind}">Linia 5 spre Valea Aurie: traseu schimbat</li></ul></div>
+      </div>
+    </th:block>
+  </section>
+
+  <section class="bloc" aria-labelledby="t-rap">
+    <h2 id="t-rap">Rapoarte de abatere</h2>
+    <p class="meta">Cele mai noi primele. Ștergerea e definitivă și scoate raportul din medii.</p>
+    <div class="succes" role="status" th:if="${sters}">Raportul a fost șters.</div>
+    <p class="gol" th:if="${#lists.isEmpty(rapoarte)}">Niciun raport de abatere.</p>
+    <ul class="rapoarte" th:unless="${#lists.isEmpty(rapoarte)}">
+      <li th:each="r : ${rapoarte}"><span class="abatere" th:text="${r.deviationText()}">+5</span><span class="text"
+          th:text="${#temporals.format(r.serviceDate, 'dd.MM') + ' · linia ' + r.line + (r.headsign != null ? ' spre ' + r.headsign : '')
+            + ' · ' + r.stopName + ' · ' + r.feedTime + ' → ' + r.actualTime}">29.11 · linia 11 spre Aumovio · Turnișor · 16:51 → 16:56</span><span
+          class="sursa" th:text="${r.source}">utilizator</span><form action="#" th:action="@{/admin/rapoarte/{id}/sterge(id=${r.id})}"
+          method="post"><button class="btn-sterge" type="submit"
+          th:aria-label="${'Șterge raportul din ' + #temporals.format(r.serviceDate, 'dd.MM') + ', linia ' + r.line + ', ' + r.feedTime}">Șterge</button></form></li>
+    </ul>
+  </section>
+</main>
+<footer th:replace="~{fragments/subsol :: subsol}"></footer>
+</body>
+</html>

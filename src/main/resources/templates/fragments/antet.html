@@ -19,6 +19,7 @@
     <a href="/planificator" th:href="@{/planificator}" th:aria-current="${pagina == 'planificator'} ? 'page'">Planificator</a>
     <a th:if="${utilizator == null}" href="/autentificare" th:href="@{/autentificare(inapoi=${caleCurenta})}"
        th:aria-current="${pagina == 'autentificare'} ? 'page'">Autentificare</a>
+    <a th:if="${admin}" href="/admin" th:href="@{/admin}" th:aria-current="${pagina == 'admin'} ? 'page'">Admin</a>
     <form th:if="${utilizator != null}" class="iesire" action="/iesire" th:action="@{/iesire}" method="post"><button
         type="submit">Ieșire</button></form>
   </nav>

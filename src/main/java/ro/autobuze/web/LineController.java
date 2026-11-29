@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
+import ro.autobuze.schedule.Deviations;
 import ro.autobuze.schedule.LinePage;
 import ro.autobuze.schedule.Lines;
 import ro.autobuze.schedule.ServiceCalendar;
@@ -25,11 +26,13 @@ import ro.autobuze.schedule.ServiceCalendar;
 class LineController {
 
     private final Lines lines;
+    private final Deviations deviations;
     private final ServiceCalendar calendar;
     private final Clock clock;
 
-    LineController(Lines lines, ServiceCalendar calendar, Clock clock) {
+    LineController(Lines lines, Deviations deviations, ServiceCalendar calendar, Clock clock) {
         this.lines = lines;
+        this.deviations = deviations;
         this.calendar = calendar;
         this.clock = clock;
     }
@@ -50,6 +53,8 @@ class LineController {
         Set<String> stops = new LinkedHashSet<>();
         page.directions().forEach(d -> d.stops().forEach(s -> stops.add(point(s.lat(), s.lon()))));
         model.addAttribute("statii", "[" + String.join(",", stops) + "]");
+        // D-016, D-035: media pe ore și tip de zi, ultimele 20 de rapoarte
+        model.addAttribute("abateri", deviations.forLine(line));
         return "linie";
     }
 

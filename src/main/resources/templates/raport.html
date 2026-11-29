@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<!-- DS-autobuze-raport-abatere (mock aprobat): din grupul linie + capăt al stației (D-028), o plecare din ultimele
+     60 de minute și ora reală (D-017); validarea pe server și mesajele: D-069. Fără plecări: D-036. -->
+<head th:replace="~{fragments/head :: head('Raportează o abatere · Staționar — când vine autobuzul?', null)}"></head>
+<body>
+<header th:replace="~{fragments/antet :: antet('raport')}"></header>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-sageata" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+</svg>
+<main class="formular raport">
+  <h1>Raportează o abatere</h1>
+  <p class="intro"><span class="eticheta" th:classappend="${culori.background == 'FFFFFF'} ? 'fara-culoare'"
+      th:style="${'background: #' + culori.background + '; color: #' + culori.text}" th:text="${linie}">11</span>
+    <span><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg> <span
+        th:text="${capat + ' · stația ' + station.name}">Aumovio · stația Turnișor</span></span></p>
+
+  <div class="stare" th:if="${#lists.isEmpty(plecari)}">
+    <h2>Nicio plecare în ultimele 60 de minute</h2>
+    <p>Se pot raporta doar plecările din ultima oră, după orar.</p>
+  </div>
+
+  <form class="card" th:unless="${#lists.isEmpty(plecari)}" action="/raport" th:action="@{/raport}" method="post"
+        novalidate>
+    <input type="hidden" name="statie" th:value="${statie}">
+    <input type="hidden" name="linie" th:value="${linie}">
+    <input type="hidden" name="capat" th:value="${capat}">
+    <fieldset aria-describedby="eroare-plecare" th:attr="aria-invalid=${eroarePlecare != null} ? 'true'">
+      <legend>Plecarea din orar (ultimele 60 de minute)</legend>
+      <label class="plecare" th:each="p : ${plecari}"><input type="radio" name="plecare" th:value="${p.key}"
+          th:checked="${p.key == ales}"><span class="ora" th:text="${p.time}">16:51</span><span class="cand"
+          th:text="${p.ago}">acum 7 min</span></label>
+      <p class="eroare-camp" id="eroare-plecare" th:if="${eroarePlecare != null}" th:text="${eroarePlecare}">Alege o plecare din listă.</p>
+    </fieldset>
+    <div class="camp">
+      <label for="ora">Ora reală de sosire</label>
+      <input type="time" id="ora" name="ora" th:value="${ora}" aria-describedby="ajutor-ora eroare-ora"
+             th:attr="aria-invalid=${eroareOra != null} ? 'true'">
+      <p class="ajutor" id="ajutor-ora">Abaterea = ora reală − ora din orar; pozitiv înseamnă întârziere.</p>
+      <p class="eroare-camp" id="eroare-ora" th:if="${eroareOra != null}" th:text="${eroareOra}">Scrie ora în formatul HH:MM.</p>
+    </div>
+    <button class="btn btn-primar btn-lat" type="submit">Trimite raportul</button>
+  </form>
+  <p class="alt"><a href="/statie/1051" th:href="@{/statie/{id}(id=${statie})}"
+      th:text="${'Înapoi la stația ' + station.name}">Înapoi la stația Turnișor</a></p>
+</main>
+<footer th:replace="~{fragments/subsol :: subsol}"></footer>
+</body>
+</html>

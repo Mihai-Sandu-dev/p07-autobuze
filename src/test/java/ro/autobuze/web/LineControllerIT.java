@@ -94,8 +94,8 @@ class LineControllerIT {
                 // harta: traseul și stațiile, pentru harta-mini.js
                 .andExpect(content().string(containsString("data-trasee=\"[[[45.7929,24.152],[45.8019,24.152],[45.8003,24.1475]]]\"")))
                 .andExpect(content().string(containsString("src=\"/js/harta-mini.js\"")))
-                // fără abateri (punctul 13)
-                .andExpect(content().string(not(containsString("abatere"))));
+                // D-035: abaterile raportate (aprobat de autor să înlocuiască vechea aserțiune, 2026-11-29)
+                .andExpect(content().string(containsString("<h2>Abateri raportate</h2>")));
     }
 
     @Test

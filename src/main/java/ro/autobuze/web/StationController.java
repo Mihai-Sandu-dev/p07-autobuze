@@ -35,14 +35,16 @@ class StationController {
     }
 
     @GetMapping("/statie/{stopId}")
-    String page(@PathVariable String stopId, @RequestParam(required = false) String limita, Principal principal,
-            Model model) {
+    String page(@PathVariable String stopId, @RequestParam(required = false) String limita,
+            @RequestParam(required = false) String raport, Principal principal, Model model) {
         StationBoard board = board(stopId);
         model.addAttribute("board", board);
         model.addAttribute("stopId", stopId);
         model.addAttribute("favorita", principal != null && board.station() != null
                 && favorites.any(principal.getName(), board.station().stopIds()));
         model.addAttribute("limita", principal != null && limita != null);
+        // după un raport de abatere trimis (D-069)
+        model.addAttribute("raportTrimis", principal != null && "trimis".equals(raport));
         return "statie";
     }
 

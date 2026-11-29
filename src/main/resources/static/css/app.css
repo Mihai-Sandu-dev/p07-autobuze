@@ -409,6 +409,79 @@ main.planificator .rezultate .sub { color: var(--color-text-muted); font: var(--
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .stare .btn { margin-top: var(--space-4); }
 
+/* DS-autobuze-raport-abatere (D-017, D-028, D-036, D-069) */
+main.raport .intro { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin-top: var(--space-2); }
+main.raport .intro .ic { color: var(--color-text-muted); }
+.card fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.card legend { font: 600 var(--text-sm) var(--font-text); padding: 0; margin-bottom: var(--space-1); }
+.plecare {
+  display: flex; gap: var(--space-3); align-items: center; min-height: calc(var(--space-7) - var(--space-1));
+  padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); cursor: pointer;
+}
+.plecare input { width: var(--space-5); height: var(--space-5); margin: 0; accent-color: var(--color-accent); }
+.plecare .ora { font: 700 var(--text-time-sm) var(--font-mono); display: inline; }
+.plecare .cand { color: var(--color-text-muted); font: var(--text-sm) var(--font-text); }
+.card fieldset[aria-invalid="true"] .plecare { border-color: var(--color-danger); }
+.card input[type="time"] {
+  font: var(--text-md) var(--font-text); color: var(--color-text); background: var(--color-bg);
+  border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3);
+  min-height: calc(var(--space-7) - var(--space-1)); box-sizing: border-box; width: auto;
+}
+.card input[type="time"][aria-invalid="true"] { border-color: var(--color-danger); }
+.grup .raporteaza { margin-top: var(--space-3); }
+.statie-cap .succes { margin-top: var(--space-4); }
+
+/* DS-autobuze-linie: abaterile raportate (D-016, D-035) */
+.abateri { margin-top: var(--space-6); }
+.abateri h2 { font: 600 var(--text-lg) var(--font-text); margin: 0; }
+.abateri h3 { font: 600 var(--text-md) var(--font-text); margin: var(--space-5) 0 var(--space-2); }
+.abateri .meta { margin: var(--space-1) 0 var(--space-3); color: var(--color-text-muted); font: var(--text-sm) var(--font-text); }
+table.medii { border-collapse: collapse; width: 100%; font: var(--text-sm) var(--font-text); }
+.medii th { text-align: start; font: 600 var(--text-xs) var(--font-text); color: var(--color-text-muted); padding: var(--space-1) var(--space-2); }
+.medii tbody th { font: 700 var(--text-sm) var(--font-mono); color: var(--color-text); white-space: nowrap; }
+.medii td { font: 600 var(--text-sm) var(--font-mono); font-variant-numeric: tabular-nums; padding: var(--space-1) var(--space-2); }
+.medii td small { font: 400 var(--text-xs) var(--font-text); color: var(--color-text-muted); }
+.medii tbody tr { border-top: 1px solid var(--color-divider); }
+.medii .gol { color: var(--color-text-muted); }
+.ultimele, .rapoarte { list-style: none; margin: 0; padding: 0; }
+.ultimele li, .rapoarte li {
+  display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2) 0; border-top: 1px solid var(--color-divider);
+  font: var(--text-sm) var(--font-text); flex-wrap: wrap;
+}
+.rapoarte li:first-child { border-top: 0; }
+.ultimele .abatere, .rapoarte .abatere { font: 700 var(--text-md) var(--font-mono); min-width: 3.5em; }
+.ultimele .text, .rapoarte .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sursa {
+  font: 600 var(--text-xs) var(--font-text); color: var(--color-text-muted); border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill); padding: 0 var(--space-2);
+}
+
+/* DS-autobuze-admin (D-058, D-068, D-045) */
+section.bloc { margin-top: var(--space-5); background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-4); }
+section.bloc h2 { font: 600 var(--text-lg) var(--font-text); margin: 0 0 var(--space-3); }
+.admin .meta, .admin .gol { color: var(--color-text-muted); font: var(--text-sm) var(--font-text); margin: var(--space-2) 0 0; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+dl.stare-import {
+  display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-4);
+  font: var(--text-sm) var(--font-text);
+}
+dl.stare-import dt { color: var(--color-text-muted); }
+dl.stare-import dd { margin: 0; overflow-wrap: anywhere; }
+.chip { font: 600 var(--text-xs) var(--font-text); border: 1px solid currentColor; border-radius: var(--radius-pill); padding: 0 var(--space-2); }
+.chip.ok { color: var(--color-success); }
+.chip.rulare { color: var(--color-warning); }
+.chip.eroare { color: var(--color-danger); }
+.dif { display: grid; gap: var(--space-4); margin-top: var(--space-3); }
+.dif h3 { font: 600 var(--text-sm) var(--font-text); margin: 0 0 var(--space-1); }
+.dif ul { margin: 0; padding-inline-start: var(--space-5); font: var(--text-sm) var(--font-text); }
+.rapoarte form { display: contents; }
+.btn-sterge {
+  font: var(--text-sm) var(--font-text); background: none; border: 1px solid var(--color-danger); color: var(--color-danger);
+  border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); min-height: calc(var(--space-7) - var(--space-1)); cursor: pointer;
+}
+.btn-sterge:hover { background: var(--color-bg); }
+.admin .succes { margin-top: var(--space-3); }
+
 /* DS-autobuze-subsol (D-008) */
 .subsol {
   border-top: 1px solid var(--color-divider); padding: var(--space-4);
@@ -419,6 +492,7 @@ main.planificator .rezultate .sub { color: var(--color-text-muted); font: var(--
   main { padding: var(--space-7) var(--space-5); }
   .card { padding: var(--space-5); }
   main.statie { padding: var(--space-5); }
+  .dif { grid-template-columns: 1fr 1fr 1fr; }
   .cautare { grid-template-columns: 1fr 1fr; }
   .cautare fieldset, .cautare .trimite, .cautare .eroare-camp { grid-column: 1 / -1; }
   h1 { font: 700 var(--text-2xl) var(--font-text); }

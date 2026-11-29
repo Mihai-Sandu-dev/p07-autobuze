@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,7 +20,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * Seed-ul de teren (D-025, D-067): fiecare observație din {@code field/observations.csv} e un raport de
  * abatere cu sursa „teren”, legat de feed prin {@code field/corespondenta.csv} (D-021). Fișierele se citesc din
- * repo, deci testul pică dacă migrarea V5 nu mai corespunde lor.
+ * repo, deci testul pică dacă migrarea V5 nu mai corespunde lor. Alte teste golesc {@code deviation_reports}
+ * (direct sau prin {@code truncate users ... cascade}), așa că testul rulează din nou SQL-ul migrării V5 înainte.
  */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -27,6 +29,12 @@ class FieldSeedIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @BeforeEach
+    void runTheSeedMigrationAgain() throws IOException {
+        jdbc.update("delete from deviation_reports where source = 'teren'");
+        jdbc.execute(Files.readString(Path.of("src/main/resources/db/migration/V5__field_seed.sql"), StandardCharsets.UTF_8));
+    }
 
     /** Un CSV simplu, fără ghilimele (cele două fișiere nu au virgule în valori). */
     static List<Map<String, String>> csv(String path) throws IOException {

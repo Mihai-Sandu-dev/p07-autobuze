@@ -90,6 +90,11 @@ public class NextDepartures {
         return found.stream().filter(d -> !Integer.valueOf(d.stopSequence()).equals(last.get(d.tripId()))).toList();
     }
 
+    /** Culorile etichetei unei linii (din memorie, D-066); albe cu negru dacă linia nu e în feed. */
+    public LineColors colorsOf(long fv, String line) {
+        return colors(fv).getOrDefault(line, LineColors.of(null, null));
+    }
+
     /** Culorile liniilor, în memorie per versiune, golite la import (D-066). */
     private Map<String, LineColors> colors(long fv) {
         return colors.get(fv, this::loadColors);

@@ -138,7 +138,7 @@ class ReportIT {
         assertThat(report).containsEntry("source", "utilizator")
                 .containsEntry("route_short_name", "2")
                 .containsEntry("stop_key", "S_B")
-                .containsEntry("direction_id", (short) 0)
+                .containsEntry("direction_id", 0)
                 .containsEntry("service_date", java.sql.Date.valueOf("2026-11-25"))
                 .containsEntry("feed_time_sec", 26100)
                 .containsEntry("actual_time_sec", 26340)

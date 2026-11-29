@@ -19,6 +19,12 @@ class CurrentUser {
         return principal == null ? null : principal.getName();
     }
 
+    /** Linkul „Admin” din antet, doar pentru rolul ADMIN (D-058, DS-autobuze-antet). */
+    @ModelAttribute("admin")
+    boolean admin(HttpServletRequest request) {
+        return request.isUserInRole("ADMIN");
+    }
+
     /** Pagina de întors după autentificare; pe paginile de cont, originea lor. */
     @ModelAttribute("caleCurenta")
     String caleCurenta(HttpServletRequest request) {

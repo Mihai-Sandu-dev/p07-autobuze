@@ -10,6 +10,7 @@
   <symbol id="i-ceas" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-sageata" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
   <symbol id="i-stea" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
   <symbol id="i-harta" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
 </svg>
 <main class="statie">
@@ -30,6 +31,7 @@
       <a class="btn" th:href="@{/harta(statie=${board.station.stopIds[0]})}" href="/harta?statie=1051"><svg class="ic" aria-hidden="true"><use href="#i-harta"/></svg>Vezi pe hartă</a>
       <p class="limita" role="alert" th:if="${limita}">Ai deja 10 stații favorite. Șterge una ca să adaugi alta.</p>
     </div>
+    <div class="succes" role="status" th:if="${raportTrimis}"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg><span>Raportul a fost trimis.</span></div>
     <p class="info-login" th:if="${utilizator == null and board.station != null}">Ai văzut un autobuz întârziat? <a
         href="/autentificare" th:href="@{/autentificare(inapoi=${caleCurenta})}">Autentifică-te</a> ca să raportezi o abatere sau să salvezi stația la favorite.</p>
   </section>
@@ -69,6 +71,10 @@
               th:text="${d.untilText()}">în 24 min</span></span>
         </li>
       </ul>
+      <!-- D-028: un singur buton pe grup, doar pentru utilizatorul logat -->
+      <a class="btn raporteaza" th:if="${utilizator != null}" href="/raport"
+         th:href="@{/raport(statie=${stopId},linie=${g.line},capat=${g.headsign})}"
+         th:aria-label="${'Raportează o abatere pentru linia ' + g.line + ' spre ' + g.headsign}">Raportează o abatere</a>
     </section>
   </div>
 </main>

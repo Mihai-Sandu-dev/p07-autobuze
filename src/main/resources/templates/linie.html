@@ -70,6 +70,28 @@
         </div>
       </details>
     </div>
+
+    <!-- D-016, D-035: abaterile raportate (DS-autobuze-linie, punctul 13) -->
+    <section class="abateri" th:with="a=${abateri}">
+      <h2>Abateri raportate</h2>
+      <p class="meta" th:if="${#lists.isEmpty(a.latest)}" th:text="${'Încă nu sunt rapoarte de abatere pentru linia ' + line + '.'}">Încă nu sunt rapoarte de abatere pentru linia 11.</p>
+      <th:block th:unless="${#lists.isEmpty(a.latest)}">
+        <p class="meta">Media, în minute, pe ora din orar; în paranteză, numărul de rapoarte. Pozitiv = întârziere.</p>
+        <div class="orar-wrap"><table class="medii">
+          <thead><tr><th scope="col">Ora</th><th scope="col">Lucrătoare</th><th scope="col">Sâmbătă</th><th scope="col">Duminică și sărbători</th></tr></thead>
+          <tbody>
+            <tr th:each="h : ${a.hours}"><th scope="row" th:text="${h.label}">07:00–07:59</th>
+              <th:block th:each="c : ${h.cells}"><td th:if="${c != null}"><th:block th:text="${c.average}">+4,5</th:block> <small th:text="${'(' + c.count + ')'}">(4)</small></td><td class="gol" th:if="${c == null}">—</td></th:block></tr>
+          </tbody>
+        </table></div>
+        <h3>Ultimele rapoarte</h3>
+        <ul class="ultimele">
+          <li th:each="e : ${a.latest}"><span class="abatere" th:text="${e.deviationText()}">+5</span><span class="text"
+              th:text="${#temporals.format(e.serviceDate, 'dd.MM') + ' · ' + e.stopName + ' · ' + e.feedTime + ' → ' + e.actualTime}">29.11 · Turnișor · 16:51 → 16:56</span>
+            <span class="sursa" th:text="${e.source}">teren</span></li>
+        </ul>
+      </th:block>
+    </section>
   </th:block>
 </main>
 <footer th:replace="~{fragments/subsol :: subsol}"></footer>
