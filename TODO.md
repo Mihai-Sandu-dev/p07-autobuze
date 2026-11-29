@@ -104,14 +104,14 @@
   - [x] Perechea pentru demo: Casa Armatei → Turnișor (DATA.md → Planificatorul)
   - [x] Măsurat pe live (29.11.2026): mediana 993 ms, maxim 1.496 ms, 4 din 10 peste 1 s (DATA.md → Planificatorul)
   - [x] Sub 1 s pe live, sigur: fereastra scurtă (29.11.2026, `ee5434d`), vezi mai jos
-- [ ] **13. (ma 01.12) Abateri raportate și admin** (D-009, D-016, D-017, D-021, D-025, D-028, D-035, D-036)
+- [x] **13. (ma 01.12) Abateri raportate și admin** (D-009, D-016, D-017, D-021, D-025, D-028, D-035, D-036)
   - [x] Rapoartele de abatere și media pe intervale orare (`/raport`, D-069; pagina de linie, D-016, D-035)
   - [x] Seed-ul din observațiile de teren: `field/corespondenta.csv` (verificat de autor) și migrarea V5 (D-067)
   - [x] Admin: import, raportul de diferențe (D-068), moderare (D-045)
   - [x] Teste: `ReportIT` (7), `AdminIT` (7), `FieldSeedIT` (1), `DeviationsTest` (3), `LineControllerIT` (+3),
         `StationControllerIT` (+1), `RaportUiTest` (1); screenshot-uri `DS-autobuze-raport-abatere`, `-admin`, `-linie`
-  - [ ] **Autor:** deploy (V5 ajunge pe Neon); verificare pe live: cele 20 de observații pe paginile liniilor, un
-        raport trimis, pagina de admin cu contul de admin
+  - [x] **Autor:** deploy `ad81aac` (V5 aplicată pe Neon); verificat pe live (2026-11-29): abaterile de teren pe
+        paginile liniilor, un raport trimis, `/admin` cu cele 3 secțiuni
 - [ ] **14. (mi 02.12) Teste, documentație, predare scrisă**
   - [ ] Minim 10 teste, minim 4 pe twist (acum: 82 în `./mvnw verify`: 30 unitare și 52 de integrare;
         pe twist: 21, adică 8 în `ServiceCalendarIT`, 6 în `DeparturesIT` și 7 în `NextDeparturesIT`;
