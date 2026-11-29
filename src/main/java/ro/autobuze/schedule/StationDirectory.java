@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -91,6 +92,14 @@ public class StationDirectory {
         }
         stations.sort(BY_NAME);
         return stations;
+    }
+
+    /**
+     * Stația cu numele {@code text}, fără majuscule și diacritice (D-065, ca D-054); goală dacă nu se
+     * potrivește niciuna.
+     */
+    public Optional<MapStation> byName(long feedVersionId, String text) {
+        return Optional.empty();
     }
 
     /** Cele mai apropiate 3 stații la cel mult 1 km de punct (D-034), de la cea mai apropiată. */

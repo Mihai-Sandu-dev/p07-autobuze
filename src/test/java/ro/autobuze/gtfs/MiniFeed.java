@@ -24,7 +24,7 @@ public final class MiniFeed {
     }
 
     /** Conținutul unui fișier din mini-feed. */
-    static String file(String name) {
+    public static String file(String name) {
         try (InputStream in = MiniFeed.class.getResourceAsStream("/gtfs/mini/" + name)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -38,7 +38,7 @@ public final class MiniFeed {
     }
 
     /** Arhiva cu fișierele schimbate: nume → conținut nou, sau {@code null} ca să lipsească. */
-    static byte[] zip(Map<String, String> changes) {
+    public static byte[] zip(Map<String, String> changes) {
         Map<String, String> files = new LinkedHashMap<>();
         FILES.forEach(name -> files.put(name, file(name)));
         files.putAll(changes);

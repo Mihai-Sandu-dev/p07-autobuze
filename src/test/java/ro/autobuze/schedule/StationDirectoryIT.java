@@ -103,4 +103,19 @@ class StationDirectoryIT {
     void nearIsEmptyWhenNoStationIsWithin1Km() {
         assertThat(directory.near(fv, 45.750000, 24.250000)).isEmpty();
     }
+
+    @Test
+    void aNameMatchesWithoutCaseAndDiacritics() {
+        // D-065, ca D-054
+        assertThat(directory.byName(fv, "piata mica")).map(StationDirectory.MapStation::stopId).contains("S_A");
+        assertThat(directory.byName(fv, "  PIAȚA CIBIN, PERON 2 ")).map(StationDirectory.MapStation::stopId)
+                .contains("S_CIBIN");
+        assertThat(directory.byName(fv, "Gară")).map(StationDirectory.MapStation::stopId).contains("S_GARA");
+    }
+
+    @Test
+    void anUnknownNameMatchesNothing() {
+        assertThat(directory.byName(fv, "Piața Mare")).isEmpty();
+        assertThat(directory.byName(fv, "")).isEmpty();
+    }
 }

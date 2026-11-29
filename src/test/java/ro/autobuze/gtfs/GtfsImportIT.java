@@ -190,6 +190,39 @@ class GtfsImportIT {
     }
 
     @Test
+    void transferPairsWithin150mArePrecalculatedWithTheVersion() throws Exception {
+        long fv = importer.importNow().feedVersionId();
+
+        // D-063: fiecare rând cu el însuși la 0 m, plus S_A ↔ S_B (~100 m); S_C e la ~200 m de S_A
+        List<Map<String, Object>> pairs = jdbc.queryForList("select from_stop_id, to_stop_id, distance_m"
+                + " from stop_transfers where feed_version_id = ? and from_stop_id <> to_stop_id"
+                + " order by from_stop_id, to_stop_id", fv);
+        assertThat(pairs).extracting(r -> r.get("from_stop_id") + "→" + r.get("to_stop_id"))
+                .containsExactly("S_A→S_B", "S_B→S_A");
+        assertThat(pairs).extracting(r -> ((Number) r.get("distance_m")).doubleValue())
+                .allSatisfy(d -> assertThat(d).isBetween(90.0, 110.0));
+        assertThat(jdbc.queryForObject("select count(*) from stop_transfers where feed_version_id = ?"
+                + " and from_stop_id = to_stop_id and distance_m = 0", Integer.class, fv)).isEqualTo(8);
+    }
+
+    @Test
+    void transferPairsAreRebuiltWithEachVersionAndDeletedWithIt() throws Exception {
+        long v1 = importer.importNow().feedVersionId();
+        FEED.serve(MiniFeed.zip(Map.of("agency.txt", MiniFeed.file("agency.txt").replace("Mini Tursib", "Mini 2"))));
+        long v2 = importer.importNow().feedVersionId();
+        FEED.serve(MiniFeed.zip(Map.of("agency.txt", MiniFeed.file("agency.txt").replace("Mini Tursib", "Mini 3"))));
+        long v3 = importer.importNow().feedVersionId();
+
+        // D-063: perechile sunt ale versiunii; v1 s-a șters (D-019), cu perechile ei
+        assertThat(jdbc.queryForObject("select count(*) from stop_transfers where feed_version_id = ?",
+                Integer.class, v1)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from stop_transfers where feed_version_id = ?",
+                Integer.class, v2)).isEqualTo(10);
+        assertThat(jdbc.queryForObject("select count(*) from stop_transfers where feed_version_id = ?",
+                Integer.class, v3)).isEqualTo(10);
+    }
+
+    @Test
     void brokenFeedRollsBackAndKeepsTheActiveVersion() throws Exception {
         long v1 = importer.importNow().feedVersionId();
         FEED.serve(MiniFeed.zip(Map.of("stop_times.txt",
