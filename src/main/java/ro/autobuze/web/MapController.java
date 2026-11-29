@@ -49,7 +49,9 @@ class MapController {
 
         /** Grupul cu cea mai apropiată plecare, pentru rândul strâns (D-062); null fără grupuri. */
         public StationBoard.Group nearest() {
-            return groups.stream().min(Comparator.comparing(g -> g.departures().get(0).at())).orElse(null);
+            // un grup doar cu plecarea trecută (D-070) nu are plecare viitoare
+            return groups.stream().filter(g -> !g.departures().isEmpty())
+                    .min(Comparator.comparing(g -> g.departures().get(0).at())).orElse(null);
         }
     }
 

@@ -11,10 +11,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -50,10 +51,12 @@ public class NextDepartures {
     private final Stations stations;
     private final Departures departures;
     private final NamedParameterJdbcTemplate jdbc;
+    private final Deviations deviations;
     private final PerFeedVersion<Map<String, LineColors>> colors = new PerFeedVersion<>();
 
     public NextDepartures(ServiceCalendar calendar, Stations stations, Departures departures,
-            NamedParameterJdbcTemplate jdbc) {
+            NamedParameterJdbcTemplate jdbc, Deviations deviations) {
+        this.deviations = deviations;
         this.calendar = calendar;
         this.stations = stations;
         this.departures = departures;
@@ -76,8 +79,57 @@ public class NextDepartures {
             return Optional.empty();
         }
         LocalDateTime until = now.toLocalDate().plusDays(2).atStartOfDay();
-        List<Departure> found = withoutTripEnds(fv, departures.between(fv, station.get().stopIds(), now, until));
-        return Optional.of(new StationBoard(station.get(), now, dayLabel, true, groups(found, colors(fv), now)));
+        // D-070: o singură interogare, cu 15 minute mai devreme; viitoarele fac grupurile, cele trecute rândul „recent”
+        List<Departure> found = withoutTripEnds(fv,
+                departures.between(fv, station.get().stopIds(), now.minusMinutes(RECENT_MINUTES), until));
+        List<Departure> future = found.stream().filter(d -> !d.time().isBefore(now)).toList();
+        Map<String, LineColors> colors = colors(fv);
+        List<StationBoard.Group> groups = withRecent(groups(future, colors, now), found, colors, now);
+        return Optional.of(new StationBoard(station.get(), now, dayLabel, true, groups));
+    }
+
+    /**
+     * Grupurile cu plecarea lor de acum 1–15 minute (D-070), cea mai recentă pe grup; un grup fără plecări viitoare,
+     * dar cu una recentă, apare doar cu ea, înaintea celorlalte (pleca primul).
+     */
+    private List<StationBoard.Group> withRecent(List<StationBoard.Group> groups, List<Departure> found,
+            Map<String, LineColors> colors, LocalDateTime now) {
+        Map<List<String>, Departure> latest = new LinkedHashMap<>();
+        for (Departure d : found) {
+            long ago = Duration.between(d.time(), now).toMinutes();
+            if (ago >= 1 && ago < RECENT_MINUTES) {
+                latest.put(List.of(Objects.toString(d.routeShortName(), ""), Objects.toString(d.headsign(), "")), d);
+            }
+        }
+        if (latest.isEmpty()) {
+            return groups;
+        }
+        Map<Deviations.UsualKey, Deviations.Usual> usual = deviations.usual(
+                latest.keySet().stream().map(k -> k.get(0)).collect(Collectors.toSet()));
+        Map<List<String>, StationBoard.Recent> recent = new LinkedHashMap<>();
+        latest.forEach((key, d) -> {
+            Deviations.Usual u = usual.get(new Deviations.UsualKey(key.get(0), d.time().getHour(),
+                    calendar.dayType(d.serviceDate())));
+            recent.put(key, new StationBoard.Recent(d.time().format(HH_MM), d.time(),
+                    (int) Duration.between(d.time(), now).toMinutes(), usualText(u == null ? null : u.minutes(),
+                            u == null ? 0 : u.reports()), u == null ? null : u.minutes(), u == null ? 0 : u.reports()));
+        });
+        List<StationBoard.Group> result = new ArrayList<>();
+        Set<List<String>> withFuture = new HashSet<>();
+        for (StationBoard.Group g : groups) {
+            withFuture.add(List.of(g.line(), g.headsign()));
+        }
+        recent.forEach((key, r) -> {
+            if (!withFuture.contains(key)) {
+                LineColors c = colors.getOrDefault(key.get(0), LineColors.of(null, null));
+                result.add(new StationBoard.Group(key.get(0), key.get(1), c.background(), c.text(), List.of(), r));
+            }
+        });
+        for (StationBoard.Group g : groups) {
+            result.add(new StationBoard.Group(g.line(), g.headsign(), g.color(), g.textColor(), g.departures(),
+                    recent.get(List.of(g.line(), g.headsign()))));
+        }
+        return result;
     }
 
     private List<Departure> withoutTripEnds(long fv, List<Departure> found) {
@@ -119,8 +171,23 @@ public class NextDepartures {
 
     /** „de obicei +6 min la ora asta (4 rapoarte)”, sau „poate întârzia” fără rapoarte (D-070). */
     public static String usualText(Integer minutes, int reports) {
-        throw new UnsupportedOperationException("încă nu");
+        if (minutes == null) {
+            return "poate întârzia";
+        }
+        return "de obicei " + Deviations.signed(minutes) + " min la ora asta (" + reportsText(reports) + ")";
     }
+
+    /** „1 raport”, „4 rapoarte”, „20 de rapoarte”, „101 rapoarte”. */
+    static String reportsText(int n) {
+        if (n == 1) {
+            return "1 raport";
+        }
+        int rest = n % 100;
+        return n + (rest >= 1 && rest <= 19 ? " rapoarte" : " de rapoarte");
+    }
+
+    /** Cât timp rămâne vizibilă o plecare trecută (D-070). */
+    static final int RECENT_MINUTES = 15;
 
     /** Numărul de la începutul liniei („11b” → 11); fără număr, după toate liniile cu număr. */
     private static final Pattern LINE = Pattern.compile("(\\d+)(.*)");

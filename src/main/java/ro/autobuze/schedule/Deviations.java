@@ -5,9 +5,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.TreeMap;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -116,6 +119,36 @@ public class Deviations {
                 String.format(Locale.ROOT, "%02d:00–%02d:59", hour, hour),
                 Arrays.stream(sums).map(c -> c[1] == 0 ? null : new Cell(average(c[0] / c[1]), (int) c[1])).toList())));
         return new LineDeviations(hours, entries(line, LATEST));
+    }
+
+    /** Cheia mediei obișnuite (D-070): linia, ora din orar (0–23) și tipul zilei de serviciu, ca la D-016. */
+    public record UsualKey(String line, int hour, DayType day) {
+    }
+
+    /** Media rotunjită la minut și numărul de rapoarte. */
+    public record Usual(int minutes, int reports) {
+    }
+
+    /**
+     * Media rapoartelor pe linie, ora din orar și tipul zilei (D-016, D-061), pentru liniile date; calculată la
+     * fiecare cerere, deci include mereu rapoartele noi (D-070). O singură interogare.
+     */
+    public Map<UsualKey, Usual> usual(Collection<String> lines) {
+        Map<UsualKey, double[]> sums = new HashMap<>();
+        if (lines.isEmpty()) {
+            return Map.of();
+        }
+        jdbc.query("select route_short_name, service_date, feed_time_sec, deviation_min from deviation_reports"
+                + " where route_short_name in (:lines)", new MapSqlParameterSource("lines", lines), rs -> {
+                    UsualKey key = new UsualKey(rs.getString("route_short_name"), rs.getInt("feed_time_sec") / 3600 % 24,
+                            calendar.dayType(rs.getObject("service_date", LocalDate.class)));
+                    double[] s = sums.computeIfAbsent(key, k -> new double[2]);
+                    s[0] += rs.getInt("deviation_min");
+                    s[1]++;
+                });
+        Map<UsualKey, Usual> usual = new HashMap<>();
+        sums.forEach((k, s) -> usual.put(k, new Usual((int) Math.round(s[0] / s[1]), (int) s[1])));
+        return usual;
     }
 
     /** Toate rapoartele, cele mai noi primele (pagina de admin). */

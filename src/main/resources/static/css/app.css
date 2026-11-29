@@ -443,6 +443,14 @@ main.raport .intro .ic { color: var(--color-text-muted); }
 }
 .card input[type="time"][aria-invalid="true"] { border-color: var(--color-danger); }
 .grup .raporteaza { margin-top: var(--space-3); }
+/* D-070: plecarea de acum 1–15 minute, rând mic estompat (--color-text-muted păstrează 4,5:1), deasupra celor 3 */
+.recent {
+  margin: var(--space-2) 0 0; font: var(--text-xs) var(--font-text); color: var(--color-text-muted);
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline;
+}
+.recent .ora { display: inline; font: 600 var(--text-xs) var(--font-mono); color: var(--color-text-muted); }
+.recent a { color: var(--color-accent); }
+.randuri .recent { grid-column: 1 / -1; margin: 0; }
 /* Pagina de stație: „După oră” | „După linie” (?ordine=linie), linkuri, fără JS */
 .ordine { display: flex; gap: var(--space-1); margin-top: var(--space-5); flex-wrap: wrap; }
 .ordine a {
