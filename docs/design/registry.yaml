@@ -60,7 +60,7 @@ designs:
     source: none
     screenshots: []
     design_ref: mocks/DS-autobuze-raport-abatere.html
-    status: draft  # punctul 13, 2026-11-29: de confirmat de autor în browser
+    status: approved  # punctul 13, confirmat de autor 2026-11-29
   - id: DS-autobuze-login
     kind: screen
     note: "autentificare cu email și parolă (D-011)"
@@ -81,7 +81,7 @@ designs:
     source: none
     screenshots: []
     design_ref: mocks/DS-autobuze-admin.html
-    status: draft  # punctul 13, 2026-11-29: de confirmat de autor în browser
+    status: approved  # punctul 13, confirmat de autor 2026-11-29
   - id: DS-autobuze-eroare
     kind: screen
     note: "pagina comună pentru 403, 404 și 500 — mesaj pentru om și următorul pas, fără detalii tehnice"

@@ -1,7 +1,7 @@
 statie,linie,sens,stop_id,direction_id
 Ambient 1,11,Aeroport Terminal,4102,0
 Ambient 1,11,Aumovio,4102,0
-Ambient 1,21,Marquardt,4102,
+Ambient 1,21,Marquardt,4102,1
 Andrei Șaguna,24,A. Șaguna,1115,0
 Casa Armatei,11,Calea Cisnădiei,1054,1
 Casa Armatei,118,Gușterița,1054,1
@@ -15,6 +15,6 @@ Teatru,118,Gușterița,1216,1
 Teatru,2,Piața Cibin,1216,0
 Turnișor,11,Aumovio,4181,0
 Turnișor,19,Cartier Magnolia - Marquardt,4181,0
-Turnișor,21,Marquardt,4181,
+Turnișor,21,Marquardt,4181,1
 Zidul Cetății,19,Cartier Magnolia - Marquardt,1212,0
 Zidul Cetății,2,Zona Industrială Est - Neveon,1212,1

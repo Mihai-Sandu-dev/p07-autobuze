@@ -114,7 +114,14 @@ feed, golite la fiecare import. Numărat cu `log_statement = all` pe Postgres-ul
 Plecările folosesc în continuare indexul `stop_times_stop_departure` (Bitmap Index Scan, 1.730 de rânduri).
 
 ## Probleme găsite
-<!-- se completează la import -->
+- **Datele de teren față de feed (punctul 13, 2026-11-29).** Din cele 20 de observații din `field/observations.csv`,
+  18 au în feed o plecare a liniei din stația notată exact la minutul notat „ora din feed”, în ziua observației.
+  Nr. 11 și 12 (linia 21, „Marquardt”, Turnișor 16:47 și Ambient 1 16:49) nu: în feed, linia 21 are doar capetele
+  „GARA” (sensul 0) și „AEROPORT” (sensul 1), iar pe sensul 1 pleacă de acolo la 16:29 și 16:31. Autorul a ales
+  sensul 1 (autobuzul mergea spre aeroport) și a păstrat observațiile neschimbate (FIELD.md). Alte nume diferă
+  față de feed: „Andrei Șaguna” e stația „A. Șaguna” (1115); „Calea Cisnădiei” (linia 11) e capătul „CARTIERUL
+  PRIMAVERII”; la Piața Cibin 3, „Piața Cibin” (linia 2) pleacă pe sensul 1, spre „ZONA INDUSTRIALA EST - IRMES”.
+  Corespondența e în `field/corespondenta.csv` (D-067).
 
 ## Curățare
 <!-- se completează la import -->

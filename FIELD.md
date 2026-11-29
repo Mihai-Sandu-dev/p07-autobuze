@@ -44,8 +44,14 @@ Nr. 13 lipsește din fișă (rând gol); numerotarea de mai jos e cea din fișă
 | 20 | 2026-11-18 | 11 | Calea Cisnădiei | Metro | 13:59 | 13:59 | 0 |
 | 21 | 2026-11-18 | 11 | Calea Cisnădiei | Casa Armatei | 14:12 | 14:08 | +4 |
 
-Legătura cu feed-ul (stop_id, route_id, direction_id) se face printr-un tabel de
-corespondență completat de autor (D-021; locul și formatul: Q-020).
+Legătura cu feed-ul (stop_id, direction_id) se face prin tabelul de corespondență
+[`field/corespondenta.csv`](field/corespondenta.csv), precompletat din feed și verificat de autor (D-021, D-067).
+Toate cele 20 de observații intră în seed, ca rapoarte de abatere cu sursa „teren” (D-025).
+
+**Discrepanță la nr. 11 și 12 (linia 21, „Marquardt”).** În feed-ul actual, linia 21 are doar capetele „GARA” și
+„AEROPORT”; autobuzul observat mergea spre aeroport (sensul 1). Orele din orar notate pe teren (16:47 la Turnișor,
+16:49 la Ambient 1) nu se regăsesc în feed: pe sensul 1, linia 21 pleacă de acolo la 16:29 și 16:31. Fie orarul s-a
+schimbat între timp, fie ora a fost citită de la altă cursă. Observațiile rămân cum au fost notate (autor, 2026-11-29).
 
 ## Poze cu panourile din stații
 Pozele din 2026-11-17 stau în `field/photos/2026-11-17/` (D-010): maxim 1600 px, fără metadate

@@ -7,7 +7,7 @@
 <!-- Mock pentru planul „scheletul proiectului” (2026-11-19); confirmat de autor în browser, 2026-11-19.
      Actualizat la D-042 (2026-11-19): culorile „rece”, umbre moi, comutarea temei lină; reconfirmat de autor în browser, 2026-11-19 (status approved).
      „Ieșire” cu textul în --color-danger, cerut și aprobat de autor, 2026-11-29.
-     „Admin” pentru rolul ADMIN, între „Planificator” și „Ieșire” (punctul 13, 2026-11-29): de confirmat de autor.
+     „Admin” pentru rolul ADMIN, între „Planificator” și „Ieșire” (punctul 13, 2026-11-29): confirmat de autor 2026-11-29.
      Antetul cu butonul de temă (D-039): tema urmează sistemul; butonul comută light/dark,
      alegerea se ține în localStorage și are prioritate; două stări, fără „înapoi la sistem”.
      Variantele: doar numele aplicației (pagina „hello”, până există celelalte pagini),
@@ -200,7 +200,7 @@ $("latime").onchange = e => $("frame").dataset.width = e.target.value;
 $("varianta").onchange = e => {
   const v = e.target.value, nav = $("nav");
   nav.hidden = v === "hello";
-  // „Admin” doar pentru rolul ADMIN, înainte de „Ieșire” (punctul 13, 2026-11-29, de confirmat de autor)
+  // „Admin” doar pentru rolul ADMIN, înainte de „Ieșire” (punctul 13, 2026-11-29, confirmat de autor 2026-11-29)
   nav.innerHTML = v === "logat"
     ? `<a href="#">Acasă</a><a href="#">Hartă</a><a href="#">Planificator</a><a href="#" class="iesire">Ieșire</a>`
     : v === "admin"
