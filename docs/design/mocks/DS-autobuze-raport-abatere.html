@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DS-autobuze-raport-abatere · mock</title>
+<!-- Mock pentru punctul 13 (2026-11-29), de confirmat de autor în browser.
+     Reguli: din pagina stației, pe un grup linie + capăt (D-028), utilizatorul logat alege o plecare din
+     ultimele 60 de minute și scrie ora reală (D-017); abaterea = ora reală − ora din orar, pozitiv =
+     întârziere. Fără plecări: „Nicio plecare în ultimele 60 de minute” (D-036). Validarea pe server și
+     mesajele: D-069. După trimitere, pagina stației arată „Raportul a fost trimis.”
+     Același stil ca DS-autobuze-login (formular îngust, card). -->
+<style>
+:root {
+  --color-bg: #f3f8fc; --color-surface: #e4eef6; --color-text: #13212d;
+  --color-text-muted: #4c5d6c; --color-border: #748797; --color-divider: #d2e0eb;
+  --color-accent: #0f62a8; --color-on-accent: #ffffff; --color-danger: #b42318;
+  --color-success: #1a7340; --color-warning: #8a5a00; --color-time: #08121b;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-xs: 12px/16px; --text-sm: 14px/20px; --text-md: 16px/24px; --text-lg: 20px/28px;
+  --text-xl: 24px/32px; --text-2xl: 32px/40px; --text-time: 28px/32px; --text-time-sm: 20px/28px;
+  --size-page: 720px; --size-form: 440px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-pill: 999px;
+  --motion-fast: 150ms;
+}
+:root[data-theme="dark"] {
+  --color-bg: #111a23; --color-surface: #1a2734; --color-text: #e6eef5;
+  --color-text-muted: #a6b6c4; --color-border: #5f7385; --color-divider: #263646;
+  --color-accent: #7cbcf5; --color-on-accent: #06213a; --color-danger: #ff8a80;
+  --color-success: #6fd49a; --color-warning: #f0c062; --color-time: #ffffff;
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ===== Mock chrome (nu face parte din design) ===== */
+.mock-bar { font: 13px/1.4 var(--font-text); background: #2d2a4a; color: #fff; padding: 8px 16px;
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.mock-bar label { display: inline-flex; gap: 6px; align-items: center; }
+.mock-bar select { font: inherit; }
+.mock-note { font: 12px/1.4 var(--font-text); background: #fff4cc; color: #3d3000; padding: 6px 16px; }
+.frame { margin: 0 auto; container-type: inline-size; }
+.frame[data-width="360"] { max-width: 360px; border-inline: 1px dashed #999; }
+.frame[data-width="full"] { max-width: none; }
+
+/* ===== Pagina ===== */
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body { background: #e9e9ee; }
+.page { background: var(--color-bg); color: var(--color-text); font: var(--text-md) var(--font-text);
+  min-height: 100vh; display: flex; flex-direction: column; }
+a { color: var(--color-accent); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.ic { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.25em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* DS-autobuze-antet (logat) */
+.antet { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-divider); }
+.antet .brand { font-weight: 700; color: var(--color-text); text-decoration: none; display: inline-flex; gap: var(--space-2); align-items: center; }
+.antet nav { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.antet nav a { color: var(--color-text); text-decoration: none; padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm); font: var(--text-sm) var(--font-text); }
+.antet nav a:hover { background: var(--color-surface); }
+.antet nav a.iesire { color: var(--color-danger); }
+
+main { flex: 1; width: 100%; max-width: var(--size-form); margin: 0 auto; padding: var(--space-6) var(--space-4); box-sizing: border-box; }
+h1 { font: 600 var(--text-xl) var(--font-text); margin: 0; }
+.intro { color: var(--color-text-muted); font: var(--text-sm) var(--font-text); margin: var(--space-2) 0 0;
+  display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+/* DS-autobuze-eticheta-linie */
+.eticheta { font: 700 var(--text-md) var(--font-text); padding: 0 var(--space-3); min-width: var(--space-5); text-align: center;
+  border-radius: var(--radius-pill); border: 1px solid transparent; }
+
+.card { margin-top: var(--space-5); background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-5) var(--space-4);
+  display: grid; gap: var(--space-4); }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+legend, .camp label { font: 600 var(--text-sm) var(--font-text); padding: 0; margin-bottom: var(--space-1); }
+.plecare { display: flex; gap: var(--space-3); align-items: center; min-height: calc(var(--space-7) - var(--space-1));
+  padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); cursor: pointer; }
+.plecare input { width: var(--space-5); height: var(--space-5); margin: 0; accent-color: var(--color-accent); }
+.plecare .ora { font: 700 var(--text-time-sm) var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-time); }
+.plecare .cand { color: var(--color-text-muted); font: var(--text-sm) var(--font-text); }
+.camp { display: grid; gap: var(--space-1); }
+input[type="time"] { font: var(--text-md) var(--font-text); color: var(--color-text); background: var(--color-bg);
+  border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3);
+  min-height: calc(var(--space-7) - var(--space-1)); box-sizing: border-box; width: auto; }
+input[aria-invalid="true"], fieldset[aria-invalid="true"] .plecare { border-color: var(--color-danger); }
+.ajutor { color: var(--color-text-muted); font: var(--text-sm) var(--font-text); margin: 0; }
+.eroare-camp { color: var(--color-danger); font: var(--text-sm) var(--font-text); margin: 0; }
+.succes { border: 1px solid var(--color-success); border-radius: var(--radius-sm); padding: var(--space-3);
+  font: 600 var(--text-sm) var(--font-text); background: var(--color-bg); display: flex; gap: var(--space-2); align-items: center; }
+.succes .ic { color: var(--color-success); }
+.btn { font: 600 var(--text-sm) var(--font-text); padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm);
+  border: 1px solid var(--color-accent); background: var(--color-accent); color: var(--color-on-accent);
+  cursor: pointer; min-height: calc(var(--space-7) - var(--space-1)); width: 100%; }
+.alt { text-align: center; font: var(--text-sm) var(--font-text); color: var(--color-text-muted); margin: var(--space-4) 0 0; }
+.stare { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-5) var(--space-4); margin-top: var(--space-5); }
+.stare h2 { font: 600 var(--text-lg) var(--font-text); margin: 0; }
+.stare p { margin: var(--space-2) 0 0; color: var(--color-text-muted); }
+
+.subsol { border-top: 1px solid var(--color-divider); padding: var(--space-4); font: var(--text-xs) var(--font-text);
+  color: var(--color-text-muted); text-align: center; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r="0.5"/><circle cx="16" cy="14.5" r="0.5"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
+  <symbol id="i-sageata" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="mock-bar" role="region" aria-label="Controale mock">
+  <b>DS-autobuze-raport-abatere</b> · mock, nu e aplicația
+  <label>Stare
+    <select id="stare" autocomplete="off">
+      <option value="gol">Formular (3 plecări în ultimele 60 de minute)</option>
+      <option value="plecare">Nicio plecare aleasă</option>
+      <option value="format">Ora scrisă greșit</option>
+      <option value="interval">Abatere în afara intervalului</option>
+      <option value="nimic">Nicio plecare în ultimele 60 de minute</option>
+      <option value="trimis">După trimitere (pe pagina stației)</option>
+    </select>
+  </label>
+  <label>Temă
+    <select id="tema" autocomplete="off"><option value="light">Light</option><option value="dark">Dark</option></select>
+  </label>
+  <label>Lățime
+    <select id="latime" autocomplete="off"><option value="360">360 px (mobil)</option><option value="full">Toată fereastra</option></select>
+  </label>
+</div>
+<div class="mock-note">Date de exemplu: linia 11 spre Aumovio, stația Turnișor (fișa de teren, 17.11.2026); acum 16:58. Nu e linkuit la alte mock-uri. Starea „după trimitere” arată doar mesajul care apare în capul paginii stației, deasupra grupurilor.</div>
+
+<div class="frame" id="frame" data-width="360">
+<div class="page">
+  <header class="antet">
+    <a class="brand" href="#"><svg class="ic" aria-hidden="true"><use href="#i-bus"/></svg>Staționar</a>
+    <nav aria-label="Navigare principală">
+      <a href="#">Acasă</a><a href="#">Hartă</a><a href="#">Planificator</a><a href="#" class="iesire">Ieșire</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="formular">
+      <h1>Raportează o abatere</h1>
+      <p class="intro"><span class="eticheta" style="background:#0057a8;color:#ffffff">11</span>
+        <span><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg> Aumovio · stația Turnișor</span></p>
+
+      <form class="card" id="form" novalidate>
+        <fieldset id="plecari" aria-describedby="eroare-plecare">
+          <legend>Plecarea din orar (ultimele 60 de minute)</legend>
+          <label class="plecare"><input type="radio" name="plecare" value="1651"><span class="ora">16:51</span><span class="cand">acum 7 min</span></label>
+          <label class="plecare"><input type="radio" name="plecare" value="1636"><span class="ora">16:36</span><span class="cand">acum 22 min</span></label>
+          <label class="plecare"><input type="radio" name="plecare" value="1621"><span class="ora">16:21</span><span class="cand">acum 37 min</span></label>
+          <p class="eroare-camp" id="eroare-plecare" hidden>Alege o plecare din listă.</p>
+        </fieldset>
+        <div class="camp">
+          <label for="ora">Ora reală de sosire</label>
+          <input type="time" id="ora" aria-describedby="ajutor-ora eroare-ora">
+          <p class="ajutor" id="ajutor-ora">Abaterea = ora reală − ora din orar; pozitiv înseamnă întârziere.</p>
+          <p class="eroare-camp" id="eroare-ora" hidden></p>
+        </div>
+        <button class="btn" type="submit">Trimite raportul</button>
+      </form>
+      <p class="alt"><a href="#">Înapoi la stația Turnișor</a></p>
+    </div>
+
+    <div id="nimic" hidden>
+      <h1>Raportează o abatere</h1>
+      <p class="intro"><span class="eticheta" style="background:#0057a8;color:#ffffff">11</span>
+        <span><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg> Aumovio · stația Turnișor</span></p>
+      <div class="stare">
+        <h2>Nicio plecare în ultimele 60 de minute</h2>
+        <p>Se pot raporta doar plecările din ultima oră, după orar.</p>
+      </div>
+      <p class="alt"><a href="#">Înapoi la stația Turnișor</a></p>
+    </div>
+
+    <div id="trimis" hidden>
+      <div class="succes" role="status"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg><span>Raportul a fost trimis.</span></div>
+      <p class="ajutor" style="margin-top: var(--space-3)">(Pe pagina stației, sub titlu și deasupra grupurilor.)</p>
+    </div>
+  </main>
+
+  <footer class="subsol">Date de transport: Tursib S.A. · Aplicație neoficială. Nu este afiliată cu Tursib S.A.</footer>
+</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function randeaza() {
+  const s = $("stare").value;
+  $("formular").hidden = s === "nimic" || s === "trimis";
+  $("nimic").hidden = s !== "nimic";
+  $("trimis").hidden = s !== "trimis";
+  const faraPlecare = s === "plecare";
+  $("eroare-plecare").hidden = !faraPlecare;
+  $("plecari").setAttribute("aria-invalid", faraPlecare);
+  document.querySelectorAll('input[name="plecare"]').forEach((r, i) => r.checked = !faraPlecare && s !== "gol" && i === 0);
+  const mesaj = s === "format" ? "Scrie ora în formatul HH:MM."
+    : s === "interval" ? "Ora reală trebuie să fie între 30 de minute înainte și 2 ore după ora din orar." : "";
+  $("eroare-ora").textContent = mesaj;
+  $("eroare-ora").hidden = !mesaj;
+  $("ora").setAttribute("aria-invalid", !!mesaj);
+  $("ora").value = s === "interval" ? "19:30" : s === "plecare" ? "16:56" : "";
+}
+$("form").onsubmit = e => { e.preventDefault(); $("stare").value = "trimis"; randeaza(); };
+const aplicaTema = () => document.documentElement.dataset.theme = $("tema").value;
+const aplicaLatime = () => $("frame").dataset.width = $("latime").value;
+$("stare").onchange = randeaza;
+$("tema").onchange = aplicaTema;
+$("latime").onchange = aplicaLatime;
+aplicaTema(); aplicaLatime(); randeaza();
+</script>
+</body>
+</html>

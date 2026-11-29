@@ -9,7 +9,10 @@
      (linie + capăt, D-051) stațiile în ordine și traseul pe care merg cele mai multe curse; orarul din prima stație,
      în trei coloane (următoarea zi lucrătoare, sâmbătă, duminică, cu data), pe rânduri de oră ca pe orarele din
      stații (cerut de autor); cursele pe alt traseu au semnul „◦”; orele de după miezul nopții la sfârșit („00”).
-     Coloana „Duminică” are nota despre sărbători (D-061). Fără abaterile medii (punctul 13).
+     Coloana „Duminică” are nota despre sărbători (D-061).
+     Punctul 13 (2026-11-29, de confirmat de autor în browser): sub sensuri, „Abateri raportate”: media pe ora din
+     orar, separat pe tip de zi (D-016, D-061), cu o zecimală și numărul de rapoarte, doar orele cu rapoarte; apoi
+     ultimele 20 de rapoarte ale liniei, fiecare cu sursa „teren” sau „utilizator” (D-035, D-025).
      Sensurile sunt <details>: fără JS; primul e deschis. Harta e un desen schematic; în aplicație e Leaflet. -->
 <style>
 /* ===== Tokens — DESIGN.md, cu culorile, umbrele și mișcarea din D-042 (varianta „rece”) ===== */
@@ -243,6 +246,25 @@ table.orar { border-collapse: collapse; width: 100%; font: var(--text-sm) var(--
 .orar .alt-traseu::after { content: "◦"; font-family: var(--font-text); color: var(--color-text-muted); }
 .orar .nu-circula { color: var(--color-text-muted); font: var(--text-sm) var(--font-text); }
 .nota-orar { margin: var(--space-2) 0 0; font: var(--text-xs) var(--font-text); color: var(--color-text-muted); }
+/* Punctul 13: abaterile raportate (D-016, D-035) */
+.abateri { margin-top: var(--space-6); }
+.abateri h2 { font: 600 var(--text-lg) var(--font-text); margin: 0; }
+.abateri h3 { font: 600 var(--text-md) var(--font-text); margin: var(--space-5) 0 var(--space-2); }
+.abateri .meta { margin: var(--space-1) 0 var(--space-3); }
+table.medii { border-collapse: collapse; width: 100%; font: var(--text-sm) var(--font-text); }
+.medii th { text-align: start; font: 600 var(--text-xs) var(--font-text); color: var(--color-text-muted); padding: var(--space-1) var(--space-2); }
+.medii tbody th { font: 700 var(--text-sm) var(--font-mono); color: var(--color-text); white-space: nowrap; }
+.medii td { font: 600 var(--text-sm) var(--font-mono); font-variant-numeric: tabular-nums; padding: var(--space-1) var(--space-2); }
+.medii td small { font: 400 var(--text-xs) var(--font-text); color: var(--color-text-muted); }
+.medii tbody tr { border-top: 1px solid var(--color-divider); }
+.medii .gol { color: var(--color-text-muted); }
+.ultimele { list-style: none; margin: 0; padding: 0; }
+.ultimele li { display: flex; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-top: 1px solid var(--color-divider);
+  font: var(--text-sm) var(--font-text); flex-wrap: wrap; }
+.ultimele .abatere { font: 700 var(--text-md) var(--font-mono); min-width: 3.5em; }
+.ultimele .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ultimele .sursa { font: 600 var(--text-xs) var(--font-text); color: var(--color-text-muted); border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill); padding: 0 var(--space-2); }
 @container (min-width: 600px) {
   .linie-cap h1 { font: 700 var(--text-2xl) var(--font-text); }
   .harta-linie { aspect-ratio: 5 / 2; }
@@ -267,6 +289,12 @@ table.orar { border-collapse: collapse; width: 100%; font: var(--text-sm) var(--
       <option value="weekend">Nu circulă în weekend</option>
       <option value="lung">Nume lungi</option>
       <option value="neimportat">Orarul nu e încă importat</option>
+    </select>
+  </label>
+  <label>Abateri
+    <select id="abateri" autocomplete="off">
+      <option value="da">Cu rapoarte</option>
+      <option value="nu">Fără rapoarte</option>
     </select>
   </label>
   <label>Temă
@@ -365,11 +393,33 @@ function randeaza() {
   const et = l.bg ? `<span class="eticheta" style="background:${l.bg};color:${l.fg}">${l.nr}</span>` : `<span class="eticheta fara-culoare">${l.nr}</span>`;
   $("main").innerHTML = harta(l) + `<section class="linie-cap"><h1>${et}<span>Linia ${l.nr}</span></h1>
     <p class="meta">${l.nume} · ${l.sensuri.length === 1 ? "un sens" : l.sensuri.length + " sensuri"}</p></section>
-    <div class="sensuri">${l.sensuri.map((s, i) => sens(s, i === 0, l.bg || "var(--color-border)")).join("")}</div>`;
+    <div class="sensuri">${l.sensuri.map((s, i) => sens(s, i === 0, l.bg || "var(--color-border)")).join("")}</div>`
+    + abateri(l);
+}
+// Punctul 13: media pe ora din orar și tip de zi; ultimele 20 de rapoarte (date inventate, linia din starea aleasă)
+const MEDII = [["07:00–07:59", ["+4,5", 4], ["+1,0", 1], null], ["14:00–14:59", ["+2,0", 2], null, null],
+               ["16:00–16:59", ["+6,3", 6], null, ["+3,0", 1]], ["18:00–18:59", null, ["−1,0", 1], null]];
+const ULTIMELE = [["+5", "29.11 · Turnișor · 16:51 → 16:56", "utilizator"], ["+8", "18.11 · Casa Armatei · 07:33 → 07:41", "teren"],
+                  ["+1", "18.11 · Poliție · 10:02 → 10:03", "teren"], ["−1", "17.11 · Metro · 07:24 → 07:23", "teren"]];
+function abateri(l) {
+  if ($("abateri").value === "nu") {
+    return `<section class="abateri"><h2>Abateri raportate</h2>
+      <p class="meta">Încă nu sunt rapoarte de abatere pentru linia ${l.nr}.</p></section>`;
+  }
+  const celula = c => c ? `<td>${c[0]} <small>(${c[1]})</small></td>` : `<td class="gol">—</td>`;
+  return `<section class="abateri"><h2>Abateri raportate</h2>
+    <p class="meta">Media, în minute, pe ora din orar; în paranteză, numărul de rapoarte. Pozitiv = întârziere.</p>
+    <div class="orar-wrap"><table class="medii"><thead><tr><th scope="col">Ora</th><th scope="col">Lucrătoare</th>
+      <th scope="col">Sâmbătă</th><th scope="col">Duminică și sărbători</th></tr></thead>
+      <tbody>${MEDII.map(r => `<tr><th scope="row">${r[0]}</th>${celula(r[1])}${celula(r[2])}${celula(r[3])}</tr>`).join("")}</tbody></table></div>
+    <h3>Ultimele rapoarte</h3>
+    <ul class="ultimele">${ULTIMELE.map(r => `<li><span class="abatere">${r[0]}</span><span class="text">${r[1]}</span>
+      <span class="sursa">${r[2]}</span></li>`).join("")}</ul></section>`;
 }
 const aplicaTema = () => document.documentElement.dataset.theme = $("tema").value;
 const aplicaLatime = () => $("frame").dataset.width = $("latime").value;
 $("stare").onchange = randeaza;
+$("abateri").onchange = randeaza;
 $("tema").onchange = aplicaTema;
 $("latime").onchange = aplicaLatime;
 // La reîncărcare, unele browsere păstrează valorile din select-uri: le aplicăm pe toate la pornire.

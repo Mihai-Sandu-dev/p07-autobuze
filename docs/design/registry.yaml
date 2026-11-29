@@ -56,10 +56,11 @@ designs:
     status: implemented  # punctul 12, 2026-11-29; formular GET pe server, fără stările „Se caută” și „Eroare” din mock (D-065); fără umbre și mișcare (ca celelalte ecrane)
   - id: DS-autobuze-raport-abatere
     kind: screen
-    note: "formularul de raport, deschis din pagina de stație — plecarea aleasă + ora reală (D-017)"
+    note: "formularul de raport, deschis din pagina de stație — plecarea aleasă din ultimele 60 de minute + ora reală (D-017, D-028, D-036, D-069)"
     source: none
     screenshots: []
-    design_ref: none
+    design_ref: mocks/DS-autobuze-raport-abatere.html
+    status: draft  # punctul 13, 2026-11-29: de confirmat de autor în browser
   - id: DS-autobuze-login
     kind: screen
     note: "autentificare cu email și parolă (D-011)"
@@ -74,24 +75,13 @@ designs:
     screenshots: [screens/DS-autobuze-inregistrare.light.360.png, screens/DS-autobuze-inregistrare.light.1280.png, screens/DS-autobuze-inregistrare.dark.360.png, screens/DS-autobuze-inregistrare.dark.1280.png]
     design_ref: mocks/DS-autobuze-inregistrare.html
     status: implemented  # punctul 10, 2026-11-26; culorile D-042 din 2026-11-26
-  - id: DS-autobuze-admin-import
+  - id: DS-autobuze-admin
     kind: screen
-    note: "admin — pornește jobul, versiunile și checksum-urile (D-003, D-019)"
+    note: "/admin, doar ADMIN — importul (stare + buton, D-019, D-038), diferențele față de versiunea anterioară (D-003, D-068), rapoartele de abatere cu ștergere (D-045); înlocuiește admin-import, admin-diferente, admin-rapoarte (punctul 13)"
     source: none
     screenshots: []
-    design_ref: none
-  - id: DS-autobuze-admin-diferente
-    kind: screen
-    note: "admin — raportul de diferențe: stații noi, dispărute, trasee schimbate (D-003)"
-    source: none
-    screenshots: []
-    design_ref: none
-  - id: DS-autobuze-admin-rapoarte
-    kind: screen
-    note: "admin — lista rapoartelor de abatere, inclusiv sursa „teren”; ștergere (D-016, D-025)"
-    source: none
-    screenshots: []
-    design_ref: none
+    design_ref: mocks/DS-autobuze-admin.html
+    status: draft  # punctul 13, 2026-11-29: de confirmat de autor în browser
   - id: DS-autobuze-eroare
     kind: screen
     note: "pagina comună pentru 403, 404 și 500 — mesaj pentru om și următorul pas, fără detalii tehnice"
