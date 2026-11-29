@@ -1,6 +1,7 @@
 package ro.autobuze.schedule;
 
 import java.text.Collator;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -99,7 +100,17 @@ public class StationDirectory {
      * potrivește niciuna.
      */
     public Optional<MapStation> byName(long feedVersionId, String text) {
-        return Optional.empty();
+        String wanted = plain(text);
+        if (wanted.isEmpty()) {
+            return Optional.empty();
+        }
+        return all(feedVersionId).stream().filter(s -> plain(s.name()).equals(wanted)).findFirst();
+    }
+
+    /** Fără diacritice, fără majuscule și fără spațiile de la capete: „ Piața Mică” → „piata mica”. */
+    static String plain(String text) {
+        String decomposed = Normalizer.normalize(text == null ? "" : text.strip(), Normalizer.Form.NFD);
+        return decomposed.replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 
     /** Cele mai apropiate 3 stații la cel mult 1 km de punct (D-034), de la cea mai apropiată. */

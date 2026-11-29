@@ -46,6 +46,25 @@ public class ServiceCalendar {
                 feedVersionId, date, feedVersionId, date, feedVersionId, date));
     }
 
+    /** Perioada de valabilitate a unei versiuni de feed: prima și ultima zi cu servicii (D-033). */
+    public record Validity(LocalDate first, LocalDate last) {
+
+        public boolean contains(LocalDate date) {
+            return !date.isBefore(first) && !date.isAfter(last);
+        }
+    }
+
+    /** Din calendar (start_date, end_date) și din zilele adăugate în calendar_dates (tip 1). */
+    public Validity validity(long feedVersionId) {
+        return jdbc.queryForObject("""
+                select min(d1), max(d2) from (
+                    select start_date as d1, end_date as d2 from calendar where feed_version_id = ?
+                    union all
+                    select date, date from calendar_dates where feed_version_id = ? and exception_type = 1) d""",
+                (rs, n) -> new Validity(rs.getObject(1, LocalDate.class), rs.getObject(2, LocalDate.class)),
+                feedVersionId, feedVersionId);
+    }
+
     /**
      * Prima zi de la {@code from} încolo (inclusiv) din care pagina liniei își ia coloana (D-060): o zi
      * lucrătoare sau o sâmbătă care nu e sărbătoare legală (D-061), respectiv prima duminică.

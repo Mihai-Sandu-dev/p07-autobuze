@@ -67,7 +67,8 @@ class MapControllerIT {
                 .andExpect(content().string(not(containsString("Când vine autobuzul?"))))
                 // DS-autobuze-antet: numele și butonul de temă (D-039)
                 .andExpect(content().string(containsString("aria-label=\"Temă întunecată\"")))
-                .andExpect(content().string(not(containsString("Planificator"))))
+                // D-065: „Planificator” după „Hartă” (aprobat de autor să înlocuiască vechea aserțiune, 2026-11-29)
+                .andExpect(content().string(containsString("<a href=\"/planificator\">Planificator</a>")))
                 // DS-autobuze-subsol (D-008)
                 .andExpect(content().string(containsString("Date de transport: Tursib S.A.")))
                 .andExpect(content().string(containsString("href=\"/css/tokens.css\"")));

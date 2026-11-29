@@ -52,6 +52,17 @@ public class GtfsImportService {
 
     private static final Logger log = LoggerFactory.getLogger(GtfsImportService.class);
 
+    /**
+     * Perechile de transfer (D-063): rândurile din stops la cel mult 150 m (D-012), inclusiv fiecare
+     * rând cu el însuși, cu distanța în metri; se șterg în cascadă cu versiunea.
+     */
+    private static final String STOP_TRANSFERS = """
+            insert into stop_transfers (feed_version_id, from_stop_id, to_stop_id, distance_m)
+            select a.feed_version_id, a.stop_id, b.stop_id, ST_Distance(a.geog, b.geog)
+            from stops a
+            join stops b on b.feed_version_id = a.feed_version_id and ST_DWithin(a.geog, b.geog, 150)
+            where a.feed_version_id = ?""";
+
     /** Câte versiuni de feed rămân în DB: cea activă și cea anterioară (D-019). */
     private static final int KEPT_VERSIONS = 2;
 
@@ -221,6 +232,8 @@ public class GtfsImportService {
             throw new GtfsException("încărcarea în DB a eșuat (" + e.getMessage() + ")", e);
         }
 
+        // D-063: perechile de transfer ale planificatorului, precalculate pentru versiunea nouă
+        jdbc.update(STOP_TRANSFERS, feedVersionId);
         jdbc.update("update feed_versions set active = false where active");
         jdbc.update("update feed_versions set active = true where id = ?", feedVersionId);
         // D-019: rămân versiunea activă și cea anterioară; tabelele GTFS se șterg în cascadă (D-044)
@@ -229,6 +242,7 @@ public class GtfsImportService {
         for (GtfsTable table : GtfsTable.values()) {
             jdbc.execute("analyze " + table.table());
         }
+        jdbc.execute("analyze stop_transfers");
         return new Loaded(feedVersionId, rows);
     }
 

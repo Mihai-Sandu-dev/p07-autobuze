@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<!-- DS-autobuze-planificator (mock aprobat): de la o stație la alta, acum sau la data și ora alese (D-033), primele 3
+     itinerarii cu cel mult un transfer, după sosire (D-002, D-012, D-013, D-064). Formular GET randat pe server, fără
+     stările din JS ale mock-ului (D-065); static/js/planificator.js doar dezactivează data și ora la „Acum”. -->
+<head th:replace="~{fragments/head :: head('Planificator · Staționar — când vine autobuzul?', null)}"></head>
+<body>
+<header th:replace="~{fragments/antet :: antet('planificator')}"></header>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-sageata" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M7 4v13M3 13l4 4 4-4M17 20V7M13 11l4-4 4 4"/></symbol>
+</svg>
+<main class="planificator">
+  <h1>Planificator</h1>
+  <form class="cautare" action="/planificator" th:action="@{/planificator}" method="get">
+    <div class="camp">
+      <label for="de-la">De la stația</label>
+      <input type="text" id="de-la" name="de" list="statii" autocomplete="off" placeholder="ex. Turnișor"
+             th:value="${de}" th:attr="aria-invalid=${campEroare == 'de'} ? 'true'">
+    </div>
+    <div class="camp">
+      <label for="pana-la">Până la stația</label>
+      <input type="text" id="pana-la" name="la" list="statii" autocomplete="off" placeholder="ex. Piața Cibin 3"
+             th:value="${la}" th:attr="aria-invalid=${campEroare == 'la'} ? 'true'">
+    </div>
+    <p class="eroare-camp" id="eroare-camp" role="alert" th:if="${eroare != null}" th:text="${eroare}">Alege stația de sosire.</p>
+    <fieldset>
+      <legend>Când pleci</legend>
+      <label class="optiune"><input type="radio" name="cand" value="acum" id="r-acum" th:checked="${!laOra}"> Acum</label>
+      <label class="optiune"><input type="radio" name="cand" value="ora" id="r-ora" th:checked="${laOra}"> La data și ora</label>
+      <label class="sr" for="zi-data">Data plecării</label>
+      <input type="date" id="zi-data" name="data" th:value="${data}"
+             th:min="${validitate != null ? validitate.first : null}" th:max="${validitate != null ? validitate.last : null}"
+             th:attr="aria-invalid=${campEroare == 'data'} ? 'true'">
+      <label class="sr" for="ora-data">Ora plecării</label>
+      <input type="time" id="ora-data" name="ora" th:value="${ora}">
+    </fieldset>
+    <div class="trimite"><button class="btn btn-primar" type="submit">Caută itinerarii</button></div>
+  </form>
+  <datalist id="statii" th:if="${statii != null}"><option th:each="s : ${statii}" th:value="${s.name}"></datalist>
+
+  <div class="stare" th:if="${!feedImported}">
+    <h2>Orarul nu e încă importat</h2>
+    <p>Itinerariile apar după primul import al orarului Tursib. Revino peste câteva minute.</p>
+  </div>
+
+  <div class="stare" th:if="${plan != null and plan.feedImported and #lists.isEmpty(plan.itineraries)}">
+    <h2>Niciun itinerariu cu cel mult un transfer</h2>
+    <p>Între aceste stații nu circulă azi nicio linie directă și nici o legătură cu un singur transfer. Încearcă altă oră sau o stație apropiată.</p>
+    <a class="btn" href="/harta" th:href="@{/harta}">Caută o stație pe hartă</a>
+  </div>
+
+  <section class="rezultate" th:if="${plan != null and !#lists.isEmpty(plan.itineraries)}">
+    <h2 th:text="${plan.from.name + ' → ' + plan.to.name}">Turnișor → Piața Cibin 3</h2>
+    <p class="sub" th:text="${plan.dayLabel + ' · ' + (laOra ? 'plecare după ' : 'acum, după ') + #temporals.format(plan.at, 'HH:mm') + ' · primele 3, după ora sosirii'}">Marți, 17 noiembrie · zi lucrătoare · acum, după 16:40 · primele 3, după ora sosirii</p>
+    <ol class="itinerarii">
+      <li class="itin" th:each="it, i : ${plan.itineraries}"
+          th:attr="aria-label=${'Itinerariul ' + i.count + ': plecare ' + #temporals.format(it.departure, 'HH:mm') + ', sosire ' + #temporals.format(it.arrival, 'HH:mm')}">
+        <div class="ore"><span class="ora" th:text="${#temporals.format(it.departure, 'HH:mm')}">16:44</span><svg
+            class="ic" aria-hidden="true"><use href="#i-sageata"/></svg><span class="ora" th:text="${#temporals.format(it.arrival, 'HH:mm')}">17:05</span>
+          <span class="chip-maine" th:if="${it.tomorrow}">mâine</span>
+          <span class="tip" th:text="${it.transfers == 0 ? 'direct' : '1 transfer'}">1 transfer</span></div>
+        <ol class="pasi">
+          <th:block th:each="leg, l : ${it.legs}">
+            <li class="pas transfer" th:if="${l.index == 1}" th:with="t=${it.transfer}"><svg class="ic" aria-hidden="true"><use
+                href="#i-transfer"/></svg><span th:text="${t.fromStop.stopId == t.toStop.stopId
+                  ? 'Transfer la ' + t.toStop.name + ': aștepți ' + t.waitMin + ' min'
+                  : 'Transfer: mergi ' + t.walkM + ' m pe jos până la ' + t.toStop.name + ' (' + t.walkMin + ' min), apoi aștepți ' + t.waitMin + ' min'}">Transfer la Teatru: aștepți 4 min</span></li>
+            <li class="pas">
+              <a class="eticheta" th:classappend="${leg.color == 'FFFFFF'} ? 'fara-culoare'"
+                 th:style="${'background: #' + leg.color + '; color: #' + leg.textColor}"
+                 th:href="@{/linie/{l}(l=${leg.line})}" th:aria-label="${'Linia ' + leg.line + ', pagina liniei'}"
+                 href="/linie/19" aria-label="Linia 19, pagina liniei" th:text="${leg.line}">19</a>
+              <span class="text"><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg><span class="sr">spre </span><span
+                  th:text="${leg.headsign}">Marquardt</span>
+                <span class="detaliu"><span class="mono" th:text="${#temporals.format(leg.departure, 'HH:mm') + ' – ' + #temporals.format(leg.arrival, 'HH:mm')}">16:44 – 16:52</span>
+                  · <span th:text="${'urci la ' + leg.from.name + ', cobori la ' + leg.to.name}">urci la Turnișor, cobori la Teatru</span></span></span>
+            </li>
+          </th:block>
+        </ol>
+      </li>
+    </ol>
+  </section>
+</main>
+<footer th:replace="~{fragments/subsol :: subsol}"></footer>
+<script th:src="@{/js/planificator.js}" src="/js/planificator.js"></script>
+</body>
+</html>

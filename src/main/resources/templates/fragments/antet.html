@@ -16,6 +16,7 @@
   <nav aria-label="Navigare principală">
     <a th:if="${utilizator != null}" href="/" th:href="@{/}" th:aria-current="${pagina == 'acasa'} ? 'page'">Acasă</a>
     <a href="/harta" th:href="@{/harta}" th:aria-current="${pagina == 'harta'} ? 'page'">Hartă</a>
+    <a href="/planificator" th:href="@{/planificator}" th:aria-current="${pagina == 'planificator'} ? 'page'">Planificator</a>
     <a th:if="${utilizator == null}" href="/autentificare" th:href="@{/autentificare(inapoi=${caleCurenta})}"
        th:aria-current="${pagina == 'autentificare'} ? 'page'">Autentificare</a>
     <form th:if="${utilizator != null}" class="iesire" action="/iesire" th:action="@{/iesire}" method="post"><button
