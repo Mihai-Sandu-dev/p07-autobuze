@@ -20,6 +20,8 @@
 - D-035 · Abaterile vizibile pe pagina liniei: media pe ore și ultimele 20 de rapoarte, cu sursa
 - D-036 · Raportul fără plecări în ultimele 60 de minute: butonul rămâne, formularul o spune
 - D-045 · Adminul șterge un raport de abatere definitiv (DELETE), fără marcare
+- D-067 · Seed-ul de teren: migrarea Flyway V5, din observații și tabelul de corespondență
+- D-069 · Validarea raportului de abatere: plecare din listă, ora HH:MM, abaterea între −30 și +120 min
 
 ### [Date gtfs](decisions/date-gtfs.md)
 - D-003 · Re-importul creează o versiune nouă a feed-ului, atomic, cu raport de diferențe
@@ -30,6 +32,7 @@
 - D-038 · Importul rulează pe Render, pornit de un cron din GitHub Actions printr-un endpoint protejat
 - D-043 · Orele din feed se țin în DB ca int, secunde de la începutul zilei de serviciu
 - D-044 · Schema: tabele GTFS pe versiune de feed, datele utilizatorilor fără chei spre GTFS
+- D-068 · Raportul de diferențe se calculează la citire, între versiunea activă și cea anterioară
 
 ### [Ecrane si scop](decisions/ecrane-si-scop.md)
 - D-005 · Harta folosește tile-uri OpenStreetMap, cu atribuire
@@ -79,7 +82,7 @@
 - D-046 · CSV-ul din feed se citește cu Apache Commons CSV
 - D-053 · Leaflet se servește din fișiere copiate în `static/vendor/leaflet/`
 - D-055 · Primul admin: la fiecare pornire, contul cu `ADMIN_EMAIL` primește rolul ADMIN și parola din `ADMIN_PASSWORD`
-- D-058 · Rutele: public totul, în afară de `/favorite/**` (login) și `/admin/**` (ADMIN); `/admin/import` doar cu token
+- D-058 · Rutele: public totul, în afară de `/favorite/**` și `/raport/**` (login) și `/admin/**` (ADMIN); `/admin/import` doar cu token
 - D-066 · Datele care nu se schimbă într-o versiune de feed stau în memorie, golite la fiecare import
 
 ---

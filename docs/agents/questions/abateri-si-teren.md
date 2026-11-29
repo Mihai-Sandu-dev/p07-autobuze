@@ -41,9 +41,11 @@
 - **Answer:** Gata: foaia „Navetiști” din fișa actualizată are 3 discuții (L.B. 2026-11-18, H. 2026-11-19, S. B 2026-11-26), trecute în FIELD.md exact cum sunt scrise.
 
 ## Q-020 · Unde stă tabelul de corespondență teren → feed și ce coloane are?
-- **Status:** open
+- **Status:** answered 2026-11-29
 - **Blocks:** seed-ul (D-021)
 - **Who answers:** utilizatorul, la /plan
+- **Answer:** `field/corespondenta.csv`, cu `statie,linie,sens,stop_id,direction_id`, câte un rând pe combinația stație + linie + sens (19); precompletat de agent din feed, verificat de autor.
+- **Recorded as:** D-067
 
 ## Q-021 · Ce conține coloana `poza` din field/observations.csv?
 - **Status:** answered 2026-11-19

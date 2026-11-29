@@ -68,4 +68,4 @@
 - **Rejected:** coloana „Duminică și sărbătoare” pe pagina liniei.
 - **Evidence:** calendarul feed-ului local (v4.9), 2026-11-26; răspunsul utilizatorului la /plan pentru punctul 11, 2026-11-26
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-29

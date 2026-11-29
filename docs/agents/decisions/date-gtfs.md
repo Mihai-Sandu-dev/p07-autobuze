@@ -58,7 +58,7 @@
 - **Risk:** dacă la primul import real, măsurat pe Render, memoria nu ajunge, importul trece în GitHub Actions (jarul în modul import, direct pe Neon).
 - **Evidence:** răspunsul utilizatorului la /plan pentru scheletul proiectului, 2026-11-19; render.com/docs/free
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-043 · Orele din feed se țin în DB ca int, secunde de la începutul zilei de serviciu
 - **Status:** approved
@@ -80,3 +80,13 @@
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-29
 
+
+## D-068 · Raportul de diferențe se calculează la citire, între versiunea activă și cea anterioară
+- **Status:** approved
+- **Date:** 2026-11-29
+- **Rule:** Completează D-003 și D-019. Raportul de diferențe se calculează când se cere, din cele două versiuni păstrate în DB, fără tabel nou: stații noi și stații dispărute (după `stop_id`); linie + capăt (D-051) noi, dispărute sau cu traseul cel mai des (șirul de stații, ca la D-060) schimbat. Se arată pe pagina de admin. Traseele schimbate sunt cerință din fișă: nu se taie.
+- **Why:** Răspunsurile autorului la /plan pentru punctul 13.
+- **Rejected:** orice șir de stații schimbat (toate variantele); un tabel care reține diferențele la import.
+- **Evidence:** răspunsurile autorului la /plan pentru punctul 13, 2026-11-29
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-29

@@ -177,7 +177,7 @@
 - **Rejected:** orele din stația aleasă; toate traseele unui sens; serviciile din `calendar.txt` fără excepții; coloana „Duminică și sărbătoare”.
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 11, 2026-11-26
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-29
 
 ## D-062 · „Acasă”: fiecare favorită e o secțiune strânsă, cu cea mai apropiată plecare în rând; maxim 10 favorite
 - **Status:** approved

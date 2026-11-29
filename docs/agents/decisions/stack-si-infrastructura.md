@@ -39,7 +39,7 @@
 - **Rejected:** promovarea la admin din aplicație; un admin scris în cod sau într-o migrare.
 - **Evidence:** răspunsul utilizatorului la Q-014, 2026-11-18
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-29
 
 ## D-029 · Screenshot-uri cu Playwright headless
 - **Status:** approved
@@ -108,13 +108,13 @@
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-26
 
-## D-058 · Rutele: public totul, în afară de `/favorite/**` (login) și `/admin/**` (ADMIN); `/admin/import` doar cu token
+## D-058 · Rutele: public totul, în afară de `/favorite/**` și `/raport/**` (login) și `/admin/**` (ADMIN); `/admin/import` doar cu token
 - **Status:** approved
 - **Date:** 2026-11-26
-- **Rule:** Completează D-011. Paginile, API-ul JSON și fișierele statice sunt publice. `/favorite/**` cere un utilizator logat (USER sau ADMIN); `/admin/**` cere rolul ADMIN. Excepție: `/admin/import` (C-001) rămâne protejat doar cu tokenul `IMPORT_TOKEN`, fără sesiune și fără CSRF, pentru workflow-ul din GitHub Actions. Formularele POST au token CSRF; ieșirea e POST pe `/iesire`.
+- **Rule:** Completează D-011. Paginile, API-ul JSON și fișierele statice sunt publice. `/favorite/**` și `/raport/**` (raportul de abatere, D-009) cer un utilizator logat (USER sau ADMIN); `/admin/**` cere rolul ADMIN. Excepție: `/admin/import` (C-001) rămâne protejat doar cu tokenul `IMPORT_TOKEN`, fără sesiune și fără CSRF, pentru workflow-ul din GitHub Actions. Formularele POST au token CSRF; ieșirea e POST pe `/iesire`.
 - **Why:** Răspunsul utilizatorului la /plan pentru punctul 10: C-001 nu se schimbă.
 - **Rejected:** `/admin/import` cu token sau sesiune ADMIN (schimbarea lui C-001).
-- **Evidence:** răspunsul utilizatorului la /plan pentru punctul 10, 2026-11-26
+- **Evidence:** răspunsul utilizatorului la /plan pentru punctul 10, 2026-11-26; `/raport/**` adăugat la /plan pentru punctul 13, aprobat de autor 2026-11-29
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-29
 

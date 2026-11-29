@@ -8,7 +8,7 @@
 - **Rejected:** rapoarte anonime (doar utilizatori logați); un depozit separat pentru observațiile de teren.
 - **Evidence:** răspunsul utilizatorului la Q-011, 2026-11-18
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-18
+- **Confirmed:** 2026-11-29
 
 ## D-010 · Datele de teren: FIELD.md în root, observațiile în field/observations.csv
 - **Status:** approved
@@ -18,7 +18,7 @@
 - **Rejected:** observații direct în FIELD.md, fără CSV.
 - **Evidence:** răspunsul utilizatorului la Q-013, 2026-11-18 (fișierele nu există încă)
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-18
+- **Confirmed:** 2026-11-29
 
 ## D-016 · Abaterea medie pe linie: pe intervale de o oră, separat pe tip de zi
 - **Status:** approved
@@ -28,7 +28,7 @@
 - **Rejected:** aprobare înainte de publicare; media pe toate zilele; doar ultimele 30 de zile.
 - **Evidence:** interviul de scope, 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-017 · Raportul de abatere: utilizatorul alege o plecare din orar și scrie ora reală
 - **Status:** approved
@@ -38,7 +38,7 @@
 - **Rejected:** abaterea scrisă direct în minute.
 - **Evidence:** interviul de scope, 2026-11-19; field/Date_Teren_Autobuze.xlsx, foaia Observații, comentariul H1
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-028 · Raportul de abatere pornește din grupul de linie și sens; doar plecări din ultimele 60 de minute
 - **Status:** approved
@@ -48,7 +48,7 @@
 - **Rejected:** link „Raportează” pe fiecare plecare.
 - **Evidence:** răspunsul utilizatorului, 2026-11-19; docs/design/mocks/DS-autobuze-statie.html
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-021 · Corespondența dintre datele de teren și feed: un tabel completat de autor
 - **Status:** approved
@@ -58,7 +58,7 @@
 - **Rejected:** potrivire automată după nume.
 - **Evidence:** interviul de scope, 2026-11-19; field/Date_Teren_Autobuze.xlsx, foaia Instrucțiuni (A11)
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-024 · Formatul datelor de teren în CSV și DB: dată YYYY-MM-DD, oră HH:MM (în DB: D-043), abatere întreg cu semn
 - **Status:** approved
@@ -68,7 +68,7 @@
 - **Rejected:** formatul românesc din xlsx și în CSV.
 - **Evidence:** răspunsul utilizatorului la Q-015, 2026-11-19; partea „DB” schimbată la /plan pentru schema DB, 2026-11-24
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-24
+- **Confirmed:** 2026-11-29
 
 ## D-025 · Observațiile de teren intră ca rapoarte de abatere cu sursa „teren”
 - **Status:** approved
@@ -78,7 +78,7 @@
 - **Rejected:** un depozit separat pentru observațiile de teren; rapoarte fără sursă, ale unui cont de sistem.
 - **Evidence:** răspunsul utilizatorului la Q-016, 2026-11-19; SCOPE.md → Definition of done
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-026 · Coloana `poza`: calea relativă a pozei cu panoul stației, sau goală
 - **Status:** approved
@@ -89,7 +89,7 @@
 - **Evidence:** răspunsul utilizatorului la Q-021, 2026-11-19
 - **Source:** user · confidence high
 - **Owner note:** 2026-11-19: pozele rămân în subfolderul zilei (D-010), nu direct în `field/photos/`.
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-035 · Abaterile vizibile pe pagina liniei: media pe ore și ultimele 20 de rapoarte, cu sursa
 - **Status:** approved
@@ -98,7 +98,7 @@
 - **Why:** Răspunsul utilizatorului; Definition of done cere ca observațiile de teren să fie vizibile ca abateri în aplicație.
 - **Evidence:** răspunsul utilizatorului la recapitularea din 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-036 · Raportul fără plecări în ultimele 60 de minute: butonul rămâne, formularul o spune
 - **Status:** approved
@@ -107,7 +107,7 @@
 - **Why:** Răspunsul utilizatorului.
 - **Evidence:** răspunsul utilizatorului la recapitularea din 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-29
 
 ## D-045 · Adminul șterge un raport de abatere definitiv (DELETE), fără marcare
 - **Status:** approved
@@ -117,4 +117,24 @@
 - **Rejected:** marcarea cu `deleted_at` și `deleted_by`.
 - **Evidence:** răspunsul utilizatorului la /plan pentru schema DB, 2026-11-24
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-24
+- **Confirmed:** 2026-11-29
+
+## D-067 · Seed-ul de teren: migrarea Flyway V5, din observații și tabelul de corespondență
+- **Status:** approved
+- **Date:** 2026-11-29
+- **Rule:** Completează D-021 și D-025; răspunde la Q-020. Tabelul de corespondență e `field/corespondenta.csv`, cu antetul `statie,linie,sens,stop_id,direction_id`, câte un rând pe combinația stație + linie + sens din `field/observations.csv` (19). Agentul îl precompletează din feed, autorul îl verifică. Seed-ul e migrarea Flyway `V5__field_seed.sql`, scrisă din cele două fișiere: rulează o singură dată (și pe Neon), deci un raport de teren șters de admin rămâne șters. Rândurile fără corespondență nu intră și sunt listate în capul migrării și în DATA.md. Un test compară rândurile „teren” din DB cu CSV-ul.
+- **Why:** Răspunsurile autorului la /plan pentru punctul 13.
+- **Rejected:** încărcarea la pornire (reapariția rapoartelor șterse, împachetarea `field/` în jar); tabelul completat de autor de la zero.
+- **Evidence:** răspunsurile autorului la /plan pentru punctul 13, 2026-11-29
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-29
+
+## D-069 · Validarea raportului de abatere: plecare din listă, ora HH:MM, abaterea între −30 și +120 min
+- **Status:** approved
+- **Date:** 2026-11-29
+- **Rule:** Completează D-017, D-028 și D-036. Serverul acceptă un raport doar dacă: plecarea aleasă e una din plecările grupului din ultimele 60 de minute; ora reală e scrisă `HH:MM`; abaterea, calculată față de ora reală cea mai apropiată de ora din orar (23:55 → 00:05 = +10), e între −30 și +120 de minute. Mesaje: „Scrie ora în formatul HH:MM.”, „Alege o plecare din listă.”, „Ora reală trebuie să fie între 30 de minute înainte și 2 ore după ora din orar.”; după trimitere, pe pagina stației: „Raportul a fost trimis.” Fără limită de rapoarte pe utilizator.
+- **Why:** Răspunsul autorului la /plan pentru punctul 13.
+- **Rejected:** fără limite; un singur raport al aceluiași utilizator pe plecare.
+- **Evidence:** răspunsul autorului la /plan pentru punctul 13, 2026-11-29
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-29
