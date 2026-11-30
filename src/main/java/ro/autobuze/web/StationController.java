@@ -1,5 +1,8 @@
 package ro.autobuze.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.security.Principal;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -59,7 +62,11 @@ class StationController {
 
     @GetMapping("/api/statii/{stopId}/plecari")
     @ResponseBody
-    StationBoard json(@PathVariable String stopId) {
+    @Tag(name = "Stații")
+    @Operation(summary = "Următoarele plecări dintr-o stație", description = "C-002: primele 3 plecări pe fiecare "
+            + "linie + capăt (D-018, D-051), cu cursele de după miezul nopții și excepțiile de calendar; plecarea "
+            + "din ultimele 15 minute în `recent` (D-073); 404 pentru un stop_id care nu e în feed.")
+    StationBoard json(@Parameter(description = "stop_id din feed", example = "1051") @PathVariable String stopId) {
         return board(stopId);
     }
 

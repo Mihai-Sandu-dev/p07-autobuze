@@ -1,5 +1,8 @@
 package ro.autobuze.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.security.Principal;
 import java.text.Collator;
 import java.time.Clock;
@@ -116,6 +119,9 @@ class MapController {
 
     @GetMapping("/api/statii")
     @ResponseBody
+    @Tag(name = "Stații")
+    @Operation(summary = "Toate stațiile", description = "C-003: stațiile din versiunea de feed activă, grupate după "
+            + "nume (D-031), cu poziția medie.")
     StationList stations() {
         Optional<Long> fv = calendar.activeFeedVersion();
         return new StationList(fv.isPresent(), fv.map(directory::all).orElse(List.of()));
@@ -124,7 +130,11 @@ class MapController {
     /** 400 pentru coordonate lipsă, care nu sunt numere sau ies din intervalele WGS84. */
     @GetMapping("/api/statii/aproape")
     @ResponseBody
-    NearList near(@RequestParam double lat, @RequestParam double lon) {
+    @Tag(name = "Stații")
+    @Operation(summary = "Aproape de mine", description = "C-003: cele mai apropiate 3 stații pe o rază de 1 km "
+            + "(D-034); 400 pentru coordonate în afara intervalelor WGS84.")
+    NearList near(@Parameter(description = "latitudine WGS84", example = "45.7929") @RequestParam double lat,
+            @Parameter(description = "longitudine WGS84", example = "24.152") @RequestParam double lon) {
         if (!(lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "lat/lon în afara intervalelor");
         }

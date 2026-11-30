@@ -1,5 +1,8 @@
 package ro.autobuze.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -85,8 +88,14 @@ class PlannerController {
 
     @GetMapping("/api/planificator")
     @ResponseBody
-    ResponseEntity<?> json(@RequestParam(required = false) String de, @RequestParam(required = false) String la,
-            @RequestParam(required = false) String data, @RequestParam(required = false) String ora) {
+    @Tag(name = "Planificator")
+    @Operation(summary = "Itinerarii cu cel mult un transfer", description = "C-004: primele 3 itinerarii, după "
+            + "sosire (D-002, D-012, D-013); 400 cu `message` pentru stații lipsă sau necunoscute, dată sau oră greșită.")
+    ResponseEntity<?> json(
+            @Parameter(description = "stop_id de plecare", example = "1051") @RequestParam(required = false) String de,
+            @Parameter(description = "stop_id de sosire") @RequestParam(required = false) String la,
+            @Parameter(description = "data, YYYY-MM-DD (implicit azi)") @RequestParam(required = false) String data,
+            @Parameter(description = "ora, HH:MM (implicit acum)") @RequestParam(required = false) String ora) {
         try {
             if (de == null || de.isBlank()) {
                 throw new PlanException("de", NO_FROM);

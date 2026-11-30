@@ -29,7 +29,8 @@
 - **Body (JSON):** `state` (`IDLE` · `RUNNING` · `DONE` · `UNCHANGED` · `FAILED`), `checksum` (SHA-256, hex), `sourceUrl`, `feedVersionId` (doar la `DONE`), `rows` (tabel → număr de rânduri), `startedAt`, `finishedAt` (ISO-8601), `durationMs`, `message` (motivul la `FAILED`). Câmpurile necunoscute încă sunt `null`.
 - **Consumers:** `.github/workflows/import.yml` (cron zilnic; întreabă starea la fiecare minut până la `DONE`, `UNCHANGED` sau `FAILED`). Mai târziu, butonul adminului (D-038).
 - **Evidence:** planul importului GTFS, aprobat de utilizator 2026-11-25
-- **Confirmed:** 2026-11-29
+- **Docs:** https://autobuze.onrender.com/swagger-ui.html, grupul „Import” (POST și GET /admin/import) (D-074)
+- **Confirmed:** 2026-11-30
 
 ### C-002 · Următoarele plecări dintr-o stație, în JSON
 - **Status:** approved
@@ -39,6 +40,7 @@
 - **Body (JSON):** `station` {`name`, `stopIds[]`, `lat`, `lon` (media rândurilor stației, WGS84)}, `now` (ISO-8601, ora locală), `dayLabel` (de ex. „Miercuri, 25 noiembrie · zi lucrătoare”), `feedImported` (bool), `groups[]` {`line`, `headsign`, `color`, `textColor` (hex fără `#`, după regula de contrast din DESIGN.md), `departures[]` {`time` („HH:mm”), `at` (ISO-8601, ora locală), `tomorrow` (bool), `minutes` (int, de acum)}, `recent` (null sau {`time` („HH:mm”), `at` (ISO-8601), `minutesAgo` (int), `usualText` (string, ca pe pagină), `usualMinutes` (int sau null), `reports` (int)}: plecarea din ultimele 15 minute, D-070)}. Un grup poate avea `departures` gol, doar cu `recent` (D-070). Regulile listei: D-018, D-048, D-051, D-070.
 - **Consumers:** pagina de stație (harta mică, `static/js/harta-mini.js`, din aceleași date randate pe server); mai târziu „Acasă” (punctul 10).
 - **Evidence:** planul punctului 8, aprobat de utilizator 2026-11-25; `lat`/`lon` adăugate prin planul punctului 9, aprobat 2026-11-26; `recent` adăugat prin planul D-070, aprobat de autor 2026-11-30
+- **Docs:** https://autobuze.onrender.com/swagger-ui.html, grupul „Stații”, GET /api/statii/{stopId}/plecari (D-074)
 - **Confirmed:** 2026-11-30
 
 ### C-003 · Stațiile și „aproape de mine”, în JSON
@@ -49,6 +51,7 @@
 - **Body (JSON):** `/api/statii`: `feedImported` (bool), `stations[]` {`stopId`, `name`, `lat`, `lon`, `stopIds[]`}, ordonate după nume. `/aproape`: `feedImported`, `stations[]` {`stopId`, `name`, `lat`, `lon`, `distanceM` (int, metri până la cel mai apropiat rând al stației)}: cele mai apropiate 3 stații la maxim 1 km, ordonate după distanță (D-034).
 - **Consumers:** `src/main/resources/static/js/harta.js` (pagina hărții, `/` și `/harta`); mai târziu „Acasă” (punctul 10).
 - **Evidence:** planul punctului 9, aprobat de utilizator 2026-11-26
+- **Docs:** https://autobuze.onrender.com/swagger-ui.html, grupul „Stații”, GET /api/statii și /api/statii/aproape (D-074)
 - **Confirmed:** 2026-11-30
 
 ### C-004 · Planificatorul, în JSON
@@ -59,7 +62,8 @@
 - **Body (JSON):** `from`, `to` {`stopId`, `name`}, `at` (ISO-8601, ora locală de la care se caută), `dayLabel`, `feedImported` (bool), `itineraries[]` (cel mult 3, după sosire) {`departure`, `arrival` (ISO-8601, ora locală), `tomorrow` (bool: pleacă în ziua de după `at`), `transfers` (0 sau 1), `legs[]` {`line`, `headsign`, `color`, `textColor` (hex fără `#`), `from`, `to` {`stopId`, `name`}, `departure`, `arrival` (ISO-8601)}, `transfer` {`fromStop`, `toStop` {`stopId`, `name`}, `walkM` (int), `walkMin` (int, rotunjit în sus), `waitMin` (int)} sau `null`}.
 - **Consumers:** niciunul încă (pagina `/planificator` e randată pe server din același serviciu).
 - **Evidence:** planul punctului 12, aprobat de autor 2026-11-29
-- **Confirmed:** 2026-11-29
+- **Docs:** https://autobuze.onrender.com/swagger-ui.html, grupul „Planificator”, GET /api/planificator (D-074)
+- **Confirmed:** 2026-11-30
 
 ## Consumed
 Niciunul.

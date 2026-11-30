@@ -1,5 +1,9 @@
 package ro.autobuze.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -22,6 +26,7 @@ import ro.autobuze.gtfs.ImportStatus;
  */
 @RestController
 @RequestMapping("/admin/import")
+@Tag(name = "Import", description = "Importul feed-ului GTFS Tursib (C-001)")
 class ImportController {
 
     private final GtfsImportService importer;
@@ -37,7 +42,10 @@ class ImportController {
 
     /** Pornește importul și răspunde imediat: 202, sau 409 dacă rulează deja. */
     @PostMapping
-    ResponseEntity<ImportStatus> start(@RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false)
+    @Operation(summary = "Pornește importul feed-ului", description = "C-001: 202 cu starea importului, 409 dacă "
+            + "rulează deja, 401 fără token valid, 404 dacă IMPORT_TOKEN nu e setat pe server.")
+    ResponseEntity<ImportStatus> start(@Parameter(name = HttpHeaders.AUTHORIZATION, in = ParameterIn.HEADER, required = true,
+            description = "Bearer <IMPORT_TOKEN>") @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false)
             String authorization) {
         HttpStatus denied = denied(authorization);
         if (denied != null) {
@@ -49,7 +57,9 @@ class ImportController {
 
     /** Starea ultimului import. */
     @GetMapping
-    ResponseEntity<ImportStatus> status(@RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false)
+    @Operation(summary = "Starea ultimului import", description = "C-001: starea ultimului import, cu același token.")
+    ResponseEntity<ImportStatus> status(@Parameter(name = HttpHeaders.AUTHORIZATION, in = ParameterIn.HEADER, required = true,
+            description = "Bearer <IMPORT_TOKEN>") @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false)
             String authorization) {
         HttpStatus denied = denied(authorization);
         if (denied != null) {
