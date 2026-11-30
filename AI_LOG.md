@@ -3,6 +3,26 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · Tab-urile orarului fără reîncărcare (D-076)
+**Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `fix/orar-tab`.
+
+**Ce am cerut**
+- Pe telefon, tab-urile Lucrătoare / Sâmbătă / Duminică reîncărcau pagina (1–2 s pe Render) și o duceau sus. Un JS mic,
+  ca îmbunătățire progresivă: coloana aleasă pe loc, fără reîncărcare și fără mișcarea paginii, URL-ul cu
+  `history.replaceState`, focusul pe tab; fără JS, linkurile cu ancoră spre orar.
+
+**Ce am primit**
+- PROPOSAL D-076 (înlocuiește D-075), cu observația că doar primul sens e deschis după reîncărcare, deci ancora singură
+  ar ținti un orar închis: linkurile fără JS poartă și `?sens=<n>`, iar serverul deschide acel sens.
+- `static/js/orar.js` (pentru toate sensurile), `?sens` în `LineController`, `id="orar-<n>"` pe orarul fiecărui sens;
+  teste UI cu JS (fără navigare, fără schimbarea poziției de scroll) și fără JS (reîncărcare la `#orar-1`, sensul deschis).
+
+**Ce am făcut cu răspunsul**
+- Am aprobat D-076 cu `?sens` și ancora.
+- **Aserțiuni existente actualizate, cu acordul meu:** în `LineControllerIT`, href-ul tab-urilor (acum cu
+  `&sens=…#orar-…`); în `RafinareUiTest`, același href și așteptarea după click (cu JS nu mai e navigare, doar
+  `history.replaceState`).
+
 ## 2026-11-30 · Verificările de predare și rafinarea designului
 **Unealta:** Claude Code (model Claude Opus 5.5); partea 1 direct, partea 2 cu `/plan` și `/build`, pe branch-urile
 `test/securitate` și `design/rafinare`.

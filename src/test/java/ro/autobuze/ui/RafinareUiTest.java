@@ -123,7 +123,8 @@ class RafinareUiTest extends UiTest {
             p.navigate(BASE_URL + "/linie/19");
             String chosen = p.getAttribute(".sens-bloc[open] .zile-tab a[aria-current='page']", "href");
             String zi = p.getAttribute(".sens-bloc[open] table.orar", "data-zi");
-            assertThat(chosen).endsWith("zi=" + List.of("lucratoare", "sambata", "duminica").get(Integer.parseInt(zi)));
+            // D-076: href-ul are și ?sens=…#orar-… (actualizat cu acordul autorului)
+            assertThat(chosen).contains("zi=" + List.of("lucratoare", "sambata", "duminica").get(Integer.parseInt(zi)) + "&");
             assertThat(p.locator(".sens-bloc[open] table.orar thead th.z" + zi).isVisible()).isTrue();
             for (int i = 0; i < 3; i++) {
                 if (i != Integer.parseInt(zi)) {
@@ -131,8 +132,9 @@ class RafinareUiTest extends UiTest {
                 }
             }
             // tab-ul ales cu link
-            p.click(".sens-bloc[open] .zile-tab a[href$='zi=duminica']");
-            p.waitForURL(url -> url.endsWith("zi=duminica"));
+            p.click(".sens-bloc[open] .zile-tab a[href*='zi=duminica']");
+            // D-076: cu JS nu e navigare, doar history.replaceState
+            p.waitForFunction("location.search === '?zi=duminica'");
             assertThat(p.locator(".sens-bloc[open] table.orar thead th.z2").isVisible()).isTrue();
             assertThat(p.locator(".sens-bloc[open] table.orar thead th.z0").isVisible()).isFalse();
 

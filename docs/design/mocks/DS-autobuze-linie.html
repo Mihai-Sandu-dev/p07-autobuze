@@ -467,7 +467,7 @@ const aplicaTema = () => document.documentElement.dataset.theme = $("tema").valu
 const aplicaLatime = () => $("frame").dataset.width = $("latime").value;
 $("stare").onchange = randeaza;
 $("azi").onchange = () => { zi = null; randeaza(); };
-// tab-urile: în aplicație sunt linkuri ?zi=… randate pe server; în mock schimbă doar tab-ul ales
+// tab-urile (D-076): în aplicație, cu JS se schimbă pe loc (orar.js, history.replaceState); fără JS sunt linkuri ?zi=…&sens=…#orar-…
 document.addEventListener("click", e => {
   const a = e.target.closest(".zile-tab a");
   if (!a) return;
