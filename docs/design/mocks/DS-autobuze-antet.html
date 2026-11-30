@@ -85,6 +85,11 @@ a { color: var(--color-accent); }
 .antet nav a:hover { background: var(--color-surface); }
 /* „Ieșire”: textul în --color-danger, fără fundal (aprobat de autor, 2026-11-29) */
 .antet nav a.iesire { color: var(--color-danger); }
+/* PROPUS (rafinarea designului, 30.11.2026): secțiunea curentă e o „pastilă” discretă, nu doar subliniată, pe orice
+   pagină. aria-current="page" pe pagina exactă (Hartă pe /harta), aria-current="true" pe secțiunea ei (Hartă pe stație,
+   linie, raport). Pastila: --color-surface, bordură --color-border, text --color-text 600 (contrast 13,3 / 12,5:1). */
+.antet nav a[aria-current] { background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-border);
+  border-radius: var(--radius-pill); font-weight: 600; }
 /* Butonul de temă (D-039): iconiță, ținta 44 × 44, nume accesibil */
 .tema { width: calc(var(--space-7) - var(--space-1)); height: calc(var(--space-7) - var(--space-1));
   display: grid; place-items: center; border: 0; border-radius: var(--radius-sm); background: none;
@@ -111,7 +116,7 @@ main p { margin: var(--space-2) 0 0; color: var(--color-text-muted); }
   .antet nav { grid-area: nav; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin;
     margin-inline: calc(-1 * var(--space-4)); padding: var(--space-1) var(--space-4); }
   .antet nav a { flex: none; white-space: nowrap; }
-  .antet nav a[aria-current="page"] { scroll-initial-target: nearest; scroll-margin-inline: var(--space-4); }
+  .antet nav a[aria-current] { scroll-initial-target: nearest; scroll-margin-inline: var(--space-4); }
 }
 @container (min-width: 600px) {
   main { padding: var(--space-7) var(--space-5); }
@@ -159,7 +164,20 @@ main p { margin: var(--space-2) 0 0; color: var(--color-text-muted); }
       <option value="admin">Admin (rolul ADMIN)</option>
     </select>
   </label>
-  <label>Tema sistemului (simulată)
+  <label>Pagina deschisă
+    <select id="pagina" autocomplete="off">
+      <option value="harta">Hartă (/harta)</option>
+      <option value="statie">Stație (→ Hartă)</option>
+      <option value="linie">Linie (→ Hartă)</option>
+      <option value="raport">Raport (→ Hartă)</option>
+      <option value="planificator">Planificator</option>
+      <option value="autentificare">Autentificare</option>
+      <option value="inregistrare">Înregistrare (→ Autentificare)</option>
+      <option value="acasa">Acasă</option>
+      <option value="admin">Admin</option>
+    </select>
+  </label>
+    <label>Tema sistemului (simulată)
     <select id="sistem" autocomplete="off"><option value="light">Light</option><option value="dark">Dark</option></select>
   </label>
   <button type="button" id="reset">Șterge alegerea salvată</button>
@@ -209,19 +227,26 @@ $("tema").onclick = () => { const nou = eDark() ? "light" : "dark"; scrie(nou); 
 $("reset").onclick = () => { scrie(null); aplica(); };
 $("sistem").onchange = e => { root.dataset.sistem = e.target.value; actualizeazaButon(); };
 $("latime").onchange = e => $("frame").dataset.width = e.target.value;
-$("varianta").onchange = e => {
-  const v = e.target.value, nav = $("nav");
+// Secțiunea fiecărei pagini (PROPUS 30.11.2026): pagina exactă → aria-current="page"; altfel secțiunea → "true"
+const SECTIUNE = { harta: ["Hartă", "page"], statie: ["Hartă", "true"], linie: ["Hartă", "true"], raport: ["Hartă", "true"],
+  planificator: ["Planificator", "page"], autentificare: ["Autentificare", "page"], inregistrare: ["Autentificare", "true"],
+  acasa: ["Acasă", "page"], admin: ["Admin", "page"] };
+function deseneazaNav() {
+  const v = $("varianta").value, nav = $("nav");
   nav.hidden = v === "hello";
   // „Admin” doar pentru rolul ADMIN, înainte de „Ieșire” (punctul 13, 2026-11-29, confirmat de autor 2026-11-29)
-  nav.innerHTML = v === "logat"
-    ? `<a href="#">Acasă</a><a href="#">Hartă</a><a href="#">Planificator</a><a href="#" class="iesire">Ieșire</a>`
-    : v === "admin"
-    ? `<a href="#">Acasă</a><a href="#">Hartă</a><a href="#">Planificator</a><a href="#">Admin</a><a href="#" class="iesire">Ieșire</a>`
-    : `<a href="#">Hartă</a><a href="#">Planificator</a><a href="#">Autentificare</a>`;
-};
+  const linkuri = v === "logat" ? ["Acasă", "Hartă", "Planificator"]
+    : v === "admin" ? ["Acasă", "Hartă", "Planificator", "Admin"] : ["Hartă", "Planificator", "Autentificare"];
+  const [sect, cur] = SECTIUNE[$("pagina").value];
+  nav.innerHTML = linkuri.map(t => `<a href="#"${t === sect ? ` aria-current="${cur}"` : ""}>${t}</a>`).join("")
+    + (v === "logat" || v === "admin" ? `<a href="#" class="iesire">Ieșire</a>` : "");
+}
+$("varianta").onchange = deseneazaNav;
+$("pagina").onchange = deseneazaNav;
 root.dataset.sistem = $("sistem").value;
 $("frame").dataset.width = $("latime").value;
-$("varianta").onchange({ target: $("varianta") });
+$("varianta").value = "vizitator";
+deseneazaNav();
 aplica();
 </script>
 </body>

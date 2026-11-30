@@ -50,9 +50,9 @@
 - D-054 · Căutarea stațiilor după nume se face în browser, fără diacritice
 - D-056 · După înregistrare, utilizatorul ajunge pe autentificare, cu „Contul a fost creat. Autentifică-te.”
 - D-059 · În tema dark, tile-urile OSM sunt întunecate în browser cu un filtru CSS
-- D-060 · Pagina de linie: traseul cel mai des pe fiecare sens, orarul din capăt pe trei zile reale
 - D-062 · „Acasă”: fiecare favorită e o secțiune strânsă, cu cea mai apropiată plecare în rând; maxim 10 favorite
 - D-071 · Eticheta liniei după temă: în light alb sau negru la 4,5:1, în dark culoarea liniei amestecată cu suprafața și text alb
+- D-075 · Pagina de linie: orarul în trei coloane pe desktop, tab-uri pe mobil, ora curentă și „următoarea” în coloana de azi
 
 ### [Orar si plecari](decisions/orar-si-plecari.md)
 - D-015 · Lista sărbătorilor legale e în DB, doar pentru eticheta zilei și media abaterilor

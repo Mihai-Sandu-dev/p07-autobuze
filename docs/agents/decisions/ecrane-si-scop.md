@@ -57,7 +57,7 @@
 - **Why:** Răspunsul utilizatorului: un utilizator logat vede „Acasă” la „/” și avea nevoie de o cale spre hartă.
 - **Evidence:** răspunsul utilizatorului la recapitularea din 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-30
 
 ## D-034 · „Aproape de mine”: cele mai apropiate 3 stații, pe o rază de maxim 1 km
 - **Status:** approved
@@ -76,7 +76,7 @@
 - **Rejected:** doar după sistem, fără buton; trei stări (sistem / light / dark).
 - **Evidence:** răspunsul utilizatorului, 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-11-30
 
 ## D-041 · Numele aplicației: „Staționar — când vine autobuzul?”, scurt „Staționar”
 - **Status:** approved
@@ -91,7 +91,7 @@
 ## D-042 · Direcția vizuală: bază ușor colorată „rece”, umbre moi și mișcare lină; orele rămân de contrast maxim
 - **Status:** approved
 - **Date:** 2026-11-19
-- **Rule:** Înlocuiește D-027. Interfața are o bază ușor colorată, varianta „rece” (cer + accent azur): fundal și suprafețe nuanțate, în dark fără negru pur. Rămân din D-027: un singur accent, folosit doar pentru acțiuni; stilul de panou de stație doar la plecări și linii (ore mari, monospace; numărul liniei în eticheta colorată, cu regula de contrast, care din 2026-11-30 e cea din D-071); fără culorile sau logo-ul Tursib. Orele de plecare au o culoare proprie de contrast maxim (`--color-time`) și nu au nicio animație. Cardurile și butoanele au umbre moi, stratificate; butoanele și cardurile au hover și focus animate, cardurile apar cu un fade scurt, iar tema se comută lin; toate se opresc la `prefers-reduced-motion`. Contrastul rămâne: text ≥ 4,5:1 și borduri ≥ 3:1, pe bg și pe surface, în ambele teme.
+- **Rule:** Înlocuiește D-027. Interfața are o bază ușor colorată, varianta „rece” (cer + accent azur): fundal și suprafețe nuanțate, în dark fără negru pur. Rămân din D-027: un singur accent, folosit doar pentru acțiuni; stilul de panou de stație doar la plecări și linii (ore mari, monospace; numărul liniei în eticheta colorată, cu regula de contrast, care din 2026-11-30 e cea din D-071); fără culorile sau logo-ul Tursib. Orele de plecare au o culoare proprie de contrast maxim (`--color-time`) și nu au nicio animație. Cardurile și butoanele au umbre moi, stratificate; butoanele și cardurile au focus animat; la hover, butoanele și cardurile clicabile (linkuri-card) se ridică 1 px, cu umbra de hover și efect de apăsare la `:active`, iar cardurile neclicabile au doar umbra moale, fără ridicare (ajustare a autorului, 2026-11-30: un card care se ridică pare clicabil), cardurile apar cu un fade scurt, iar tema se comută lin; toate se opresc la `prefers-reduced-motion`. Contrastul rămâne: text ≥ 4,5:1 și borduri ≥ 3:1, pe bg și pe surface, în ambele teme.
 - **Why:** Alegerea autorului: un design mai viu și mai primitor, fără să schimbe organizarea și poziția elementelor; „varianta bună e cea care rămâne ușor de citit dintr-o privire în stație”.
 - **Rejected:** varianta „cald” (nisip + teracotă); varianta „salvie” (verde pal + petrol); baza neutră din D-027.
 - **Evidence:** `docs/design/mocks/DS-autobuze-statie.variante.html` (coloana „B · Rece”, cu valorile light și dark și contrastul calculat în pagină); răspunsul autorului, 2026-11-19
@@ -170,14 +170,13 @@
 - **Confirmed:** 2026-11-26
 
 ## D-060 · Pagina de linie: traseul cel mai des pe fiecare sens, orarul din capăt pe trei zile reale
-- **Status:** approved
+- **Status:** superseded-by D-075
 - **Date:** 2026-11-26
 - **Rule:** Pagina de linie e la `/linie/{route_short_name}` (D-020). Pentru fiecare sens (linie + capăt, D-051): stațiile în ordine și shape-ul traseului pe care merg cele mai multe curse (la egalitate, traseul cu mai multe stații, apoi cel mai mic `trip_id`; shape-ul e cel mai des `shape_id` al acestor curse). Orarul: ora de plecare din prima stație a fiecărei curse, în trei coloane, din următoarea zi lucrătoare, sâmbătă și duminică de azi încolo, cu excepțiile din calendar și cu data în titlu; cursele pe alt traseu au semnul „traseu diferit”; orele de după miezul nopții apar ca „00:40”, la sfârșitul coloanei. Coloana a treia se numește „Duminică”, cu nota „De sărbători, Tursib poate circula după alt orar: vezi pagina stației pentru ziua aceea.” Eticheta liniei de pe pagina de stație duce aici.
 - **Why:** Răspunsurile utilizatorului la /plan pentru punctul 11: orarul ca la capăt; feed-ul are până la 4 trasee pe un sens; orarul depinde de dată (E2026, sărbătorile).
 - **Rejected:** orele din stația aleasă; toate traseele unui sens; serviciile din `calendar.txt` fără excepții; coloana „Duminică și sărbătoare”.
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 11, 2026-11-26
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
 
 ## D-062 · „Acasă”: fiecare favorită e o secțiune strânsă, cu cea mai apropiată plecare în rând; maxim 10 favorite
 - **Status:** approved
@@ -198,3 +197,14 @@
 - **Evidence:** răspunsul autorului la PROPOSAL, 2026-11-30
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-30
+
+## D-075 · Pagina de linie: orarul în trei coloane pe desktop, tab-uri pe mobil, ora curentă și „următoarea” în coloana de azi
+- **Status:** approved
+- **Date:** 2026-11-30
+- **Rule:** Înlocuiește D-060 și păstrează tot ce spune ea: pagina de linie e la `/linie/{route_short_name}` (D-020); pentru fiecare sens (linie + capăt, D-051), stațiile în ordine și shape-ul traseului pe care merg cele mai multe curse (la egalitate, traseul cu mai multe stații, apoi cel mai mic `trip_id`; shape-ul e cel mai des `shape_id` al acestor curse); orarul: ora de plecare din prima stație a fiecărei curse, din următoarea zi lucrătoare, sâmbătă și duminică de azi încolo, cu excepțiile din calendar și cu data în titlu; cursele pe alt traseu au semnul „traseu diferit”; orele de după miezul nopții apar ca „00:40”, la sfârșitul coloanei; coloana a treia se numește „Duminică”, cu nota „De sărbători, Tursib poate circula după alt orar: vezi pagina stației pentru ziua aceea.”; eticheta liniei de pe pagina de stație duce aici. Nou: de la 700 px, cele trei coloane; sub 700 px, o singură coloană vizibilă, aleasă cu tab-urile „Lucrătoare / Sâmbătă / Duminică”, linkuri `?zi=lucratoare|sambata|duminica`, fără JS, cu `aria-current`, aplicate tuturor sensurilor. Tab-ul implicit e coloana a cărei dată e azi; dacă nicio coloană nu e azi (de ex. o sărbătoare), coloana cu data cea mai apropiată. Doar în coloana zilei de azi: rândul orei curente e evidențiat (bară și ora în `--color-accent`, celula pe `--color-surface`), iar prima plecare de la ora curentă încolo e marcată „următoarea”; fără coloana de azi, nicio evidențiere. Minutele sunt la `--text-md`, mai aerisite. Contrast ≥ 4,5:1.
+- **Why:** Cererea autorului (rafinarea designului, 2026-11-30): pe mobil, trei coloane înghesuite; ora curentă se găsea greu.
+- **Rejected:** tab-uri cu JS; evidențierea într-o coloană care nu e azi.
+- **Evidence:** PROPOSAL D-075, aprobat de autor 2026-11-30; mock-ul `docs/design/mocks/DS-autobuze-linie.html`
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-30
+
