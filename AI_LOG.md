@@ -3,6 +3,28 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · Verificările de predare și rafinarea designului
+**Unealta:** Claude Code (model Claude Opus 5.5); partea 1 direct, partea 2 cu `/plan` și `/build`, pe branch-urile
+`test/securitate` și `design/rafinare`.
+
+**Ce am cerut**
+- Partea 1: teste cu input malițios (SQL injection și XSS), căutarea de secrete în tot istoricul, o clonă nouă cu
+  `docker compose up` după README.
+- Partea 2, doar aspect: restul D-042 (plutirea butoanelor și a cardurilor), pastila secțiunii curente în antet pe
+  fiecare pagină, orarul de pe pagina de linie (tab-uri pe mobil, minutele mai mari, ora curentă și „următoarea”).
+
+**Ce am primit**
+- `MaliciousInputIT` (7) și un test UI pe căutarea de pe hartă; istoricul curat; clona pornește în ~1 min, iar
+  README-ului îi lipsea un pas (repornirea după schimbarea `.env`). Rândurile din SUBMISSION au trecut pe OK.
+- Planul cu PROPOSAL D-075 (înlocuiește D-060) și două întrebări: `aria-current` pe secțiune și ridicarea cardurilor
+  neclicabile. Mock-urile pentru antet și linie, randate la 360 px.
+
+**Ce am făcut cu răspunsul**
+- Am aprobat D-075; `aria-current="page"` pe pagina exactă și `"true"` pe secțiune; ridicarea la hover doar pe
+  butoane și pe cardurile clicabile, pentru că un card care se ridică pare clicabil (ajustare notată la D-042).
+- Am confirmat mock-urile. Două teste existente au fost adaptate la ce am aprobat (textul scurt de pe stație, ieri;
+  `aria-current="true"` pe „Hartă” de pe stație, azi).
+
 ## 2026-11-30 · Predarea scrisă (punctul 14): API docs, README final, SUBMISSION.md
 **Unealta:** Claude Code (model Claude Opus 5.5), `/plan` și `/build`, pe branch-urile `feat/predare` și `docs/submission`.
 

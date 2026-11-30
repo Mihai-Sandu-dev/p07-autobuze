@@ -46,7 +46,7 @@ designs:
     source: src/main/resources/templates/linie.html  # + LineController, schedule/Lines
     screenshots: [screens/DS-autobuze-linie.light.360.png, screens/DS-autobuze-linie.light.1280.png, screens/DS-autobuze-linie.dark.360.png, screens/DS-autobuze-linie.dark.1280.png]
     design_ref: mocks/DS-autobuze-linie.html
-    status: implemented  # punctul 11, 2026-11-26; harta cu zoom și tragere (fără rotiță) și traseul cu contur, 2026-11-26; abaterile raportate (D-016, D-035), punctul 13, 2026-11-29
+    status: implemented  # punctul 11, 2026-11-26; harta cu zoom și tragere (fără rotiță) și traseul cu contur, 2026-11-26; abaterile raportate (D-016, D-035), punctul 13, 2026-11-29; tab-urile pe mobil, ora curentă și „următoarea” în coloana de azi, minutele mai mari (D-075), 2026-11-30
   - id: DS-autobuze-planificator
     kind: screen
     note: "de la stația A la B, acum sau la o oră dată; primele 3 itinerarii (D-002, D-012, D-013)"
@@ -93,7 +93,7 @@ designs:
   # --- shared components ---
   - id: DS-autobuze-antet
     kind: component
-    note: "antetul cu navigarea (hartă, planificator; Autentificare pentru vizitator; Acasă și Ieșire pentru utilizatorul logat; admin pentru ADMIN)"
+    note: "antetul cu navigarea (hartă, planificator; Autentificare pentru vizitator; Acasă și Ieșire pentru utilizatorul logat; admin pentru ADMIN); secțiunea curentă e o pastilă: aria-current=page pe pagina exactă, true pe secțiune (stație, linie, raport → Hartă; înregistrare → Autentificare), 2026-11-30"
     source: src/main/resources/templates/fragments/antet.html  # „Hartă” (D-030) din punctul 9; „Planificator” (D-065) din punctul 12; „Autentificare” / „Acasă” + „Ieșire” din punctul 10
     design_ref: mocks/DS-autobuze-antet.html
     status: approved  # D-042 confirmat 2026-11-19; culorile D-042 aplicate în cod 2026-11-26 (umbrele și mișcarea, încă nu). Logo-ul (pătratul cu autobuzul, docs/design/brand/) în locul iconiței, ales de autor 2026-11-26; celelalte mock-uri au încă iconița veche în antet. „Ieșire” cu textul în --color-danger, aprobat de autor 2026-11-29; pe mobil (sub 700 px) două rânduri fixe: logo + temă, apoi linkurile derulabile cu linkul curent în vedere, cerut de autor 2026-11-30

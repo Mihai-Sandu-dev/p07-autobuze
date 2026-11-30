@@ -147,8 +147,9 @@
       experiență mai scurtă. Ar schimba D-056 (PROPOSAL, prin `/plan`).
 - [x] D-042, culorile: valorile „rece” în DESIGN.md și `tokens.css`, tile-urile întunecate în dark (D-059),
       screenshot-uri noi (2026-11-26)
-- [ ] Restul D-042 (cere schimbări în `app.css`, nu doar tokeni): `--color-time` pe ore, umbrele moi
-      (`--shadow-card`, `--shadow-button`) cu hover ridicat, fade-ul cardurilor, comutarea lină a temei.
+- [x] D-042, umbrele și plutirea (30.11.2026): `--shadow-card`, `--shadow-button` (+ hover), `--ease-out`; butoanele și
+      cardurile clicabile se ridică la hover, cele neclicabile au doar umbra (ajustare a autorului); reduced-motion
+- [ ] Restul D-042, nefăcut: `--color-time` pe ore, fade-ul cardurilor la randare, comutarea lină a temei
 - [ ] Mock-uri lipsă (înainte de build-ul ecranului): acasa, linie, raport-abatere, inregistrare,
       admin-import, admin-diferente, admin-rapoarte, eroare; comutatorul vizitator / logat în fiecare mock.
 - [x] Pagina de eroare pentru 403, 404 și 500 (DS-autobuze-eroare): `error.html`, `ErrorPageIT` (review UX, 30.11.2026)

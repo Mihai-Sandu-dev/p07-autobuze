@@ -175,10 +175,19 @@ Aprobate 2026-11-19.
 | `--radius-md` | 8 px | carduri |
 | `--radius-pill` | 999 px | eticheta liniei |
 | `--shadow-1` | `0 1px 2px rgb(0 0 0 / 0.12)` | carduri peste hartă |
+| `--shadow-card` | `0 1px 2px rgb(20 50 80 / 0.06), 0 4px 12px rgb(20 50 80 / 0.08)` | carduri (D-042); în dark: `0 1px 2px rgb(0 0 0 / 0.30), 0 4px 14px rgb(0 0 0 / 0.35)` |
+| `--shadow-card-hover` | `0 2px 4px rgb(20 50 80 / 0.08), 0 10px 24px rgb(20 50 80 / 0.12)` | cardurile clicabile la hover; în dark: `0 2px 4px rgb(0 0 0 / 0.35), 0 10px 26px rgb(0 0 0 / 0.45)` |
+| `--shadow-button` | `0 1px 2px rgb(20 50 80 / 0.10), 0 2px 6px rgb(20 50 80 / 0.08)` | butoane (D-042); în dark: `0 1px 2px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.30)` |
+| `--shadow-button-hover` | `0 2px 4px rgb(20 50 80 / 0.12), 0 6px 14px rgb(20 50 80 / 0.12)` | butoanele la hover; în dark: `0 2px 4px rgb(0 0 0 / 0.40), 0 6px 16px rgb(0 0 0 / 0.40)` |
+| `--ease-out` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | tranzițiile de hover și apăsare |
 | `--motion-fast` | 150 ms | hover, focus |
 | `--motion-base` | 250 ms | deschideri de panouri |
 
-Animațiile se opresc la `prefers-reduced-motion: reduce`.
+Animațiile se opresc la `prefers-reduced-motion: reduce`. Plutirea (D-042, ajustată 2026-11-30): butoanele și cardurile clicabile
+(linkuri-card, de ex. harta mică) se ridică 1 px la hover, cu umbra de hover, și revin la `:active`, în
+`--motion-fast` cu `--ease-out`; cardurile neclicabile au doar `--shadow-card`, fără ridicare. Secțiunea curentă din
+antet e o pastilă: `--color-surface`, bordură `--color-border`, text 600 (`aria-current="page"` pe pagina exactă,
+`"true"` pe secțiune).
 
 ### Map
 | Token | Light | Dark | Use |
