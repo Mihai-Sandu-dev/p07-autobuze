@@ -3,6 +3,67 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · Review UX pe toate paginile (cerut de profesor), cinci corecturi aplicate
+**Unealta:** Claude Code (model Claude Opus 5.5). Review-ul l-a făcut un subagent separat, cu rolul de „UX reviewer”
+(setup-ul are doar agenții `planner` și `builder`, deci un agent general cu criterii date), doar în citire. Build-ul s-a
+făcut pe branch-ul `fix/ux-review`.
+
+**Ce am cerut**
+- Un review UX pe toate paginile (hartă cu căutare și „Aproape de mine”, stație, linie, planificator, „Acasă”,
+  autentificare, înregistrare, raport, admin), la 360 și 1280 px, light și dark. Criterii: lizibilitate pe mobil,
+  ierarhie vizuală, stări goale și de eroare, mesaje, accesibilitate (tastatură, label-uri, contrast), consecvență.
+- Lista ordonată după impact; eu aleg 3–5 de aplicat.
+
+**Ce a sugerat reviewer-ul** (18 sugestii; a citit șabloanele, CSS-ul, JS-ul și cele 36 de capturi, a făcut `curl` pe
+aplicația din Compose și a calculat contrastul pe tokeni; tastatura n-a testat-o live)
+1. 404/500 apar ca „Whitelabel Error Page”, în engleză, fără antet și fără atribuirea Tursib.
+2. Pe stație, la 360 px, prima plecare viitoare începea la ~890 px (textul pentru vizitator pe 3 rânduri, „Vezi pe hartă”
+   lângă harta mică, care e deja link).
+3. Căutarea pe hartă: „a” dă 366 de stații, toate randate și citite de cititorul de ecran la fiecare tastă (`aria-live`).
+4. Hartă: după alegerea unei stații, focusul se pierde și „Vezi plecările” e greu de găsit.
+5. „În X min” rămâne fix pe o pagină lăsată deschisă.
+6. Ținte de atingere sub 44 px (antet 36 px, „Arată încă N” 36 px, eticheta liniei ~26 px).
+7. Raportul se poate trimite de două ori (dubluri vizibile în admin).
+8. Planificator: eroarea nu stă sub câmpul greșit și nu e legată de el (`aria-describedby`).
+9. Emailul se pierde după o parolă greșită. 10. Erorile din formularele de cont nu mută focusul.
+11. Capetele liniilor vin cu majuscule și fără diacritice. 12. Harta de pe linie blochează derularea pe mobil.
+13. Antetul tăiat pe 360 px fără semn. 14. Ștergerea unui raport în admin fără confirmare. 15. Tabelul cu medii tăiat
+    pe 360 px. 16. Stația pe desktop: o coloană de ~3600 px. 17. Capturile în format american (11/30/2026, PM).
+18. În dark, etichetele aproape negre se confundă cu cardul.
+- Ce merge bine, după reviewer: contrastul tokenilor, stările goale cu pas următor, paginile fără JS, ierarhia
+  cardurilor de plecare, căutarea fără diacritice.
+
+**Ce am aplicat** (prin `/plan`, aprobat; teste întâi)
+- 1: `error.html` pentru 403/404/500, cu antet, subsol și „Caută o stație pe hartă” / „Planificator”; textele le-am
+  confirmat în plan, fără mock separat. `ErrorPageIT` (primul test cu server real, pentru că MockMvc nu face
+  dispatch-ul de eroare).
+- 2: textul pentru vizitator pe un rând („Autentifică-te ca să raportezi întârzieri sau să salvezi stația.”), sus;
+  „Vezi pe hartă” ascuns sub 600 px când există harta mică.
+- 3: lista arată primele 20 de stații, cu „Scrie mai mult ca să restrângi lista (N stații).”; regiunea live e separată
+  și anunță doar numărul sau mesajul.
+- 7: formularul de raport nu mai pleacă de două ori (butonul se dezactivează, ca la autentificare). Fără oră
+  precompletată: oamenii ar trimite-o fără să se gândească și ar strica media.
+- 8: eroarea stă sub câmpul ei și câmpul o are în `aria-describedby`.
+- 17: capturile în ro-RO. N-a fost „o linie”: locale-ul contextului Playwright nu schimbă câmpurile de dată și oră din
+  Chromium headless; a fost nevoie și de `LANG=ro_RO.UTF-8` la pornirea browserului.
+
+**Ce am respins acum, și de ce**
+- 5 (reîncărcare automată): comportament nou, nu încape în timp; în TODO la extra.
+- 6 (ținte de 44 px): util, dar 36 px e utilizabil; primul la extra dacă rămâne timp.
+- 11 (capete cu majuscule): vin așa din feed-ul Tursib și ating D-051; Q-027.
+- 12 (harta de pe linie pe mobil) și 16 (două coloane pe desktop): schimbări de layout, nu acum.
+- 4, 9, 10, 13, 14, 15, 18: mici, în TODO la extra (18 ar atinge D-071, deci PROPOSAL).
+
+**Îmbunătățirile UX de azi venite din testele mele pe teren și pe telefon**
+- Plecările trecute: D-070 (joi 26.11, autobuzul de la 16:41 a venit la 16:55, iar plecarea dispăruse la 16:42) →
+  D-072 (Poliție, 10:47: rândul mic se pierdea și cobora cu cardul liniei lui) → D-073 (Casa Armatei, 19:58: 9 plecări
+  trecute ocupau un ecran; acum un chenar compact, 2 vizibile, restul în „Arată încă N”).
+- Culorile etichetelor: D-071 (tema dark, noaptea: negrul pe culori saturate obosea ochii; în dark culoarea amestecată
+  cu suprafața și text alb, în light alb sau negru la 4,5:1).
+- Antetul pe mobil: două rânduri fixe, linkurile pe un rând care se derulează, cu cel curent în vedere.
+- Admin pe mobil: același aranjament al rapoartelor la orice lățime, cu „Șterge” secundar.
+- „Acasă” strâns (D-062, 29.11): fiecare favorită strânsă, cu cea mai apropiată plecare în rând.
+
 ## 2026-11-30 · „Trebuiau să treacă” compact
 **Unealta:** Claude Code (model Claude Opus 5.5), pe `main`.
 

@@ -84,10 +84,11 @@ designs:
     status: implemented  # punctul 13, 2026-11-29; starea „Fără import” (după pornirea aplicației) nu era în mock; lista de rapoarte cu același aranjament la orice lățime și „Șterge” secundar, cerute de autor 2026-11-30
   - id: DS-autobuze-eroare
     kind: screen
-    note: "pagina comună pentru 403, 404 și 500 — mesaj pentru om și următorul pas, fără detalii tehnice"
-    source: none
-    screenshots: []
-    design_ref: none
+    note: "pagina comună pentru 403, 404 și 500 — mesaj pentru om și următorul pas, fără detalii tehnice; textele confirmate de autor la review-ul UX (2026-11-30), fără mock separat"
+    source: src/main/resources/templates/error.html  # Spring Boot o folosește pentru erorile din HTML; ErrorPageIT
+    screenshots: [screens/DS-autobuze-eroare.light.360.png, screens/DS-autobuze-eroare.light.1280.png, screens/DS-autobuze-eroare.dark.360.png, screens/DS-autobuze-eroare.dark.1280.png]
+    design_ref: none  # textele aprobate în planul review-ului UX țin loc de mock
+    status: implemented  # review UX, 2026-11-30
 
   # --- shared components ---
   - id: DS-autobuze-antet

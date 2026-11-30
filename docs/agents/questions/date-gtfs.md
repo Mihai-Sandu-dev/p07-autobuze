@@ -41,3 +41,9 @@
 - **Who answers:** utilizatorul, după descărcarea feed-ului
 - **Answer:** `stop_id`, confirmat de utilizator pe 2026-11-25. `stop_key` (D-020, D-044) = `stop_id`. În arhiva din 2026-11-25 (v4.9), `stops.txt` nu are deloc coloana `stop_code` (0 din 512 rânduri), iar `parent_station` e gol la toate. `stop_id` e numeric (ex. `1051` = Gară) și e folosit în adresele publice ale Tursib (`stop_url` = `https://tursib.ro/statii/<stop_id>`), deci e de așteptat să rămână același între versiuni. Stabilitatea între două versiuni nu e verificată încă: se compară la primul re-import.
 - **Recorded as:** aici; D-020 și D-044 trimit la Q-019 Consecință pentru D-031: fără `parent_station`, gruparea stațiilor se face după nume și distanță.
+
+## Q-027 · Cum afișăm capetele (`trip_headsign`) care vin din feed cu majuscule și fără diacritice?
+- **Status:** open
+- **Blocks:** doar afișarea capătului pe stație, „Acasă”, linie, planificator, raport și admin. În feed-ul Tursib capetele sunt de forma „PIATA CIBIN”, „TIGLARI - CARTIERUL TINERETULUI”, „A. SAGUNA”, lângă nume de stații scrise corect („A. Șaguna”); pe 360 px se rup pe 2–3 rânduri. Gruparea rămâne după `trip_headsign` (D-051); o schimbare de afișare (de ex. numele ultimei stații a cursei când se potrivește fără diacritice și majuscule) se decide la `/plan`.
+- **Who answers:** autorul
+- **Evidence:** review-ul UX din 2026-11-30 (sugestia 11, `DS-autobuze-planificator.dark.360.png`); respinsă pentru acum de autor: vine așa din feed și atinge D-051

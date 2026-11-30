@@ -145,8 +145,23 @@
       (`--shadow-card`, `--shadow-button`) cu hover ridicat, fade-ul cardurilor, comutarea lină a temei.
 - [ ] Mock-uri lipsă (înainte de build-ul ecranului): acasa, linie, raport-abatere, inregistrare,
       admin-import, admin-diferente, admin-rapoarte, eroare; comutatorul vizitator / logat în fiecare mock.
-- [ ] Pagina de eroare pentru 403, 404 și 500 (DS-autobuze-eroare).
+- [x] Pagina de eroare pentru 403, 404 și 500 (DS-autobuze-eroare): `error.html`, `ErrorPageIT` (review UX, 30.11.2026)
 - [ ] Pregătirea susținerii (SCOPE.md): plecările la 00:30 într-o luni de sărbătoare; ce e precalculat
       pentru planificator și când se invalidează; cum s-au importat 200.000 de rânduri și cât a durat.
 - [ ] PATTERN-001 (testele UI în imaginea Playwright) e `candidate`: de promovat sau de renunțat.
 - [ ] Release: branch-uri, versiune și changelog nestabilite (AGENTS.md §5).
+
+## Extra: din review-ul UX (30.11.2026), dacă rămâne timp
+- [ ] (6) Ținte de atingere de 44 px: linkurile din antet și „Ieșire” (36 px), „Arată încă N” (36 px), eticheta
+      liniei ca link (~26 px). Primul la extra.
+- [ ] (5) Plecările îmbătrânesc pe o pagină lăsată deschisă: reîncărcare la 60 s sau „Actualizează” lângă
+      „acum HH:MM” (stație, „Acasă”). Comportament nou: prin `/plan`.
+- [ ] (4) Hartă: după alegerea unei stații din listă, focusul pe „Vezi plecările” și popup-ul adus în ecran.
+- [ ] (9) Autentificare: emailul păstrat după o parolă greșită și după „Contul a fost creat”.
+- [ ] (10) Formularele de cont: focusul pe primul câmp gol când browserul oprește trimiterea.
+- [ ] (13) Antetul pe 360 px: un semn că navigarea continuă (estompare la margini) sau linkuri mai strânse.
+- [ ] (14) Admin: confirmare înainte de ștergerea definitivă a unui raport.
+- [ ] (15) Linie, 360 px: tabelul cu mediile e tăiat („Duminică și sărbători”).
+- [ ] (18) Dark: bordură la etichetele aproape negre (atinge D-071: PROPOSAL).
+- [ ] (12) Linie, mobil: harta de 328 × 328 px blochează derularea (schimbare de layout; de verificat cu D-060).
+- [ ] (16) Stație, desktop: două coloane de carduri de la ~900 px (schimbare de layout; un token nou ar fi PROPOSAL).

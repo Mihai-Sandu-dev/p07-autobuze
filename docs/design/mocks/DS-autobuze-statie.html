@@ -229,6 +229,8 @@ a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--spac
 .trecute-rest > summary .deschis, .trecute-rest[open] > summary .inchis { display: none; }
 .trecute-rest[open] > summary .deschis { display: inline; }
 .fav-plecari .trecute { position: relative; cursor: auto; margin: var(--space-2) 0 var(--space-3); }
+/* review UX (autor, 2026-11-30): textul pentru vizitator pe un rând; pe mobil harta mică e linkul spre hartă */
+@media (max-width: 599px) { .harta-mini ~ .statie-cap .vezi-harta { display: none; } }
 </style>
 </head>
 <body>
@@ -411,11 +413,11 @@ function randeaza() {
   }[stare] || "Marți, 17 noiembrie · zi lucrătoare · acum 16:40";
 
   $("actiuni").innerHTML = logat
-    ? `<button class="btn" type="button" aria-pressed="${stare === "logat-favorita"}" id="fav">${icon("stea")}<span>${stare === "logat-favorita" ? "În favorite" : "Adaugă la favorite"}</span></button><a class="btn" href="DS-autobuze-harta.html" data-mock>${icon("harta")}Vezi pe hartă</a>`
+    ? `<button class="btn" type="button" aria-pressed="${stare === "logat-favorita"}" id="fav">${icon("stea")}<span>${stare === "logat-favorita" ? "În favorite" : "Adaugă la favorite"}</span></button><a class="btn vezi-harta" href="DS-autobuze-harta.html" data-mock>${icon("harta")}Vezi pe hartă</a>`
       + (stare === "logat-limita" ? `<p class="limita" role="alert">Ai deja 10 stații favorite. Șterge una ca să adaugi alta.</p>` : "")
-    : `<a class="btn" href="DS-autobuze-harta.html" data-mock>${icon("harta")}Vezi pe hartă</a>`;
+    : `<a class="btn vezi-harta" href="DS-autobuze-harta.html" data-mock>${icon("harta")}Vezi pe hartă</a>`;
   $("info-login").innerHTML = logat ? "" :
-    `Ai văzut un autobuz întârziat? <a href="DS-autobuze-login.html" data-mock>Autentifică-te</a> ca să raportezi o abatere sau să salvezi stația la favorite.`;
+    `<a href="DS-autobuze-login.html" data-mock>Autentifică-te</a> ca să raportezi întârzieri sau să salvezi stația.`;
   const fav = $("fav");
   if (fav) fav.onclick = () => {
     const on = fav.getAttribute("aria-pressed") !== "true";
