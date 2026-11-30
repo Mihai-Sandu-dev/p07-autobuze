@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- DS-autobuze-trecute (D-072): plecările de acum 1–15 minute, câte un card gri pe linie + capăt, cea mai recentă
+     primul, deasupra tuturor cardurilor de plecări; pe pagina de stație și în lista desfăcută de pe „Acasă”. -->
+<section class="trecute" th:fragment="trecute(grupuri, statie, logat)" th:unless="${#lists.isEmpty(grupuri)}"
+         aria-label="Trebuiau să treacă">
+  <h2>Trebuiau să treacă</h2>
+  <ul>
+    <li class="trecuta" th:each="g : ${grupuri}">
+      <div class="grup-cap">
+        <a class="eticheta" th:classappend="${g.color == 'FFFFFF'} ? 'fara-culoare'"
+           th:style="${'--eticheta: #' + g.color + '; --eticheta-text: #' + g.textColor + '; --eticheta-dark: #' + g.darkColor()}"
+           th:href="@{/linie/{l}(l=${g.line})}" th:aria-label="${'Linia ' + g.line + ', pagina liniei'}"
+           href="/linie/11" th:text="${g.line}">11</a>
+        <span class="sens"><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg><span class="sr">spre </span><span
+            th:text="${g.headsign}">Aumovio</span></span>
+      </div>
+      <p><span th:text="${g.recent.time + ' · trebuia acum ' + g.recent.minutesAgo + ' min · ' + g.recent.usualText}">10:42 · trebuia acum 5 min · poate întârzia</span><a
+          th:if="${logat}" th:href="@{/raport(statie=${statie},linie=${g.line},capat=${g.headsign})}"
+          href="/raport">A venit? Raportează</a></p>
+    </li>
+  </ul>
+</section>
+</body>
+</html>

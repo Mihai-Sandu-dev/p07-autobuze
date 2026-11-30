@@ -1,6 +1,7 @@
 package ro.autobuze.schedule;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -11,6 +12,27 @@ import java.util.List;
  */
 public record StationBoard(Station station, LocalDateTime now, String dayLabel, boolean feedImported,
         List<Group> groups) {
+
+    /** Zona „Trebuiau să treacă” (D-072): grupurile cu o plecare trecută, cea mai recentă primul; doar pagina. */
+    public List<Group> past() {
+        return past(groups);
+    }
+
+    /** Cardurile de plecări de sub zonă (D-072): grupurile cu cel puțin o plecare viitoare; doar pagina. */
+    public List<Group> upcoming() {
+        return upcoming(groups);
+    }
+
+    /** Ca {@link #past()}, pentru grupurile unei favorite de pe „Acasă”. */
+    public static List<Group> past(List<Group> groups) {
+        return groups.stream().filter(g -> g.recent() != null)
+                .sorted(Comparator.comparing((Group g) -> g.recent().at()).reversed()).toList();
+    }
+
+    /** Ca {@link #upcoming()}, pentru grupurile unei favorite de pe „Acasă”. */
+    public static List<Group> upcoming(List<Group> groups) {
+        return groups.stream().filter(g -> !g.departures().isEmpty()).toList();
+    }
 
     /** O stație din aplicație: rândurile grupate din stops.txt (D-031), cu media pozițiilor lor. */
     public record Station(String name, List<String> stopIds, double lat, double lon) {

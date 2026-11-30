@@ -449,14 +449,22 @@ main.raport .intro .ic { color: var(--color-text-muted); }
 }
 .card input[type="time"][aria-invalid="true"] { border-color: var(--color-danger); }
 .grup .raporteaza { margin-top: var(--space-3); }
-/* D-070: plecarea de acum 1–15 minute, rând mic estompat (--color-text-muted păstrează 4,5:1), deasupra celor 3 */
-.recent {
-  margin: var(--space-2) 0 0; font: var(--text-xs) var(--font-text); color: var(--color-text-muted);
-  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline;
+/* DS-autobuze-trecute (D-072): zona „Trebuiau să treacă”, deasupra cardurilor; carduri gri neutre, fără bordura
+   liniei și fără opacitate; --color-text-muted (5,4 / 7,1) și --color-accent (5,0 / 7,3) pe --color-past */
+.trecute { margin-top: var(--space-5); }
+.trecute h2 { font: 600 var(--text-sm) var(--font-text); color: var(--color-text-muted); margin: 0 0 var(--space-2); }
+.trecute ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.trecuta {
+  background: var(--color-past); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+  color: var(--color-text-muted);
 }
-.recent .ora { display: inline; font: 600 var(--text-xs) var(--font-mono); color: var(--color-text-muted); }
-.recent a { color: var(--color-accent); }
-.randuri .recent { grid-column: 1 / -1; margin: 0; }
+.trecuta p {
+  margin: var(--space-2) 0 0; font: var(--text-md) var(--font-text);
+  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: baseline;
+}
+.trecuta p a { color: var(--color-accent); }
+/* deasupra lui summary (absolut, pe tot cardul), ca .randuri: linkurile din zonă rămân apăsabile */
+.fav-plecari .trecute { position: relative; cursor: auto; margin: var(--space-2) 0 var(--space-3); }
 /* Pagina de stație: „După oră” | „După linie” (?ordine=linie), linkuri, fără JS */
 .ordine { display: flex; gap: var(--space-1); margin-top: var(--space-5); flex-wrap: wrap; }
 .ordine a {

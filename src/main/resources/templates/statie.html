@@ -46,13 +46,14 @@
     <p>După orarul Tursib, nicio linie nu mai pleacă de aici azi sau mâine.</p>
   </div>
 
-  <nav class="ordine" aria-label="Ordinea liniilor" th:unless="${#lists.isEmpty(board.groups)}">
+  <section th:replace="~{fragments/trecute :: trecute(${board.past()}, ${stopId}, ${utilizator != null})}"></section>
+  <nav class="ordine" aria-label="Ordinea liniilor" th:unless="${#lists.isEmpty(board.upcoming())}">
     <a href="/statie/1051" th:href="@{/statie/{id}(id=${stopId})}" th:aria-current="${!dupaLinie} ? 'page'">După oră</a>
     <a href="/statie/1051?ordine=linie" th:href="@{/statie/{id}(id=${stopId},ordine='linie')}"
        th:aria-current="${dupaLinie} ? 'page'">După linie</a>
   </nav>
-  <div class="plecari" th:unless="${#lists.isEmpty(board.groups)}">
-    <section class="grup" th:each="g : ${board.groups}" th:style="${'--linie: #' + g.color}"
+  <div class="plecari" th:unless="${#lists.isEmpty(board.upcoming())}">
+    <section class="grup" th:each="g : ${board.upcoming()}" th:style="${'--linie: #' + g.color}"
              th:attr="aria-label=${'Linia ' + g.line + ' spre ' + g.headsign}">
       <div class="grup-cap">
         <a class="eticheta" th:classappend="${g.color == 'FFFFFF'} ? 'fara-culoare'"
@@ -62,11 +63,6 @@
             th:text="${g.headsign}">Marquardt</span><small th:if="${!#lists.isEmpty(g.departures) and #lists.size(g.departures) < 3}"
             th:text="${#lists.size(g.departures) == 1 ? 'doar o plecare azi și mâine' : 'doar ' + #lists.size(g.departures) + ' plecări azi și mâine'}">doar 2 plecări azi și mâine</small></span>
       </div>
-      <!-- D-070: plecarea de acum 1–15 minute, deasupra celor 3 viitoare -->
-      <p class="recent" th:if="${g.recent != null}"><span class="ora" th:text="${g.recent.time}">16:41</span>
-        <span th:text="${'trebuia acum ' + g.recent.minutesAgo + ' min · ' + g.recent.usualText}">trebuia acum 4 min · de obicei +6 min la ora asta (4 rapoarte)</span><a
-          th:if="${utilizator != null}" th:href="@{/raport(statie=${stopId},linie=${g.line},capat=${g.headsign})}"
-          href="/raport">A venit? Raportează</a></p>
       <div class="urmatoarea" th:unless="${#lists.isEmpty(g.departures)}" th:with="d=${g.departures[0]}">
         <span class="sr">Următoarea plecare: </span><span class="ora" th:text="${d.time}">16:44</span>
         <span class="cand" th:if="${d.tomorrow}"><span class="chip-maine">mâine</span></span>

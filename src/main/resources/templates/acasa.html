@@ -57,12 +57,9 @@
           </div>
           <details class="fav-plecari" th:if="${n != null}">
             <summary><span class="sr" th:text="${'Toate plecările din ' + f.name}">Toate plecările din Metro</span></summary>
+            <section th:replace="~{fragments/trecute :: trecute(${f.past()}, ${f.stopId}, true)}"></section>
             <ul class="randuri">
-              <li th:each="g : ${f.groups}" th:with="d=${#lists.isEmpty(g.departures) ? null : g.departures[0]}">
-                <!-- D-070: plecarea de acum 1–15 minute -->
-                <p class="recent" th:if="${g.recent != null}"><span class="ora" th:text="${g.recent.time}">16:41</span>
-                  <span th:text="${'trebuia acum ' + g.recent.minutesAgo + ' min · ' + g.recent.usualText}">trebuia acum 4 min · poate întârzia</span><a
-                    th:href="@{/raport(statie=${f.stopId},linie=${g.line},capat=${g.headsign})}" href="/raport">A venit? Raportează</a></p>
+              <li th:each="g : ${f.upcoming()}" th:with="d=${#lists.isEmpty(g.departures) ? null : g.departures[0]}">
                 <span class="eticheta" th:classappend="${g.color == 'FFFFFF'} ? 'fara-culoare'"
                       th:style="${'--eticheta: #' + g.color + '; --eticheta-text: #' + g.textColor + '; --eticheta-dark: #' + g.darkColor()}" th:text="${g.line}">11</span>
                 <span class="sens"><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg><span class="sr">spre </span><span

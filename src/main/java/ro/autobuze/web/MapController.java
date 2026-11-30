@@ -49,9 +49,19 @@ class MapController {
 
         /** Grupul cu cea mai apropiată plecare, pentru rândul strâns (D-062); null fără grupuri. */
         public StationBoard.Group nearest() {
-            // un grup doar cu plecarea trecută (D-070) nu are plecare viitoare
+            // un grup doar cu plecarea trecută (D-072) nu are plecare viitoare
             return groups.stream().filter(g -> !g.departures().isEmpty())
                     .min(Comparator.comparing(g -> g.departures().get(0).at())).orElse(null);
+        }
+
+        /** Zona „Trebuiau să treacă” din lista desfăcută (D-072). */
+        public List<StationBoard.Group> past() {
+            return StationBoard.past(groups);
+        }
+
+        /** Rândurile din lista desfăcută: grupurile cu o plecare viitoare (D-072). */
+        public List<StationBoard.Group> upcoming() {
+            return StationBoard.upcoming(groups);
         }
     }
 
