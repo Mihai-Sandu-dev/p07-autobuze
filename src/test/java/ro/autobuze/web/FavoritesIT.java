@@ -71,9 +71,9 @@ class FavoritesIT {
     @Test
     void visitorSeesTheLoginTextFromTheMock() throws Exception {
         mvc.perform(get("/statie/S_B"))
-                .andExpect(content().string(containsString("Ai văzut un autobuz întârziat?")))
+                // textul scurt aprobat la review-ul UX (2026-11-30), în locul celui din mock
                 .andExpect(content().string(containsString(
-                        "ca să raportezi o abatere sau să salvezi stația la favorite.")))
+                        "ca să raportezi întârzieri sau să salvezi stația.")))
                 .andExpect(content().string(not(containsString("Adaugă la favorite"))));
     }
 

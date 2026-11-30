@@ -255,6 +255,16 @@ class StationControllerIT {
     }
 
     @Test
+    void theVisitorTextIsOneShortLineAndTheMapButtonCanHideOnMobile() throws Exception {
+        // review UX (2): un rând scurt sus; „Vezi pe hartă” are clasa care îl ascunde sub 600 px lângă harta mică
+        mvc.perform(get("/statie/S_B"))
+                .andExpect(content().string(containsString(
+                        ">Autentifică-te</a> ca să raportezi întârzieri sau să salvezi stația.</p>")))
+                .andExpect(content().string(not(containsString("Ai văzut un autobuz întârziat?"))))
+                .andExpect(content().string(containsString("<a class=\"btn vezi-harta\"")));
+    }
+
+    @Test
     void thePastZoneListsEveryLineThatJustPassedMostRecentFirstWhateverLineComesNext() throws Exception {
         jdbc.execute("truncate feed_versions restart identity cascade");
         FEED.serve(withTwoLinesPassedAndAThirdNext());

@@ -119,6 +119,14 @@ class ReportIT {
     }
 
     @Test
+    void theFormCannotBeSentTwice() throws Exception {
+        // review UX (7): formular.js dezactivează butonul la trimitere (data-trimite), ca la autentificare
+        mvc.perform(get(FORM).with(ANA).param("statie", "S_B").param("linie", "2").param("capat", "Piața Cibin"))
+                .andExpect(content().string(matchesPattern("(?s).*<form class=\"card\"[^>]*data-trimite=\"Se trimite…\".*")))
+                .andExpect(content().string(containsString("<script src=\"/js/formular.js\"></script>")));
+    }
+
+    @Test
     void withoutDeparturesInTheLastHourTheFormSaysSo() throws Exception {
         // D-036: din Strada Noaptea, linia 2 pleacă abia la 00:40
         mvc.perform(get(FORM).with(ANA).param("statie", "S_NOAPTE").param("linie", "2").param("capat", "Piața Cibin"))

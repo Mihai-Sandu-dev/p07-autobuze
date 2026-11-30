@@ -154,6 +154,22 @@ class PlannerControllerIT {
     }
 
     @Test
+    void theErrorStandsUnderItsFieldAndDescribesIt() throws Exception {
+        // review UX (8): mesajul stă sub câmpul greșit, iar câmpul îl are în aria-describedby
+        mvc.perform(get("/planificator").param("de", "Piața Mare").param("la", "Gară"))
+                .andExpect(content().string(matchesPattern("(?s).*<input[^>]*id=\"de-la\"[^>]*aria-describedby=\"eroare-camp\"[^>]*>"
+                        + "\\s*<p class=\"eroare-camp\" id=\"eroare-camp\".*id=\"pana-la\".*")))
+                .andExpect(content().string(not(matchesPattern("(?s).*id=\"pana-la\"[^>]*aria-describedby.*"))));
+        mvc.perform(get("/planificator").param("de", "Gară").param("la", ""))
+                .andExpect(content().string(matchesPattern("(?s).*id=\"de-la\".*<input[^>]*id=\"pana-la\"[^>]*aria-describedby=\"eroare-camp\"[^>]*>"
+                        + "\\s*<p class=\"eroare-camp\" id=\"eroare-camp\".*<fieldset>.*")));
+        mvc.perform(get("/planificator").param("de", "Gară").param("la", "Turnișor")
+                        .param("cand", "ora").param("data", "2026-11-26").param("ora", "25:99"))
+                .andExpect(content().string(matchesPattern("(?s).*<fieldset>.*<input[^>]*id=\"ora-data\"[^>]*aria-describedby=\"eroare-camp\"[^>]*>"
+                        + "\\s*<p class=\"eroare-camp\" id=\"eroare-camp\".*</fieldset>.*")));
+    }
+
+    @Test
     void anUnknownStationIsNamed() throws Exception {
         mvc.perform(get("/planificator").param("de", "Piața Mare").param("la", "Gară"))
                 .andExpect(status().isOk())

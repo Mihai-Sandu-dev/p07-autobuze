@@ -56,6 +56,26 @@ class HartaUiTest extends UiTest {
     }
 
     @Test
+    void aLongResultListShowsTwentyAndAnnouncesOnlyTheCount() {
+        // review UX (3): lista arată primele 20 de stații; regiunea live spune doar numărul
+        try (BrowserContext context = browser.newContext()) {
+            Page page = open(context, "/harta");
+            page.fill("#cauta", "a");
+            assertThat(page.locator("#rezultate li button").count()).isEqualTo(20);
+            String count = page.textContent("#rezultate h2");
+            assertThat(count).matches("\\d+ stații");
+            assertThat(page.textContent("#rezultate .mesaj"))
+                    .isEqualTo("Scrie mai mult ca să restrângi lista (" + count + ").");
+            assertThat(page.textContent("#anunt")).isEqualTo(count);
+            assertThat(page.getAttribute("#rezultate", "aria-live")).isNull();
+            assertThat(page.getAttribute("#anunt", "aria-live")).isEqualTo("polite");
+
+            page.fill("#cauta", "zzzz");
+            assertThat(page.textContent("#anunt")).contains("Nicio stație nu se potrivește cu „zzzz”");
+        }
+    }
+
+    @Test
     void searchIgnoresDiacriticsAndCase() {
         try (BrowserContext context = browser.newContext()) {
             Page page = open(context, "/harta");
