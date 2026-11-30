@@ -76,6 +76,24 @@ class HartaUiTest extends UiTest {
     }
 
     @Test
+    void aScriptInTheSearchIsShownAsTextAndNeverRuns() {
+        // cerințele comune (XSS): textul căutat apare în mesaj ca text, fără să devină HTML sau să ruleze
+        try (BrowserContext context = browser.newContext()) {
+            Page page = open(context, "/harta");
+            java.util.concurrent.atomic.AtomicBoolean dialog = new java.util.concurrent.atomic.AtomicBoolean();
+            page.onDialog(d -> { dialog.set(true); d.dismiss(); });
+            for (String payload : new String[] {"<script>alert(1)</script>", "<img src=x onerror=alert(1)>",
+                    "'; DROP TABLE users; --"}) {
+                page.fill("#cauta", payload);
+                assertThat(page.textContent("#rezultate")).contains("Nicio stație nu se potrivește cu „" + payload + "”");
+                assertThat(page.locator("#rezultate script, #rezultate img").count()).isZero();
+            }
+            page.waitForTimeout(300);
+            assertThat(dialog.get()).isFalse();
+        }
+    }
+
+    @Test
     void searchIgnoresDiacriticsAndCase() {
         try (BrowserContext context = browser.newContext()) {
             Page page = open(context, "/harta");
