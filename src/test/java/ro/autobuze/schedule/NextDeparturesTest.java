@@ -148,7 +148,13 @@ class NextDeparturesTest {
         assertThat(NextDepartures.usualText(null, 0)).isEqualTo("poate întârzia");
         assertThat(NextDepartures.usualText(6, 4)).isEqualTo("de obicei +6 min la ora asta (4 rapoarte)");
         assertThat(NextDepartures.usualText(-1, 1)).isEqualTo("de obicei −1 min la ora asta (1 raport)");
-        assertThat(NextDepartures.usualText(0, 20)).isEqualTo("de obicei 0 min la ora asta (20 de rapoarte)");
         assertThat(NextDepartures.usualText(3, 101)).isEqualTo("de obicei +3 min la ora asta (101 rapoarte)");
+    }
+
+    @Test
+    void aZeroAverageSaysUsuallyOnTime() {
+        // D-073 (autor, 2026-11-30): media rotunjită 0 → „de obicei la timp”, nu „de obicei 0 min la ora asta”
+        assertThat(NextDepartures.usualText(0, 20)).isEqualTo("de obicei la timp (20 de rapoarte)");
+        assertThat(NextDepartures.usualText(0, 1)).isEqualTo("de obicei la timp (1 raport)");
     }
 }

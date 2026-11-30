@@ -169,10 +169,16 @@ public class NextDepartures {
         return Map.copyOf(colors);
     }
 
-    /** „de obicei +6 min la ora asta (4 rapoarte)”, sau „poate întârzia” fără rapoarte (D-070). */
+    /**
+     * „de obicei +6 min la ora asta (4 rapoarte)”, „de obicei la timp (4 rapoarte)” când media rotunjită e 0, sau
+     * „poate întârzia” fără rapoarte (D-073).
+     */
     public static String usualText(Integer minutes, int reports) {
         if (minutes == null) {
             return "poate întârzia";
+        }
+        if (minutes == 0) {
+            return "de obicei la timp (" + reportsText(reports) + ")";
         }
         return "de obicei " + Deviations.signed(minutes) + " min la ora asta (" + reportsText(reports) + ")";
     }
