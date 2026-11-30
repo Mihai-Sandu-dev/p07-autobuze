@@ -49,7 +49,7 @@
 - **Body (JSON):** `/api/statii`: `feedImported` (bool), `stations[]` {`stopId`, `name`, `lat`, `lon`, `stopIds[]`}, ordonate după nume. `/aproape`: `feedImported`, `stations[]` {`stopId`, `name`, `lat`, `lon`, `distanceM` (int, metri până la cel mai apropiat rând al stației)}: cele mai apropiate 3 stații la maxim 1 km, ordonate după distanță (D-034).
 - **Consumers:** `src/main/resources/static/js/harta.js` (pagina hărții, `/` și `/harta`); mai târziu „Acasă” (punctul 10).
 - **Evidence:** planul punctului 9, aprobat de utilizator 2026-11-26
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ### C-004 · Planificatorul, în JSON
 - **Status:** approved

@@ -68,4 +68,4 @@
 - **Rejected:** pagină cu JS care cheamă JSON-ul; doar pagina, fără JSON.
 - **Evidence:** răspunsul autorului la /plan pentru punctul 12, 2026-11-29; mesajul pentru oră, cerut de autor după build, 2026-11-29
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30

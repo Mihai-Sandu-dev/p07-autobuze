@@ -45,6 +45,7 @@
 - **Example:** `src/test/java/ro/autobuze/web/FavoritesIT.java`, `HomePageIT.java`, `TestUsers.java`
 - **Why:** Favoritele și „Acasă” citesc din DB după email; un utilizator doar în sesiune, fără rând în `users`, n-ar avea favorite.
 - **Evidence:** punctul 10, 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## PATTERN-005 · Un scenariu nou de feed se testează pe o variantă a mini-feed-ului, nu schimbând mini-feed-ul
 - **Status:** candidate

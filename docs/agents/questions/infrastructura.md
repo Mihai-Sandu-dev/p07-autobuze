@@ -20,6 +20,7 @@
 - **Who answers:** utilizatorul, la interviu și la /plan
 - **Answer:** Playwright headless.
 - **Recorded as:** D-029 (proposed)
+- **Confirmed:** 2026-11-30
 
 ## Q-008 · Aplicația rămâne doar locală sau va fi găzduită?
 - **Status:** answered 2026-11-18

@@ -18,7 +18,7 @@
 - **Rejected:** atribuire doar pe o pagină „Despre”.
 - **Evidence:** cerința utilizatorului, 2026-11-18; DATA.md
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-18
+- **Confirmed:** 2026-11-30
 
 ## D-022 · Pagina principală: hartă pentru vizitatori, „Acasă” pentru utilizatorii logați
 - **Status:** approved
@@ -97,6 +97,7 @@
 - **Evidence:** `docs/design/mocks/DS-autobuze-statie.variante.html` (coloana „B · Rece”, cu valorile light și dark și contrastul calculat în pagină); răspunsul autorului, 2026-11-19
 - **Source:** user · confidence high
 - **Owner note:** 2026-11-19: aprobată și propunerea de tokens (culorile variantei „rece”, `--color-time`, `--shadow-card`, `--shadow-card-hover`, `--shadow-button`, `--shadow-button-hover`, `--ease-out` și regulile de mișcare). Până la /plan-ul care le aplică, DESIGN.md și `tokens.css` rămân neschimbate (altfel pică TokensTest); valorile sunt în mock-ul de mai sus.
+- **Confirmed:** 2026-11-30
 
 
 ## D-049 · Subsolul spune că aplicația e neoficială, lângă atribuirea Tursib
@@ -107,7 +108,7 @@
 - **Rejected:** `noindex` pe paginile reale până la un răspuns.
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 8, 2026-11-25
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-25
+- **Confirmed:** 2026-11-30
 
 ## D-050 · Paginile cu plecări se randează pe server; același serviciu dă endpoint-ul JSON
 - **Status:** approved
@@ -137,7 +138,7 @@
 - **Rejected:** căutarea pe server cu `unaccent`; doar primele 10 rezultate.
 - **Evidence:** răspunsul utilizatorului la /plan pentru punctul 9, 2026-11-26
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ## D-056 · După înregistrare, utilizatorul ajunge pe autentificare, cu „Contul a fost creat. Autentifică-te.”
 - **Status:** approved

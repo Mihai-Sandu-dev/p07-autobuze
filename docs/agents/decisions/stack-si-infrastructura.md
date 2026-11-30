@@ -48,7 +48,7 @@
 - **Why:** Răspunsul utilizatorului la Q-007. Definition of done cere screenshot-uri light și dark; nu există altă unealtă în repo.
 - **Evidence:** răspunsul utilizatorului la Q-007, 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-29
+- **Confirmed:** 2026-11-30
 
 ## D-032 · Autentificare și înregistrare: întoarcere pe pagina de origine; email unic, parolă de minim 8 caractere și maxim 72 de octeți
 - **Status:** approved
@@ -57,7 +57,7 @@
 - **Why:** Răspunsul utilizatorului. BCrypt folosește doar primii 72 de octeți; o parolă cu diacritice poate depăși 72 de octeți sub 72 de caractere.
 - **Evidence:** răspunsul utilizatorului la recapitularea din 2026-11-19
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## D-037 · Găzduire: Render (aplicația din Dockerfile) + Neon (PostgreSQL cu PostGIS)
 - **Status:** approved
