@@ -87,5 +87,6 @@
 - D-058 · Rutele: public totul, în afară de `/favorite/**` și `/raport/**` (login) și `/admin/**` (ADMIN); `/admin/import` doar cu token
 - D-066 · Datele care nu se schimbă într-o versiune de feed stau în memorie, golite la fiecare import
 - D-074 · Documentația API: springdoc-openapi, Swagger UI public la /swagger-ui.html, doar pentru endpoint-urile JSON
+- D-077 · Keep-alive: un Cloudflare Worker cere `/` la 10 minute, ca aplicația de pe Render gratuit să nu adoarmă
 
 ---

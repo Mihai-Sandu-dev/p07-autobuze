@@ -17,7 +17,10 @@
   Render; `GET /` nu citește din baza de date, deci Neon poate adormi în continuare.
 
 **Ce am făcut cu răspunsul**
-- (de completat după răspunsul la PROPOSAL)
+- Am aprobat D-077. Am confirmat cifra din documentația Render („750 Free instance hours to each workspace per calendar
+  month”; la depășire, toate serviciile gratuite din workspace sunt suspendate până luna următoare) și am cerut ca
+  decizia să spună că cron-ul se oprește după susținere, sau înainte de un al doilea serviciu gratuit în același
+  workspace (de ex. P2).
 
 ## 2026-11-30 · Tab-urile orarului fără reîncărcare (D-076)
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `fix/orar-tab`.

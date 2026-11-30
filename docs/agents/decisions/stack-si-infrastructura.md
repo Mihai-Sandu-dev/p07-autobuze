@@ -138,3 +138,13 @@
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-30
 
+## D-077 · Keep-alive: un Cloudflare Worker cere `/` la 10 minute, ca aplicația de pe Render gratuit să nu adoarmă
+- **Status:** approved
+- **Date:** 2026-12-01
+- **Rule:** Completează D-037 și D-038. Aplicația de pe Render gratuit e ținută trează de un Cloudflare Worker cu cron `*/10 * * * *`, care face `GET https://autobuze.onrender.com/`. Worker-ul rulează în contul Cloudflare al autorului; codul e copiat în `infra/cloudflare/keepalive.js`, iar o schimbare se face în ambele locuri. Cererea merge pe `/` ca vizitator, care doar randează harta și nu citește din baza de date, deci Neon poate adormi în continuare (D-037). Un serviciu treaz tot timpul consumă ~744 de ore de instanță pe o lună de 31 de zile, sub cele 750 incluse pe workspace și lună în planul gratuit Render; la depășire, toate serviciile gratuite din workspace sunt suspendate până luna următoare. De aceea cron-ul se oprește după susținere, sau înainte de un al doilea serviciu gratuit în același workspace (de ex. P2).
+- **Why:** Testul autorului: după somn (15 minute fără cereri), prima cerere dura ~50 s, iar sesiunile utilizatorilor logați se pierdeau.
+- **Rejected:** keep-alive pe o pagină care citește din baza de date (ar ține și Neon treaz); planul plătit Render (proiect educațional, fără costuri).
+- **Evidence:** PROPOSAL D-077, aprobat de autor 2026-12-01; documentația Render: „750 Free instance hours to each workspace per calendar month” (citată de autor); `infra/cloudflare/keepalive.js`
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-01
+
