@@ -28,12 +28,13 @@
           class="btn fav" type="submit" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-stea"/></svg><span>Adaugă la favorite</span></button></form>
       <form th:if="${utilizator != null and favorita}" action="#" th:action="@{/favorite/{id}/sterge(id=${stopId})}" method="post"><button
           class="btn fav" type="submit" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-stea"/></svg><span>În favorite</span></button></form>
-      <a class="btn" th:href="@{/harta(statie=${board.station.stopIds[0]})}" href="/harta?statie=1051"><svg class="ic" aria-hidden="true"><use href="#i-harta"/></svg>Vezi pe hartă</a>
+      <a class="btn vezi-harta" th:href="@{/harta(statie=${board.station.stopIds[0]})}" href="/harta?statie=1051"><svg class="ic" aria-hidden="true"><use href="#i-harta"/></svg>Vezi pe hartă</a>
       <p class="limita" role="alert" th:if="${limita}">Ai deja 10 stații favorite. Șterge una ca să adaugi alta.</p>
     </div>
     <div class="succes" role="status" th:if="${raportTrimis}"><svg class="ic" aria-hidden="true"><use href="#i-ok"/></svg><span>Raportul a fost trimis.</span></div>
-    <p class="info-login" th:if="${utilizator == null and board.station != null}">Ai văzut un autobuz întârziat? <a
-        href="/autentificare" th:href="@{/autentificare(inapoi=${caleCurenta})}">Autentifică-te</a> ca să raportezi o abatere sau să salvezi stația la favorite.</p>
+    <!-- review UX (2): un singur rând scurt, ca prima plecare să urce pe mobil -->
+    <p class="info-login" th:if="${utilizator == null and board.station != null}"><a
+        href="/autentificare" th:href="@{/autentificare(inapoi=${caleCurenta})}">Autentifică-te</a> ca să raportezi întârzieri sau să salvezi stația.</p>
   </section>
 
   <div class="stare" th:if="${!board.feedImported}">

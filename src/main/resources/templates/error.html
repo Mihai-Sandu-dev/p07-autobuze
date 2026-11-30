@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ro" xmlns:th="http://www.thymeleaf.org">
+<!-- DS-autobuze-eroare (review UX, 2026-11-30; textele confirmate de autor): pagina comună pentru 403, 404 și 500,
+     folosită de Spring Boot pentru erorile din HTML (BasicErrorController). Mesaj pentru om și următorul pas, fără
+     detalii tehnice; antetul și subsolul cu atribuirea Tursib (D-008, D-049). JSON-ul de eroare din /api rămâne. -->
+<th:block th:with="cod=${status != null ? status : 500},
+                   titlu=${cod == 404 ? 'Nu găsim pagina' : (cod == 403 ? 'Nu ai acces la pagina asta' : 'A apărut o eroare')}">
+<head th:replace="~{fragments/head :: head(${titlu + ' · Staționar — când vine autobuzul?'}, 'noindex')}"></head>
+<body>
+<!-- pe dispatch-ul de eroare, adresa curentă e /error: linkul „Autentificare” nu trimite înapoi aici -->
+<th:block th:with="caleCurenta=${null}">
+<header th:replace="~{fragments/antet :: antet('eroare')}"></header>
+</th:block>
+<main class="eroare">
+  <div class="stare">
+    <h1 th:text="${titlu}">Nu găsim pagina</h1>
+    <p th:if="${cod == 404}">Poate stația sau linia nu mai e în orarul actual Tursib, sau adresa e greșită.</p>
+    <p th:if="${cod == 403}">Pagina e doar pentru administrator.</p>
+    <p th:if="${cod != 404 and cod != 403}">Nu e vina ta. Încearcă din nou peste câteva minute.</p>
+    <div class="actiuni">
+      <a class="btn btn-primar" th:href="@{/harta}" href="/harta">Caută o stație pe hartă</a>
+      <a class="btn" th:href="@{/planificator}" href="/planificator">Planificator</a>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments/subsol :: subsol}"></footer>
+</body>
+</th:block>
+</html>

@@ -5,6 +5,9 @@
 (function () {
   const $ = id => document.getElementById(id);
   const rezultate = $("rezultate");
+  // review UX (3): regiunea live e separată și spune doar numărul sau mesajul, nu toată lista
+  const anunt = $("anunt");
+  const MAX_REZULTATE = 20;
   const cauta = $("cauta");
   const aproape = $("aproape");
   const harta = $("harta");
@@ -45,6 +48,7 @@
     const p = el("p", { class: eroare ? "mesaj eroare" : "mesaj" }, text);
     if (eroare) p.setAttribute("role", "alert");
     rezultate.replaceChildren(p);
+    anunt.textContent = eroare ? "" : text; // o eroare are deja role="alert"
   }
   // Distanța rotunjită la 10 m, ca în mock
   const metri = d => Math.round(d / 10) * 10 + " m";
@@ -59,6 +63,7 @@
       ul.append(el("li", {}, b));
     }
     rezultate.replaceChildren(el("h2", {}, titlu), ul);
+    anunt.textContent = titlu;
   }
 
   function listaCautare() {
@@ -77,7 +82,11 @@
       mesaj("Nicio stație nu se potrivește cu „" + t + "”. Verifică numele sau caut-o pe hartă.");
       return;
     }
-    lista(gasite.length === 1 ? "O stație" : gasite.length + " stații", gasite.map(statie => ({ statie })));
+    const titlu = gasite.length === 1 ? "O stație" : gasite.length + " stații";
+    lista(titlu, gasite.slice(0, MAX_REZULTATE).map(statie => ({ statie })));
+    if (gasite.length > MAX_REZULTATE) {
+      rezultate.append(el("p", { class: "mesaj" }, "Scrie mai mult ca să restrângi lista (" + titlu + ")."));
+    }
   }
 
   function popup() {
@@ -146,6 +155,7 @@
         statii = j.stations;
         if (!j.feedImported) {
           rezultate.replaceChildren();
+          anunt.textContent = "";
           stare("Orarul nu e încă importat", "Plecările apar după primul import al orarului Tursib. Revino peste câteva minute.");
           return;
         }
@@ -162,6 +172,7 @@
       })
       .catch(() => {
         rezultate.replaceChildren();
+        anunt.textContent = "";
         stare("Nu am putut încărca stațiile",
           "Verifică conexiunea și încearcă din nou. Dacă nu merge, revino peste câteva minute.", true);
       });

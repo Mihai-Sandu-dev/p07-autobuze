@@ -21,7 +21,7 @@
   </div>
 
   <form class="card" th:unless="${#lists.isEmpty(plecari)}" action="/raport" th:action="@{/raport}" method="post"
-        novalidate>
+        novalidate data-trimite="Se trimite…">
     <input type="hidden" name="statie" th:value="${statie}">
     <input type="hidden" name="linie" th:value="${linie}">
     <input type="hidden" name="capat" th:value="${capat}">
@@ -45,5 +45,7 @@
       th:text="${'Înapoi la stația ' + station.name}">Înapoi la stația Turnișor</a></p>
 </main>
 <footer th:replace="~{fragments/subsol :: subsol}"></footer>
+<!-- review UX (7): butonul se dezactivează la trimitere, ca formularul să nu plece de două ori -->
+<script th:src="@{/js/formular.js}" src="/js/formular.js"></script>
 </body>
 </html>

@@ -157,6 +157,12 @@ main.statie { padding: var(--space-4); }
 .harta-mini .harta-leaflet { position: absolute; inset: 0; pointer-events: none; }
 main.statie .statie-cap { margin-top: var(--space-4); }
 .statie-cap .actiuni { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+/* review UX (2): pe mobil, harta mică de sus e deja linkul spre hartă; „Vezi pe hartă” apare de la 600 px */
+@media (max-width: 599px) { .harta-mini ~ .statie-cap .vezi-harta { display: none; } }
+/* DS-autobuze-eroare: pagina comună pentru 403, 404 și 500 */
+main.eroare { padding: var(--space-4); }
+main.eroare .stare h1 { font: 600 var(--text-xl) var(--font-text); margin: 0; }
+main.eroare .actiuni { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 /* DS-autobuze-harta: panoul de căutare (DS-autobuze-cautare-statii) și harta */
 main.harta-pagina {

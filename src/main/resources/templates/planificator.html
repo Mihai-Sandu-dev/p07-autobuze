@@ -16,14 +16,17 @@
     <div class="camp">
       <label for="de-la">De la stația</label>
       <input type="text" id="de-la" name="de" list="statii" autocomplete="off" placeholder="ex. Turnișor"
-             th:value="${de}" th:attr="aria-invalid=${campEroare == 'de'} ? 'true'">
+             th:value="${de}" th:attr="aria-invalid=${campEroare == 'de'} ? 'true',aria-describedby=${campEroare == 'de'} ? 'eroare-camp'">
+      <p class="eroare-camp" id="eroare-camp" role="alert" th:if="${eroare != null and campEroare == 'de'}" th:text="${eroare}">Alege stația de sosire.</p>
     </div>
     <div class="camp">
       <label for="pana-la">Până la stația</label>
       <input type="text" id="pana-la" name="la" list="statii" autocomplete="off" placeholder="ex. Piața Cibin 3"
-             th:value="${la}" th:attr="aria-invalid=${campEroare == 'la'} ? 'true'">
+             th:value="${la}" th:attr="aria-invalid=${campEroare == 'la'} ? 'true',aria-describedby=${campEroare == 'la'} ? 'eroare-camp'">
+      <p class="eroare-camp" id="eroare-camp" role="alert" th:if="${eroare != null and campEroare == 'la'}" th:text="${eroare}">Alege stația de sosire.</p>
     </div>
-    <p class="eroare-camp" id="eroare-camp" role="alert" th:if="${eroare != null}" th:text="${eroare}">Alege stația de sosire.</p>
+    <!-- review UX (8): eroarea stă sub câmpul ei; o eroare fără câmp (de ex. două stații la fel) rămâne aici -->
+    <p class="eroare-camp" id="eroare-camp" role="alert" th:if="${eroare != null and campEroare != 'de' and campEroare != 'la' and campEroare != 'data' and campEroare != 'ora'}" th:text="${eroare}">Alege stația de sosire.</p>
     <fieldset>
       <legend>Când pleci</legend>
       <label class="optiune"><input type="radio" name="cand" value="acum" id="r-acum" th:checked="${!laOra}"> Acum</label>
@@ -31,9 +34,10 @@
       <label class="sr" for="zi-data">Data plecării</label>
       <input type="date" id="zi-data" name="data" th:value="${data}"
              th:min="${validitate != null ? validitate.first : null}" th:max="${validitate != null ? validitate.last : null}"
-             th:attr="aria-invalid=${campEroare == 'data'} ? 'true'">
+             th:attr="aria-invalid=${campEroare == 'data'} ? 'true',aria-describedby=${campEroare == 'data'} ? 'eroare-camp'">
       <label class="sr" for="ora-data">Ora plecării</label>
-      <input type="time" id="ora-data" name="ora" th:value="${ora}" th:attr="aria-invalid=${campEroare == 'ora'} ? 'true'">
+      <input type="time" id="ora-data" name="ora" th:value="${ora}" th:attr="aria-invalid=${campEroare == 'ora'} ? 'true',aria-describedby=${campEroare == 'ora'} ? 'eroare-camp'">
+      <p class="eroare-camp" id="eroare-camp" role="alert" th:if="${eroare != null and campEroare == 'data' or campEroare == 'ora'}" th:text="${eroare}">Alege stația de sosire.</p>
     </fieldset>
     <div class="trimite"><button class="btn btn-primar" type="submit">Caută itinerarii</button></div>
   </form>
