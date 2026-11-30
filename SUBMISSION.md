@@ -35,8 +35,8 @@
 | Docker Compose local | OK | `docker-compose.yml` (PostGIS + aplicația); README → „Rularea locală în 5 minute” |
 | Autentificare și autorizare: 2 roluri, parole hash-uite, rute protejate pe server | OK | `SecurityConfig.java:24-26` (rute), `:46` (BCrypt); roluri USER și ADMIN (D-011, D-055); `SecurityIT.favoritesNeedALogin`, `.adminRoutesNeedTheAdminRole`; `AdminIT.onlyTheAdminSeesThePage`; `ErrorPageIT.aUserWithoutTheAdminRoleSeesTheNoAccessPage` |
 | Validare pe server, mesaje utile | OK | `RegistrationIT` (email, parola 8–72 de octeți, parole diferite); `ReportIT.aBadlyWrittenTimeIsRejected`, `.aDeviationOutsideTheIntervalIsRejected` (D-069); `PlannerControllerIT.anUnknownStationIsNamed`, `.aDateOutsideTheFeed` |
-| Protecție la SQL injection și XSS | PARTIAL | Interogări parametrizate cu `JdbcTemplate` / `NamedParameterJdbcTemplate` (13 clase), fără valori de la utilizator concatenate în SQL; Thymeleaf cu `th:text` (0 × `th:utext`), JS-ul nu folosește `innerHTML` (0 apariții); CSRF pe formulare (`SecurityIT.loginFormPostsWithCsrfAndTheMockFields`). Lipsește un test dedicat cu input malițios |
-| Minim 10 teste relevante, minim 4 pe twist; CI rulează testele și ledger-lint la fiecare push | OK | `./mvnw verify`: 67 unitare + 196 de integrare (30.11.2026); pe twist: `ServiceCalendarIT` (9), `DeparturesIT` (7), `NextDeparturesIT`, `TripPlannerIT` (15), `ItinerariesTest`; `.github/workflows/ci.yml:27-30` |
+| Protecție la SQL injection și XSS | OK | `MaliciousInputIT` (7): `sqlInThePlannerFieldsIsAStationNameThatIsNotFound`, `sqlInTheStationIdIsAnUnknownStation`, `sqlInTheReportIsRejectedAndNothingIsSaved`, `sqlInTheLoginDoesNotLogAnyoneIn` (`'; DROP TABLE users; --` și `' OR '1'='1`: respinse, tabelele rămân cu aceleași rânduri), `scriptInThePlannerIsShownEscaped`, `scriptInTheRegistrationEmailIsRefusedAndShownEscaped`, `scriptInTheReportHeadsignIsShownEscaped` (`<script>alert(1)</script>` afișat ca `&lt;script&gt;`); UI: `HartaUiTest.aScriptInTheSearchIsShownAsTextAndNeverRuns` (niciun dialog, niciun element creat). Interogări parametrizate (`JdbcTemplate`), `th:text` (0 × `th:utext`), 0 × `innerHTML`, CSRF pe formulare |
+| Minim 10 teste relevante, minim 4 pe twist; CI rulează testele și ledger-lint la fiecare push | OK | `./mvnw verify`: 67 unitare + 203 de integrare (30.11.2026); pe twist: `ServiceCalendarIT` (9), `DeparturesIT` (7), `NextDeparturesIT`, `TripPlannerIT` (15), `ItinerariesTest`; `.github/workflows/ci.yml:27-30` |
 | Deploy live pe HTTPS | OK | https://autobuze.onrender.com (Render + Neon, D-007, D-037) |
 | Git real: repo public, minim 25 de commit-uri pe minim 8 zile | PARTIAL | repo public; 151 de commit-uri (30.11.2026), dar în **7 zile** distincte la 30.11.2026 (18, 19, 24, 25, 26, 29, 30.11); a 8-a zi vine cu commit-urile din 01.12 |
 | README: ce face, rularea în 5 minute, variabile de mediu, diagramă, ce e gata și ce nu | OK | [README.md](README.md): „Rularea locală în 5 minute”, „Variabile de mediu”, „Arhitectura” (Mermaid), „Ce e gata și ce nu” |
@@ -44,14 +44,12 @@
 | `docs/agents/DECISIONS.md`: minim 8 decizii D- aprobate | OK | 69 de decizii D- în index; formatul din catalog (Status, Date, Rule, Why, Rejected, Evidence, Source) |
 | AI_LOG.md: minim 10 intrări | OK | [AI_LOG.md](AI_LOG.md): 37 de intrări (30.11.2026) |
 | Responsive și accesibil la nivel de bază | OK | screenshot-uri la 360 și 1280 px, light și dark, pentru fiecare ecran (`docs/design/screens/`); `AntetUiTest`, `TrecuteUiTest` (tastatură + contrast ≥ 4,5:1), `HartaUiTest` (regiunea live); review UX din 30.11 (AI_LOG). Lighthouse nemăsurat |
-| Secrete în `.env`, niciodată în repo | PARTIAL | `.gitignore:3` (`.env`); `.env.example` fără valori; tokenul și parolele reale doar pe Render și în secretele GitHub. Căutarea de secrete în istoric e la punctul 15 (03.12). Excepție declarată: parolele conturilor de demo de mai sus |
+| Secrete în `.env`, niciodată în repo | OK | `.gitignore:3` (`.env`); `.env.example` fără valori. Căutare în tot istoricul (`git log --all -p`, 30.11.2026): `.env` n-a fost niciodată comis; nicio parolă Neon, șir de conexiune cu parolă, `IMPORT_TOKEN`, cheie privată sau token GitHub. Singurele parole: fixture-ul de test `parola-de-test` și parolele conturilor de demo de mai sus (excepție declarată) |
 
 ## Ce nu am terminat și de ce
 - **Verificarea cu panoul din stație** pentru „plecările corecte acum”: se face pe teren pe 01.12.2026 (PARTIAL mai sus).
 - **8 zile de commit-uri:** la 30.11 sunt 7; pragul se atinge cu lucrul din 01–02.12.
-- **Test dedicat pentru SQL injection / XSS:** protecția vine din interogările parametrizate și escaparea Thymeleaf,
-  dar nu există încă un test cu input malițios.
-- **Punctul 15 din ROADMAP:** video demo, verificarea pe o clonă nouă, căutarea de secrete în istoric (03.12).
+- **Punctul 15 din ROADMAP:** video demo (03.12). Verificarea pe o clonă nouă și căutarea de secrete sunt făcute (30.11).
 - **Sugestiile mici din review-ul UX** (ținte de atingere de 44 px, reîncărcarea plecărilor pe o pagină lăsată
   deschisă etc.): `TODO.md` → „Extra”; nu încap în timp.
 - **Capetele liniilor** vin din feed cu majuscule și fără diacritice („PIATA CIBIN”): Q-027; schimbarea afișării

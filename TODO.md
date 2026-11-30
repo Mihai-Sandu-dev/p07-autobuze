@@ -122,6 +122,12 @@
   - [x] AI_LOG ≥ 10 intrări (37 la 30.11.2026)
   - [x] `SUBMISSION.md` (30.11.2026; rândurile PARTIAL: panoul, 8 zile de commit-uri, test SQLi/XSS, secretele în istoric)
 - [ ] **15. (jo 03.12) Final**: video demo, verificare pe o clonă nouă, căutare de secrete, predare
+  - [x] Verificare pe o clonă nouă (30.11.2026): `docker compose up` după README, importul cu `curl` → `DONE`;
+        README completat (repornirea după schimbarea `.env`)
+  - [x] Căutare de secrete în tot istoricul (30.11.2026): curat (SUBMISSION → „Secrete”)
+  - [x] Teste cu input malițios: `MaliciousInputIT` (7), `HartaUiTest.aScriptInTheSearchIsShownAsTextAndNeverRuns`
+  - [ ] Video demo
+  - [ ] Predarea în Classroom
 
 ## În afara celor 15 puncte (din vechiul TODO, păstrate)
 - [ ] Comasarea interogărilor pentru „următoarele plecări” (cererea pe live: mediana 438 ms; 13 drumuri până

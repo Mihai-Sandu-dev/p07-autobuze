@@ -61,7 +61,9 @@ docker compose up -d --build    # aplicația pe http://localhost:8080, cu Postgr
 
 La prima pornire, orarul nu e încă importat. Îl imporți din `/admin` (cu contul din `ADMIN_EMAIL`)
 sau cu `curl -X POST -H "Authorization: Bearer $IMPORT_TOKEN" http://localhost:8080/admin/import`
-(cu `IMPORT_TOKEN` setat în `.env`); importul durează câteva secunde local (DATA.md).
+(cu `IMPORT_TOKEN` setat în `.env`; după ce schimbi `.env`, rulează din nou `docker compose up -d`).
+Importul feed-ului real durează câteva secunde local (DATA.md). Verificat pe o clonă nouă, 30.11.2026: build și
+pornire în ~1 min, importul cu `curl` terminat cu `DONE` (512 stații).
 
 ```bash
 ./mvnw verify                   # build, teste unitare și de integrare (Testcontainers pornește PostGIS singur)
@@ -108,7 +110,7 @@ Starea detaliată, cu dovezile, e în [`TODO.md`](TODO.md) și [`SUBMISSION.md`]
 - CI pe GitHub Actions (build + teste) și importul zilnic.
 
 **Nu e gata**
-- Punctul 15 din [`docs/ROADMAP.md`](docs/ROADMAP.md): video demo, verificarea pe o clonă nouă, căutarea de secrete.
+- Video demo (punctul 15 din [`docs/ROADMAP.md`](docs/ROADMAP.md)).
 - Sugestiile mici din review-ul UX (ținte de atingere de 44 px, reîncărcarea plecărilor etc.): `TODO.md` → „Extra”.
 - Capetele liniilor vin din feed cu majuscule și fără diacritice (Q-027); două stații cu același nume în
   planificator (Q-026).
