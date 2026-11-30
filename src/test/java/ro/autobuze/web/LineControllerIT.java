@@ -99,6 +99,38 @@ class LineControllerIT {
     }
 
     @Test
+    void todaysColumnIsTheDefaultTabWithTheCurrentHourAndTheNextDeparture() throws Exception {
+        // D-075: miercuri 25.11, 22:00; o cursă a liniei 2 la 22:30 din Turnul Sfatului
+        jdbc.execute("truncate feed_versions restart identity cascade");
+        FEED.serve(MiniFeed.zip(java.util.Map.of(
+                "trips.txt", MiniFeed.file("trips.txt") + "R2,LV,T2_SEARA,Piața Cibin,0,\n",
+                "stop_times.txt", MiniFeed.file("stop_times.txt")
+                        + "T2_SEARA,22:30:00,22:30:00,S_B,1\nT2_SEARA,22:40:00,22:40:00,S_CIBIN,2\n")));
+        importer.importNow();
+
+        mvc.perform(get("/linie/2"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(matchesPattern("(?s).*<nav class=\"zile-tab\" aria-label=\"Ziua din orar\">\\s*"
+                        + "<a href=\"/linie/2\\?zi=lucratoare\" aria-current=\"page\">Lucrătoare</a>\\s*"
+                        + "<a href=\"/linie/2\\?zi=sambata\">Sâmbătă</a>\\s*<a href=\"/linie/2\\?zi=duminica\">Duminică</a>.*")))
+                .andExpect(content().string(containsString("<table class=\"orar\" data-zi=\"0\">")))
+                .andExpect(content().string(matchesPattern(
+                        "(?s).*<tr class=\"ora-curenta\">\\s*<th scope=\"row\">22</th>\\s*<td class=\"z0 azi\">"
+                        + "<span class=\"m urmatoarea\">30<small>următoarea</small></span></td>.*")))
+                // un singur „următoarea”: 23:50 nu mai e marcată
+                .andExpect(content().string(matchesPattern("(?s)(?!.*urmatoarea.*urmatoarea).*")));
+
+        // ?zi=sambata: tab-ul ales; evidențierile rămân în coloana de azi
+        mvc.perform(get("/linie/2").param("zi", "sambata"))
+                .andExpect(content().string(containsString("<a href=\"/linie/2?zi=sambata\" aria-current=\"page\">Sâmbătă</a>")))
+                .andExpect(content().string(containsString("<table class=\"orar\" data-zi=\"1\">")))
+                .andExpect(content().string(containsString("<tr class=\"ora-curenta\">")));
+        // un ?zi necunoscut: tab-ul implicit
+        mvc.perform(get("/linie/2").param("zi", "<script>"))
+                .andExpect(content().string(containsString("<table class=\"orar\" data-zi=\"0\">")));
+    }
+
+    @Test
     void anUnknownLineIs404() throws Exception {
         mvc.perform(get("/linie/NU_EXISTA")).andExpect(status().isNotFound());
     }
