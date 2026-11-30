@@ -180,8 +180,8 @@ class HomePageIT {
         mvc.perform(get("/").with(ANA))
                 // D-062: rândul strâns arată tot cea mai apropiată plecare viitoare
                 .andExpect(content().string(matchesPattern("(?s).*class=\"prima\".*>23:50<.*<details class=\"fav-plecari\">.*")))
-                // D-070: în lista desfăcută, rândul trecut și linkul de raport
-                .andExpect(content().string(matchesPattern("(?s).*<details class=\"fav-plecari\">.*"
-                        + "trebuia acum 10 min · poate întârzia.*>A venit\\? Raportează</a>.*</details>.*")));
+                // D-072: în lista desfăcută, zona „Trebuiau să treacă” deasupra rândurilor, cu linkul de raport
+                .andExpect(content().string(matchesPattern("(?s).*<details class=\"fav-plecari\">.*Trebuiau să treacă.*"
+                        + "trebuia acum 10 min · poate întârzia.*>A venit\\? Raportează</a>.*<ul class=\"randuri\">.*</details>.*")));
     }
 }

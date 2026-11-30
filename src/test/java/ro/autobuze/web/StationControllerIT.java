@@ -233,11 +233,12 @@ class StationControllerIT {
         FEED.serve(withADepartureTenMinutesAgo());
         importer.importNow();
 
-        // D-070: deasupra celor 3 plecări viitoare
+        // D-072: în zona „Trebuiau să treacă”, deasupra cardurilor; cardul liniei are doar plecările viitoare
         mvc.perform(get("/statie/S_B"))
                 .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder(
-                        "aria-label=\"Linia 2 spre Piața Cibin\"", "class=\"recent\"",
-                        "trebuia acum 10 min · poate întârzia", "class=\"urmatoarea\"", ">23:50<")))
+                        "Trebuiau să treacă", "21:50 · trebuia acum 10 min · poate întârzia",
+                        "aria-label=\"Linia 2 spre Piața Cibin\"", "class=\"urmatoarea\"", ">23:50<")))
+                .andExpect(content().string(not(containsString("class=\"recent\""))))
                 .andExpect(content().string(not(containsString("A venit? Raportează"))));
         mvc.perform(get("/statie/S_B").with(user("ana@exemplu.ro").roles("USER")))
                 .andExpect(content().string(containsString(">A venit? Raportează</a>")));
@@ -246,6 +247,43 @@ class StationControllerIT {
                 .andExpect(jsonPath("$.groups[0].recent.time").value("21:50"))
                 .andExpect(jsonPath("$.groups[0].recent.minutesAgo").value(10))
                 .andExpect(jsonPath("$.groups[0].recent.usualText").value("poate întârzia"))
-                .andExpect(jsonPath("$.groups[0].departures[0].time").value("23:50"));
+                .andExpect(jsonPath("$.groups[0].departures[0].time").value("23:50"))
+                .andExpect(jsonPath("$.past").doesNotExist())
+                .andExpect(jsonPath("$.upcoming").doesNotExist());
+    }
+
+    @Test
+    void thePastZoneListsEveryLineThatJustPassedMostRecentFirstWhateverLineComesNext() throws Exception {
+        jdbc.execute("truncate feed_versions restart identity cascade");
+        FEED.serve(withTwoLinesPassedAndAThirdNext());
+        importer.importNow();
+
+        // D-072: 1 (acum 5 min) înaintea lui 2 (acum 10 min), deși următoarea plecare e pe linia 3;
+        // linia 1 are doar plecarea trecută, deci apare numai în zonă
+        for (String ordine : new String[] {"ora", "linie"}) {
+            mvc.perform(get("/statie/S_B").param("ordine", ordine))
+                    .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder(
+                            "Trebuiau să treacă", "Hornbach", "21:55 · trebuia acum 5 min · poate întârzia",
+                            "Piața Cibin", "21:50 · trebuia acum 10 min · poate întârzia", "class=\"plecari\"")))
+                    .andExpect(content().string(not(containsString("aria-label=\"Linia 1 spre Hornbach\""))));
+        }
+        mvc.perform(get("/statie/S_B"))
+                .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder("class=\"plecari\"",
+                        "aria-label=\"Linia 3 spre Turnișor\"", "aria-label=\"Linia 2 spre Piața Cibin\"")));
+    }
+
+    /**
+     * Ca {@link #withADepartureTenMinutesAgo()}, plus linia 1 la 21:55 (acum 5 min), doar miercurea (deci fără
+     * plecare viitoare azi sau mâine), și linia 3 la 22:05.
+     */
+    static byte[] withTwoLinesPassedAndAThirdNext() {
+        return MiniFeed.zip(java.util.Map.of(
+                "calendar.txt", MiniFeed.file("calendar.txt") + "MIE,0,0,1,0,0,0,0,20261101,20270630\n",
+                "trips.txt", MiniFeed.file("trips.txt") + "R2,LV,T2_SEARA,Piața Cibin,0,\n"
+                        + "R1,MIE,T1_SEARA,Hornbach,0,\nR3,LV,T3_SEARA,Turnișor,0,\n",
+                "stop_times.txt", MiniFeed.file("stop_times.txt")
+                        + "T2_SEARA,21:50:00,21:50:00,S_B,1\nT2_SEARA,22:00:00,22:00:00,S_CIBIN,2\n"
+                        + "T1_SEARA,21:55:00,21:55:00,S_B,1\nT1_SEARA,22:10:00,22:10:00,S_HORNBACH,2\n"
+                        + "T3_SEARA,22:05:00,22:05:00,S_B,1\nT3_SEARA,22:20:00,22:20:00,S_TURNISOR,2\n"));
     }
 }
