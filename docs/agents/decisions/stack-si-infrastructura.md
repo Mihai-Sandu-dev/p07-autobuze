@@ -127,3 +127,14 @@
 - **Evidence:** planul „mai puține drumuri până la Neon”, aprobat de autor 2026-11-29; D adăugat prin planul „fereastra scurtă”, aprobat de autor 2026-11-29
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-29
+
+## D-074 · Documentația API: springdoc-openapi, Swagger UI public la /swagger-ui.html, doar pentru endpoint-urile JSON
+- **Status:** approved
+- **Date:** 2026-11-30
+- **Rule:** Completează D-001. Documentația API se generează cu springdoc-openapi (`org.springdoc:springdoc-openapi-starter-webmvc-ui` 3.2.0, construit pe Spring Boot 4.1.2). Swagger UI e public la `/swagger-ui.html`, iar specificația OpenAPI la `/v3/api-docs`, pe live și local. Documentația acoperă doar endpoint-urile JSON (`/api/**` și `POST /admin/import`), nu paginile Thymeleaf. Adnotările sunt minime (`@Tag`, `@Operation`, `@Parameter`) și trimit la contractul C- din fiecare descriere; tokenul de import apare ca header obligatoriu, fără valoare. Contractele din CONTRACTS.md rămân sursa de adevăr, iar fiecare C- are linkul spre Swagger UI.
+- **Why:** Punctul 14 din roadmap: API docs pentru predare.
+- **Rejected:** documentația scrisă de mână doar în CONTRACTS.md (fără o pagină de încercat pe live).
+- **Evidence:** PROPOSAL D-074, aprobat de autor 2026-11-30
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-30
+
