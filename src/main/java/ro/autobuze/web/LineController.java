@@ -39,7 +39,8 @@ class LineController {
     }
 
     @GetMapping("/linie/{line}")
-    String page(@PathVariable String line, @RequestParam(required = false) String zi, Model model) {
+    String page(@PathVariable String line, @RequestParam(required = false) String zi,
+            @RequestParam(required = false) String sens, Model model) {
         model.addAttribute("line", line);
         Optional<Long> fv = calendar.activeFeedVersion();
         model.addAttribute("feedImported", fv.isPresent());
@@ -58,6 +59,12 @@ class LineController {
         model.addAttribute("zi", tab);
         model.addAttribute("zile", LinePage.Timetable.SLUGS);
         model.addAttribute("acum", now);
+        // D-076: fără JS, tab-ul revine la sensul din care a fost apăsat; altfel, primul sens deschis
+        int open = 0;
+        if (sens != null && sens.matches("\\d{1,3}") && Integer.parseInt(sens) < page.directions().size()) {
+            open = Integer.parseInt(sens);
+        }
+        model.addAttribute("sensDeschis", open);
         model.addAttribute("trasee", page.directions().stream()
                 .map(d -> points(d.shape())).collect(Collectors.joining(",", "[", "]")));
         Set<String> stops = new LinkedHashSet<>();

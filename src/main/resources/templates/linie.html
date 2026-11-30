@@ -30,7 +30,7 @@
     </section>
 
     <div class="sensuri">
-      <details class="sens-bloc" th:each="dir, di : ${page.directions}" th:open="${di.first}"
+      <details class="sens-bloc" th:each="dir, di : ${page.directions}" th:open="${di.index == sensDeschis}"
                th:style="${color == 'FFFFFF'} ? null : ${'--linie: #' + color}">
         <summary><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg><span><span class="sr">Spre </span><th:block
             th:text="${dir.headsign}">Aumovio</th:block><small th:text="${#lists.size(dir.stops) + ' stații · din ' + dir.stops[0].name}">9 stații · din Turnișor</small></span><svg
@@ -43,11 +43,12 @@
                   th:href="@{/statie/{id}(id=${s.stopId})}" th:text="${s.name}">Turnișor</a></li>
             </ol>
           </section>
-          <section th:attr="aria-label=${'Orarul spre ' + dir.headsign}">
+          <section th:id="${'orar-' + di.index}" th:attr="aria-label=${'Orarul spre ' + dir.headsign}">
             <h3 th:text="${'Orarul din ' + dir.stops[0].name}">Orarul din Turnișor</h3>
-            <!-- D-075: pe mobil, o singură coloană, aleasă cu tab-urile (linkuri ?zi=…, fără JS); de la 700 px, toate trei -->
+            <!-- D-076: pe mobil, o singură coloană, aleasă cu tab-urile; cu JS (orar.js) se schimbă pe loc, fără JS linkul
+                 reîncarcă pagina la orarul acestui sens (?sens=…#orar-…); de la 700 px, toate trei -->
             <nav class="zile-tab" aria-label="Ziua din orar"><a th:each="d, it : ${dir.timetable.days}" th:text="${d.label}"
-                th:href="@{/linie/{l}(l=${page.line},zi=${zile[it.index]})}" th:aria-current="${it.index == zi} ? 'page'">Lucrătoare</a></nav>
+                th:href="@{${'/linie/' + page.line + '#orar-' + di.index}(zi=${zile[it.index]},sens=${di.index})}" th:aria-current="${it.index == zi} ? 'page'">Lucrătoare</a></nav>
             <div class="orar-wrap">
               <table class="orar" th:attr="data-zi=${zi}" data-zi="0">
                 <thead><tr><th scope="col"><span class="sr">Ora</span></th><th scope="col" th:each="d, it : ${dir.timetable.days}"
@@ -106,6 +107,7 @@
 <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}" href="/vendor/leaflet/leaflet.css">
 <script th:src="@{/vendor/leaflet/leaflet.js}" src="/vendor/leaflet/leaflet.js"></script>
 <script th:src="@{/js/harta-mini.js}" src="/js/harta-mini.js"></script>
+<script th:src="@{/js/orar.js}" src="/js/orar.js"></script>
 </th:block>
 </body>
 </html>
