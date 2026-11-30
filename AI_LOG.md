@@ -3,6 +3,30 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · Predarea scrisă (punctul 14): API docs, README final, SUBMISSION.md
+**Unealta:** Claude Code (model Claude Opus 5.5), `/plan` și `/build`, pe branch-urile `feat/predare` și `docs/submission`.
+
+**Ce am cerut**
+- API docs cu Swagger UI pe live pentru endpoint-urile JSON (C-001…C-004), cu link din fiecare C-; README final;
+  SUBMISSION.md în formatul din catalog (secțiunea 5), cu self-check pe DoD-ul P07 și pe cerințele comune, fiecare
+  rând cu dovadă; verificarea pragurilor (commit-uri, zile, AI_LOG, decizii, CI, ledger-lint).
+
+**Ce am primit**
+- PROPOSAL D-074 (springdoc-openapi 3.2.0, construit pe aceeași versiune de Spring Boot), `ApiDocsIT` picat întâi,
+  adnotări minime pe 4 controllere, linkul „Docs” la fiecare contract; README rescris (diagramă Mermaid, rularea în
+  5 minute, variabilele personale, ce e gata și ce nu); SUBMISSION.md cu dovezi pe fiecare rând. Trei rânduri au
+  rămas PARTIAL, cinstit: verificarea cu panoul, 7 zile de commit-uri din 8, lipsa unui test dedicat SQLi/XSS
+  (plus secretele în istoric, la punctul 15).
+- O întrebare despre conturile de test: regula din AGENTS.md interzice parolele în fișiere.
+
+**Ce am făcut cu răspunsul**
+- Am aprobat D-074 și Swagger UI public.
+- **Excepție de la regula „fără parole în repo”, cu acordul meu explicit:** parolele celor două conturi de demo
+  (admin și user, diferite de contul meu real) sunt scrise în SUBMISSION.md, pentru că exemplul din catalog listează
+  conturile de test, iar evaluatorul AI nu vede Classroom-ul. Parola de admin se schimbă după evaluare. Agentul a
+  verificat pe live că ambele conturi intră, fără să salveze nimic.
+- Am pus extrasul din catalog în `docs/catalog-predare.md`; deploy-ul și verificarea cu panoul le fac eu.
+
 ## 2026-11-30 · Review UX pe toate paginile (cerut de profesor), cinci corecturi aplicate
 **Unealta:** Claude Code (model Claude Opus 5.5). Review-ul l-a făcut un subagent separat, cu rolul de „UX reviewer”
 (setup-ul are doar agenții `planner` și `builder`, deci un agent general cu criterii date), doar în citire. Build-ul s-a

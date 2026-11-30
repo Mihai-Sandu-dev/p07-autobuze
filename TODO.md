@@ -120,7 +120,7 @@
   - [ ] **Autor:** deploy și Swagger UI verificat pe live
   - [x] README final (30.11.2026)
   - [x] AI_LOG ≥ 10 intrări (37 la 30.11.2026)
-  - [ ] `SUBMISSION.md`
+  - [x] `SUBMISSION.md` (30.11.2026; rândurile PARTIAL: panoul, 8 zile de commit-uri, test SQLi/XSS, secretele în istoric)
 - [ ] **15. (jo 03.12) Final**: video demo, verificare pe o clonă nouă, căutare de secrete, predare
 
 ## În afara celor 15 puncte (din vechiul TODO, păstrate)
