@@ -129,6 +129,12 @@
   - [ ] Video demo
   - [ ] Predarea în Classroom
 
+## După susținere
+- [ ] **Autor:** oprește cron-ul Worker-ului de keep-alive din contul Cloudflare (D-077): altfel serviciul rămâne treaz
+      și consumă ~744 de ore din cele 750 gratuite pe lună ale workspace-ului Render. Tot atunci, sau înainte de un al
+      doilea serviciu gratuit în același workspace (de ex. P2).
+- [ ] **Autor:** schimbă parola contului de demo `admin@stationar.ro` (SUBMISSION.md, excepție declarată).
+
 ## În afara celor 15 puncte (din vechiul TODO, păstrate)
 - [ ] Comasarea interogărilor pentru „următoarele plecări” (cererea pe live: mediana 438 ms; 13 drumuri până
       la Neon pe cerere, DATA.md → Performanță). De propus prin `/plan`; nu e cerința de 300 ms, care e pe interogare.
