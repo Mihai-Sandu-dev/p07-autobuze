@@ -6,7 +6,7 @@ Aplicație web pentru transportul public din Sibiu, construită pe orarul GTFS p
 Tursib S.A. Proiect educațional (P07), necomercial.
 
 **Live:** https://autobuze.onrender.com · **API docs (Swagger UI):** https://autobuze.onrender.com/swagger-ui.html
-(pe planul gratuit Render, prima cerere după o pauză poate dura până la un minut).
+(Render gratuit; un keep-alive la 10 minute îl ține treaz, vezi „Deploy”).
 
 - Caută stațiile pe hartă, după nume sau „aproape de mine”.
 - Arată următoarele 3 plecări pe fiecare linie și sens dintr-o stație, inclusiv cursele de
@@ -82,6 +82,17 @@ Lista completă e în [`.env.example`](.env.example); fișierul `.env` e ignorat
 | `IMPORT_TOKEN` | `.env`, Render, secretul GitHub Actions | tokenul endpoint-ului `POST /admin/import` (C-001); gol: endpoint-ul răspunde 404 |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `.env`, Render | primul admin: la fiecare pornire, contul cu acest email devine ADMIN (D-055); goale: niciun admin |
 | `PORT` | Render | portul HTTP (local: 8080) |
+
+## Deploy
+- **Aplicația:** Render, plan gratuit, din `Dockerfile` ([`render.yaml`](render.yaml)); deploy-ul se pornește manual
+  (`autoDeployTrigger: "off"`), după ce CI-ul e verde pe `main`.
+- **Baza de date:** Neon (PostgreSQL 17 cu PostGIS); migrările Flyway rulează la pornirea aplicației.
+- **Importul zilnic:** GitHub Actions ([`.github/workflows/import.yml`](.github/workflows/import.yml)) apelează
+  `POST /admin/import` cu `IMPORT_TOKEN`.
+- **Keep-alive:** un Cloudflare Worker cu cron `*/10 * * * *` face `GET https://autobuze.onrender.com/` la 10 minute,
+  ca serviciul gratuit de pe Render să nu adoarmă (altfel adoarme după 15 minute fără cereri: prima cerere durează
+  ~50 s, iar sesiunile se pierd). Codul: [`infra/cloudflare/keepalive.js`](infra/cloudflare/keepalive.js); rulează în
+  contul Cloudflare al autorului, nu din acest repo.
 
 ## Variabilele personale ale proiectului
 | Variabilă | Valoare | Decizia |

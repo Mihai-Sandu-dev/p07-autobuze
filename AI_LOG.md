@@ -3,6 +3,22 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-12-01 · Keep-alive pentru Render (Cloudflare Worker)
+**Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
+
+**Ce am cerut**
+- Am făcut eu un Cloudflare Worker de keep-alive (cron `*/10 * * * *`, `fetch` pe https://autobuze.onrender.com/), ca
+  Render gratuit să nu adoarmă (pornire ~50 s, sesiuni pierdute). Cererea: codul în `infra/cloudflare/keepalive.js`,
+  decizia ca PROPOSAL, README (deploy) și AI_LOG, fără alte schimbări de cod.
+
+**Ce am primit**
+- Fișierul (doar copia codului: Worker-ul rulează în contul meu Cloudflare), secțiunea „Deploy” din README și
+  PROPOSAL D-077, cu impactul: ~744 de ore de instanță pe o lună de 31 de zile, sub cele 750 ale planului gratuit
+  Render; `GET /` nu citește din baza de date, deci Neon poate adormi în continuare.
+
+**Ce am făcut cu răspunsul**
+- (de completat după răspunsul la PROPOSAL)
+
 ## 2026-11-30 · Tab-urile orarului fără reîncărcare (D-076)
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `fix/orar-tab`.
 
