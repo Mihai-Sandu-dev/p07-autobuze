@@ -28,11 +28,10 @@
   - [x] Interviul 1 (L.B.)
   - [x] **Autor:** interviurile 2 și 3 (H., S. B) (Q-018 închisă, 2026-11-26)
   - [x] **Autor:** secțiunea „De ce aceste linii și stații” din FIELD.md (textul autorului, 2026-11-26)
-- [ ] **4. README și TODO.md**
+- [x] **4. README și TODO.md**
   - [x] README: scope
   - [x] README: stack
-  - [ ] README: variabilele personale ale proiectului (sunt în `SCOPE.md` → „Variabilele proiectului”,
-        nu în README; README are doar variabilele de mediu) — de clarificat ce cere fișa
+  - [x] README: variabilele personale ale proiectului, cu deciziile lor (README → „Variabilele personale”, 30.11.2026)
   - [x] `TODO.md`
 
 ## Checkpoint 2 · du 29.11 (intern)
@@ -113,13 +112,14 @@
   - [x] **Autor:** deploy `ad81aac` (V5 aplicată pe Neon); verificat pe live (2026-11-29): abaterile de teren pe
         paginile liniilor, un raport trimis, `/admin` cu cele 3 secțiuni
 - [ ] **14. (mi 02.12) Teste, documentație, predare scrisă**
-  - [ ] Minim 10 teste, minim 4 pe twist (acum: 82 în `./mvnw verify`: 30 unitare și 52 de integrare;
-        pe twist: 21, adică 8 în `ServiceCalendarIT`, 6 în `DeparturesIT` și 7 în `NextDeparturesIT`;
-        + testele de UI)
+  - [x] Minim 10 teste, minim 4 pe twist (30.11.2026: `./mvnw verify` rulează 67 unitare și 196 de integrare,
+        plus 76 de UI în `-Pui`; pe twist, de exemplu, `ServiceCalendarIT`, `DeparturesIT`, `NextDeparturesIT`,
+        `TripPlannerIT`, `ItinerariesTest`)
   - [x] CI verde (ultimul run pe `main`: success)
-  - [ ] API docs + intrările C- în CONTRACTS.md (încă niciun contract „Provided”)
-  - [ ] README final
-  - [x] AI_LOG ≥ 10 intrări (14)
+  - [x] API docs (D-074): Swagger UI la `/swagger-ui.html`, `ApiDocsIT`; linkul „Docs” la C-001…C-004 în CONTRACTS.md
+  - [ ] **Autor:** deploy și Swagger UI verificat pe live
+  - [x] README final (30.11.2026)
+  - [x] AI_LOG ≥ 10 intrări (37 la 30.11.2026)
   - [ ] `SUBMISSION.md`
 - [ ] **15. (jo 03.12) Final**: video demo, verificare pe o clonă nouă, căutare de secrete, predare
 
