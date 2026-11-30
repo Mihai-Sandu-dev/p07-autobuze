@@ -236,9 +236,11 @@ class StationControllerIT {
         // D-072: în zona „Trebuiau să treacă”, deasupra cardurilor; cardul liniei are doar plecările viitoare
         mvc.perform(get("/statie/S_B"))
                 .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder(
-                        "Trebuiau să treacă", "21:50 · trebuia acum 10 min · poate întârzia",
+                        "Trebuiau să treacă (1)", "21:50 · trebuia acum 10 min · poate întârzia",
                         "aria-label=\"Linia 2 spre Piața Cibin\"", "class=\"urmatoarea\"", ">23:50<")))
                 .andExpect(content().string(not(containsString("class=\"recent\""))))
+                // D-073: cu o singură plecare, fără <details>
+                .andExpect(content().string(not(containsString("<details class=\"trecute-rest\">"))))
                 .andExpect(content().string(not(containsString("A venit? Raportează"))));
         mvc.perform(get("/statie/S_B").with(user("ana@exemplu.ro").roles("USER")))
                 .andExpect(content().string(containsString(">A venit? Raportează</a>")));
@@ -263,13 +265,53 @@ class StationControllerIT {
         for (String ordine : new String[] {"ora", "linie"}) {
             mvc.perform(get("/statie/S_B").param("ordine", ordine))
                     .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder(
-                            "Trebuiau să treacă", "Hornbach", "21:55 · trebuia acum 5 min · poate întârzia",
+                            "Trebuiau să treacă (2)", "Hornbach", "21:55 · trebuia acum 5 min · poate întârzia",
                             "Piața Cibin", "21:50 · trebuia acum 10 min · poate întârzia", "class=\"plecari\"")))
-                    .andExpect(content().string(not(containsString("aria-label=\"Linia 1 spre Hornbach\""))));
+                    .andExpect(content().string(not(containsString("aria-label=\"Linia 1 spre Hornbach\""))))
+                    // D-073: cu ≤ 2 plecări, fără <details>
+                    .andExpect(content().string(not(containsString("<details class=\"trecute-rest\">"))));
         }
         mvc.perform(get("/statie/S_B"))
                 .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder("class=\"plecari\"",
                         "aria-label=\"Linia 3 spre Turnișor\"", "aria-label=\"Linia 2 spre Piața Cibin\"")));
+    }
+
+    @Test
+    void withNinePastDeparturesTheTwoMostRecentShowAndTheRestWaitInADetails() throws Exception {
+        jdbc.execute("truncate feed_versions restart identity cascade");
+        FEED.serve(withNineLinesPassed());
+        importer.importNow();
+
+        // D-073: un singur chenar, „(9)”; 39 și 38 vizibile, apoi „Arată încă 7” cu 37 … 31, în ordine
+        java.util.List<String> order = new java.util.ArrayList<>(java.util.List.of(
+                "class=\"trecute\"", "Trebuiau să treacă (9)",
+                "21:54 · trebuia acum 6 min", "21:53 · trebuia acum 7 min",
+                "<details class=\"trecute-rest\">", "Arată încă 7", "Arată mai puțin"));
+        for (int m = 52; m >= 46; m--) {
+            order.add("21:" + m + " · trebuia acum " + (60 - m) + " min");
+        }
+        order.add("</details>");
+        order.add("class=\"plecari\"");
+        mvc.perform(get("/statie/S_B"))
+                .andExpect(content().string(org.hamcrest.Matchers.stringContainsInOrder(order)))
+                .andExpect(content().string(not(containsString("<details class=\"trecute-rest\" open"))));
+    }
+
+    /** Mini-feed-ul cu liniile 31 … 39, fiecare cu o cursă din Turnul Sfatului la 21:46 … 21:54 (acum 14 … 6 min). */
+    static byte[] withNineLinesPassed() {
+        StringBuilder routes = new StringBuilder(MiniFeed.file("routes.txt"));
+        StringBuilder trips = new StringBuilder(MiniFeed.file("trips.txt"));
+        StringBuilder times = new StringBuilder(MiniFeed.file("stop_times.txt"));
+        for (int i = 1; i <= 9; i++) {
+            String line = "3" + i;
+            routes.append("R").append(line).append(",MINI,").append(line).append(",Linia ").append(line).append(",3\n");
+            trips.append("R").append(line).append(",LV,P").append(i).append(",Capăt ").append(line).append(",0,\n");
+            String at = "21:" + (45 + i) + ":00";
+            times.append("P").append(i).append(',').append(at).append(',').append(at).append(",S_B,1\n")
+                    .append("P").append(i).append(",22:30:00,22:30:00,S_CIBIN,2\n");
+        }
+        return MiniFeed.zip(java.util.Map.of("routes.txt", routes.toString(), "trips.txt", trips.toString(),
+                "stop_times.txt", times.toString()));
     }
 
     /**
