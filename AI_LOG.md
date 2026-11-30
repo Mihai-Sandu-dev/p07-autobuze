@@ -3,6 +3,24 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · „Trebuiau să treacă”: plecările trecute într-o zonă separată
+**Unealta:** Claude Code (model Claude Opus 5.5), pe `main`.
+
+**Ce am cerut**
+- Schimbare la D-070, după testul meu pe telefon (Poliție, 30.11, 10:47): rândul „trebuia acum X min” e mic, se
+  pierde între titlu și ora mare și coboară în pagină cu cardul liniei lui când următorul autobuz e pe altă linie
+  (11 întârzie, dar 21 vine primul). În loc: o zonă separată deasupra tuturor cardurilor, cu un card gri pe fiecare
+  plecare trecută, de pe orice linie, cea mai recentă primul; C-002 neschimbat.
+
+**Ce am primit**
+- PROPOSAL D-072 (înlocuiește D-070), cu trei întrebări: un card pe linie + capăt (C-002 are un singur `recent` pe
+  grup), token nou gri neutru `--color-past` sau `--color-divider` (nuanță rece, link 4,68:1 în light), grupul doar
+  cu plecarea trecută numai în zonă.
+
+**Ce am făcut cu răspunsul**
+- Am aprobat D-072: un card pe linie + capăt, `--color-past` (#e3e5e8 / #24282d), grupul doar cu plecarea trecută
+  numai în zonă. Am cerut testele, screenshot-urile, merge și push.
+
 ## 2026-11-30 · Eticheta liniei: confort vizual în dark
 **Unealta:** Claude Code (model Claude Opus 5.5), pe `main`.
 

@@ -60,7 +60,8 @@ pe toate zilele (`ServiceDays` → un `values` cu zi, fereastră și serviciu), 
 perioada de valabilitate și sărbătorile stau în memorie (`PerFeedVersion`), golite la `FeedImported`
 (DATA.md → Performanță). Planificatorul: 5 interogări pe cerere. D-070: fereastra plecărilor începe cu 15 minute
 mai devreme; cea mai recentă plecare trecută a fiecărui grup devine `Group.recent`, cu media din
-`Deviations.usual` (o interogare în plus, doar dacă există plecări trecute).
+`Deviations.usual` (o interogare în plus, doar dacă există plecări trecute). D-072: pagina le arată în zona „Trebuiau să treacă”
+(`StationBoard.past()`, fragmentul `trecute.html`), iar cardurile de dedesubt sunt `StationBoard.upcoming()`.
 
 Plan, din deciziile aprobate:
 1. **Import (construit):** `import.yml` → `POST /admin/import` (token) → `GtfsImportService` pe un fir separat: descarcă arhiva într-un fișier temporar, calculează SHA-256; același checksum ca versiunea activă → `UNCHANGED`, fără versiune nouă. Altfel, într-o tranzacție: rând nou în `feed_versions`, fișierele în ordinea cheilor străine (agency → stops → routes → calendar → calendar_dates → shapes → trips → stop_times), fiecare printr-un singur `COPY ... FROM STDIN`, activarea, ștergerea versiunilor mai vechi decât cea anterioară, `ANALYZE`. Orice eroare → rollback, starea `FAILED`, versiunea activă rămâne. Starea e în memorie; workflow-ul o întreabă la fiecare minut. Raportul de diferențe (D-003): încă nu.

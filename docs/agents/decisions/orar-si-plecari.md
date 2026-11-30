@@ -71,11 +71,20 @@
 - **Confirmed:** 2026-11-30
 
 ## D-070 · Plecarea trecută rămâne vizibilă 15 minute, cu întârzierea obișnuită raportată
-- **Status:** approved
+- **Status:** superseded-by D-072
 - **Date:** 2026-11-30
 - **Rule:** Completează D-018. Pe pagina de stație și în lista desfăcută de pe „Acasă”, pentru fiecare grup (D-051), cea mai recentă plecare de acum 1–15 minute (minute întregi, rotunjite în jos) apare ca un rând mic, în `--color-text-muted` (contrast ≥ 4,5:1), deasupra celor 3 plecări viitoare, fără să ia locul uneia. Text: „trebuia acum X min” + „de obicei ±N min la ora asta (K rapoarte)”, media rapoartelor aceleiași linii (ambele sensuri), aceleiași ore din orar și aceluiași tip de zi (D-016, D-061), calculată la fiecare cerere, rotunjită la minut; fără rapoarte: „poate întârzia”. Pentru utilizatorul logat: linkul „A venit? Raportează”, spre formularul D-028. Un grup fără plecări viitoare, dar cu o plecare în ultimele 15 minute, apare doar cu rândul trecut. Cursele care se termină în stație nu apar (D-048). JSON-ul C-002 are aceleași date (`recent`, D-050).
 - **Why:** Testul pe teren al autorului, joi 26.11.2026: autobuzul din orar la 16:41 a venit la 16:55, iar plecarea a dispărut din aplicație la 16:42.
 - **Rejected:** rândul trecut în locul uneia dintre cele 3 plecări; media precalculată; estomparea cu opacitate.
 - **Evidence:** cererea și răspunsurile autorului la /plan, 2026-11-30
+- **Source:** user · confidence high
+
+## D-072 · Plecările trecute stau într-o zonă separată, „Trebuiau să treacă”, deasupra tuturor cardurilor
+- **Status:** approved
+- **Date:** 2026-11-30
+- **Rule:** Înlocuiește D-070 și completează D-018. Pe pagina de stație și în lista desfăcută a fiecărei favorite de pe „Acasă”, cea mai recentă plecare de acum 1–15 minute (minute întregi, rotunjite în jos) a fiecărui grup (linie + capăt, D-051) apare într-o zonă separată, deasupra tuturor cardurilor de plecări, cu titlul mic „Trebuiau să treacă”: câte un card pe grup, cea mai recentă primul. Zona e aceeași în „După oră” și „După linie” și nu depinde de ordinea cardurilor de dedesubt sau de linia care vine următoarea. Cardul: eticheta liniei (D-071) și capătul, apoi „HH:MM · trebuia acum X min · ” + „de obicei ±N min la ora asta (K rapoarte)” (media rapoartelor aceleiași linii, ambele sensuri, aceleiași ore din orar și aceluiași tip de zi, D-016, D-061, calculată la fiecare cerere, rotunjită la minut) sau „poate întârzia” fără rapoarte, la `--text-md`; pentru utilizatorul logat, linkul „A venit? Raportează” spre formularul D-028. Fundal gri neutru `--color-past`, fără bordura colorată de sus și fără opacitate; textul în `--color-text-muted` (≥ 4,5:1 pe `--color-past`). Rândul trecut nu mai apare în cardul liniei; un grup doar cu plecarea trecută apare numai în zonă. Rândul strâns de pe „Acasă” (D-062) rămâne neschimbat. Cursele care se termină în stație nu apar (D-048). JSON-ul C-002 nu se schimbă (`recent` pe grup, D-050).
+- **Why:** Testul autorului pe telefon (Poliție, 30.11.2026, 10:47): rândul mic se pierdea între titlu și ora mare și cobora în pagină cu cardul liniei lui când următorul autobuz era pe altă linie (11 întârzia, dar 21 venea primul).
+- **Rejected:** rândul trecut în cardul liniei (D-070); un card pentru fiecare plecare trecută, nu pe grup (ar schimba C-002); fundalul `--color-divider` (nuanță rece, link sub 4,7:1 în light); estomparea cu opacitate.
+- **Evidence:** răspunsul autorului la PROPOSAL, 2026-11-30
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-30

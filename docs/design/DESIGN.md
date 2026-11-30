@@ -116,6 +116,7 @@ Aprobate 2026-11-19 (D-027); culorile înlocuite cu varianta „rece” din D-04
 | `--color-text-muted` | #4c5d6c (6,4 / 5,8) | #a6b6c4 (8,5 / 7,3) | text secundar |
 | `--color-border` | #748797 (3,5 / 3,2) | #5f7385 (3,6 / 3,1) | borduri de câmpuri, eticheta liniei fără culoare |
 | `--color-divider` | #d2e0eb | #263646 | separatoare decorative (fără cerință de contrast) |
+| `--color-past` | #e3e5e8 | #24282d | gri neutru: cardurile „Trebuiau să treacă” (D-072); pe el `--color-text-muted` 5,4 / 7,1 și `--color-accent` 5,0 / 7,3 |
 | `--color-accent` | #0f62a8 (5,9 / 5,4) | #7cbcf5 (8,7 / 7,5) | butoane, linkuri, inelul de focus |
 | `--color-on-accent` | #ffffff (6,3 pe accent) | #06213a (8,1 pe accent) | text pe accent |
 | `--color-danger` | #b42318 (6,2 / 5,6) | #ff8a80 (7,7 / 6,7) | erori, ștergere, „Ieșire” din antet (doar textul) |

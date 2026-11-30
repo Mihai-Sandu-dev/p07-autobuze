@@ -16,7 +16,7 @@
 :root {
   /* D-042, varianta „rece” — scrise direct în mock până la /plan-ul care le pune în DESIGN.md */
   --color-bg: #f3f8fc; --color-surface: #e4eef6; --color-text: #13212d;
-  --color-text-muted: #4c5d6c; --color-border: #748797; --color-divider: #d2e0eb;
+  --color-text-muted: #4c5d6c; --color-border: #748797; --color-divider: #d2e0eb; --color-past: #e3e5e8;
   --color-accent: #0f62a8; --color-on-accent: #ffffff; --color-danger: #b42318;
   --color-success: #1a7340; --color-warning: #8a5a00; --color-time: #08121b;
   --shadow-card: 0 1px 2px rgb(20 50 80 / 0.06), 0 4px 12px rgb(20 50 80 / 0.08);
@@ -37,7 +37,7 @@
 }
 :root[data-theme="dark"] {
   --color-bg: #111a23; --color-surface: #1a2734; --color-text: #e6eef5;
-  --color-text-muted: #a6b6c4; --color-border: #5f7385; --color-divider: #263646;
+  --color-text-muted: #a6b6c4; --color-border: #5f7385; --color-divider: #263646; --color-past: #24282d;
   --color-accent: #7cbcf5; --color-on-accent: #06213a; --color-danger: #ff8a80;
   --color-success: #6fd49a; --color-warning: #f0c062; --color-time: #ffffff;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.30), 0 4px 14px rgb(0 0 0 / 0.35);
@@ -235,12 +235,17 @@ a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--spac
 .harta-mini .pin.mic { stroke-width: 2; }
 .page .fav { box-shadow: var(--shadow-card); animation: apare var(--motion-base) var(--ease-out) both; }
 .page .fav:hover { box-shadow: var(--shadow-card-hover); }
-/* D-070 (autor, 2026-11-30): plecarea de acum 1–15 minute, rând mic estompat deasupra celor 3 viitoare */
-.recent { margin: var(--space-2) 0 0; font: var(--text-xs) var(--font-text); color: var(--color-text-muted);
-  display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; }
-.recent .ora { display: inline; font: 600 var(--text-xs) var(--font-mono); color: var(--color-text-muted); }
-.recent a { color: var(--color-accent); }
-.randuri .recent { grid-column: 1 / -1; margin: 0; }
+/* D-072 (autor, 2026-11-30): zona „Trebuiau să treacă”, deasupra tuturor cardurilor; card gri neutru pe linie + capăt,
+   cea mai recentă primul, fără bordura liniei și fără opacitate; înlocuiește rândul mic din card (D-070) */
+.trecute { margin-top: var(--space-5); }
+.trecute h2 { font: 600 var(--text-sm) var(--font-text); color: var(--color-text-muted); margin: 0 0 var(--space-2); }
+.trecute ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.trecuta { background: var(--color-past); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); color: var(--color-text-muted); }
+.trecuta .grup-cap { display: flex; align-items: center; gap: var(--space-3); }
+.trecuta .sens { font-weight: 600; }
+.trecuta p { margin: var(--space-2) 0 0; font: var(--text-md) var(--font-text); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: baseline; }
+.trecuta p a { color: var(--color-accent); }
+.fav-plecari .trecute { position: relative; cursor: auto; margin: var(--space-2) 0 var(--space-3); }
 </style>
 </head>
 <body>
@@ -325,10 +330,18 @@ function fav(f) {
       <span class="cand-ora"><span class="ora">${p.ora}</span>${cand(p)}</span></p>
     <svg class="ic chevron" aria-hidden="true"><use href="#i-jos"/></svg></div>
     <details class="fav-plecari"><summary><span class="sr">Toate plecările din ${f.nume}</span></summary>
-    <ul class="randuri">${f.randuri.map((x, i) => `<li>${i === 0 ? `<p class="recent"><span class="ora">16:36</span><span>trebuia acum 4 min · poate întârzia</span><a href="#">A venit? Raportează</a></p>` : ""}${eticheta(x.linie)}
+    ${trecute([{ linie: f.randuri[f.randuri.length - 1].linie, sens: f.randuri[f.randuri.length - 1].sens, ora: "16:36", acum: 4, text: "poate întârzia" }], true)}
+    <ul class="randuri">${f.randuri.map(x => `<li>${eticheta(x.linie)}
         <span class="sens">${icon("sageata")}<span class="sr">spre </span>${x.sens}</span>
         <span class="cand-ora"><span class="sr">Următoarea plecare: </span><span class="ora">${x.ora}</span>
           ${cand(x)}</span></li>`).join("")}</ul></details></section>`;
+}
+function trecute(lista, logat) {
+  // D-072: câte un card pe linie + capăt, cea mai recentă primul (lista vine deja ordonată)
+  if (!lista.length) return "";
+  return `<section class="trecute" aria-label="Trebuiau să treacă"><h2>Trebuiau să treacă</h2><ul>${lista.map(t =>
+    `<li class="trecuta"><div class="grup-cap">${eticheta(t.linie)}<span class="sens">${icon("sageata")}<span class="sr">spre </span>${t.sens}</span></div>
+      <p><span>${t.ora} · trebuia acum ${t.acum} min · ${t.text}</span>${logat ? `<a href="#">A venit? Raportează</a>` : ""}</p></li>`).join("")}</ul></section>`;
 }
 function harta(n) {
   const pins = [[120,70],[205,60],[260,95],[160,110],[300,50],[90,40],[230,125],[330,110],[60,100],[180,35]].slice(0, n);
