@@ -235,16 +235,20 @@ a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--spac
 .harta-mini .pin.mic { stroke-width: 2; }
 .page .fav { box-shadow: var(--shadow-card); animation: apare var(--motion-base) var(--ease-out) both; }
 .page .fav:hover { box-shadow: var(--shadow-card-hover); }
-/* D-072 (autor, 2026-11-30): zona „Trebuiau să treacă”, deasupra tuturor cardurilor; card gri neutru pe linie + capăt,
-   cea mai recentă primul, fără bordura liniei și fără opacitate; înlocuiește rândul mic din card (D-070) */
-.trecute { margin-top: var(--space-5); }
-.trecute h2 { font: 600 var(--text-sm) var(--font-text); color: var(--color-text-muted); margin: 0 0 var(--space-2); }
-.trecute ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-.trecuta { background: var(--color-past); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); color: var(--color-text-muted); }
+/* D-073 (autor, 2026-11-30): „Trebuiau să treacă (N)” e un singur chenar gri deasupra tuturor cardurilor, rânduri
+   compacte, cea mai recentă primul; primele 2 vizibile, restul într-un <details> („Arată încă N” / „Arată mai puțin”) */
+.trecute { margin-top: var(--space-5); background: var(--color-past); border-radius: var(--radius-md); padding: var(--space-2) var(--space-4); color: var(--color-text-muted); }
+.trecute h2 { font: 600 var(--text-sm) var(--font-text); color: var(--color-text-muted); margin: var(--space-1) 0; }
+.trecute ul { list-style: none; margin: 0; padding: 0; }
+.trecuta { padding: var(--space-2) 0; border-top: 1px solid var(--color-divider); }
 .trecuta .grup-cap { display: flex; align-items: center; gap: var(--space-3); }
 .trecuta .sens { font-weight: 600; }
-.trecuta p { margin: var(--space-2) 0 0; font: var(--text-md) var(--font-text); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: baseline; }
+.trecuta p { margin: var(--space-1) 0 0; font: var(--text-md) var(--font-text); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: baseline; }
 .trecuta p a { color: var(--color-accent); }
+.trecute-rest > summary { list-style: none; cursor: pointer; color: var(--color-accent); font: 600 var(--text-sm) var(--font-text); padding: var(--space-2) 0; border-top: 1px solid var(--color-divider); }
+.trecute-rest > summary::-webkit-details-marker { display: none; }
+.trecute-rest > summary .deschis, .trecute-rest[open] > summary .inchis { display: none; }
+.trecute-rest[open] > summary .deschis { display: inline; }
 .fav-plecari .trecute { position: relative; cursor: auto; margin: var(--space-2) 0 var(--space-3); }
 </style>
 </head>
@@ -337,11 +341,15 @@ function fav(f) {
           ${cand(x)}</span></li>`).join("")}</ul></details></section>`;
 }
 function trecute(lista, logat) {
-  // D-072: câte un card pe linie + capăt, cea mai recentă primul (lista vine deja ordonată)
+  // D-073: un singur chenar, cea mai recentă primul (lista vine deja ordonată); primele 2 vizibile, restul în <details>
   if (!lista.length) return "";
-  return `<section class="trecute" aria-label="Trebuiau să treacă"><h2>Trebuiau să treacă</h2><ul>${lista.map(t =>
-    `<li class="trecuta"><div class="grup-cap">${eticheta(t.linie)}<span class="sens">${icon("sageata")}<span class="sr">spre </span>${t.sens}</span></div>
-      <p><span>${t.ora} · trebuia acum ${t.acum} min · ${t.text}</span>${logat ? `<a href="#">A venit? Raportează</a>` : ""}</p></li>`).join("")}</ul></section>`;
+  const rand = t => `<li class="trecuta"><div class="grup-cap">${eticheta(t.linie)}<span class="sens">${icon("sageata")}<span class="sr">spre </span>${t.sens}</span></div>
+      <p><span>${t.ora} · trebuia acum ${t.acum} min · ${t.text}</span>${logat ? `<a href="#">A venit? Raportează</a>` : ""}</p></li>`;
+  const rest = lista.slice(2);
+  return `<section class="trecute" aria-label="Trebuiau să treacă"><h2>Trebuiau să treacă (${lista.length})</h2>
+    <ul>${lista.slice(0, 2).map(rand).join("")}</ul>
+    ${rest.length ? `<details class="trecute-rest"><summary><span class="inchis">Arată încă ${rest.length}</span><span class="deschis">Arată mai puțin</span></summary>
+      <ul>${rest.map(rand).join("")}</ul></details>` : ""}</section>`;
 }
 function harta(n) {
   const pins = [[120,70],[205,60],[260,95],[160,110],[300,50],[90,40],[230,125],[330,110],[60,100],[180,35]].slice(0, n);

@@ -15,5 +15,6 @@
 ### [Orar si plecari](decisions/orar-si-plecari.md)
 - D-014 · Tipuri de zi: lucrătoare, sâmbătă, duminică și sărbătoare legală · _superseded-by D-061_
 - D-070 · Plecarea trecută rămâne vizibilă 15 minute, cu întârzierea obișnuită raportată · _superseded-by D-072_
+- D-072 · Plecările trecute stau într-o zonă separată, „Trebuiau să treacă”, deasupra tuturor cardurilor · _superseded-by D-073_
 
 ---

@@ -60,7 +60,7 @@ pe toate zilele (`ServiceDays` → un `values` cu zi, fereastră și serviciu), 
 perioada de valabilitate și sărbătorile stau în memorie (`PerFeedVersion`), golite la `FeedImported`
 (DATA.md → Performanță). Planificatorul: 5 interogări pe cerere. D-070: fereastra plecărilor începe cu 15 minute
 mai devreme; cea mai recentă plecare trecută a fiecărui grup devine `Group.recent`, cu media din
-`Deviations.usual` (o interogare în plus, doar dacă există plecări trecute). D-072: pagina le arată în zona „Trebuiau să treacă”
+`Deviations.usual` (o interogare în plus, doar dacă există plecări trecute). D-072 / D-073: pagina le arată în chenarul „Trebuiau să treacă”
 (`StationBoard.past()`, fragmentul `trecute.html`), iar cardurile de dedesubt sunt `StationBoard.upcoming()`.
 
 Plan, din deciziile aprobate:

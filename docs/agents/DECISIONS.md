@@ -61,7 +61,7 @@
 - D-048 · Următoarele plecări nu arată cursele care se termină în stație
 - D-051 · Un grup din „Următoarele plecări” = linie + capăt (trip_headsign)
 - D-061 · Tipuri de zi: lucrătoare, sâmbătă, duminică sau sărbătoare legală (eticheta zilei și media abaterilor)
-- D-072 · Plecările trecute stau într-o zonă separată, „Trebuiau să treacă”, deasupra tuturor cardurilor
+- D-073 · „Trebuiau să treacă” e un singur chenar compact: primele 2 plecări vizibile, restul într-un `<details>`
 
 ### [Planificator](decisions/planificator.md)
 - D-002 · Planificatorul caută itinerarii cu maxim un transfer

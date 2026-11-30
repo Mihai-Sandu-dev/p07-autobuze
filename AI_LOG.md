@@ -3,6 +3,22 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · „Trebuiau să treacă” compact
+**Unealta:** Claude Code (model Claude Opus 5.5), pe `main`.
+
+**Ce am cerut**
+- Ajustare la D-072, după testul meu pe mobil (Casa Armatei, 30.11, 19:58): cu 9 plecări trecute, zona ocupa un
+  ecran întreg și împingea plecările viitoare jos. În loc: un singur chenar gri, „Trebuiau să treacă (N)”, rânduri
+  compacte, primele 2 vizibile și restul într-un `<details>` „Arată încă N”, fără JS.
+
+**Ce am primit**
+- PROPOSAL D-073 (înlocuiește D-072), cu testele propuse (1, 2 și 9 plecări, plus tastatura și contrastul în UI) și o
+  întrebare: ce spune `<summary>` după deschidere.
+
+**Ce am făcut cu răspunsul**
+- Am aprobat D-073: „Arată încă N” când e strâns, „Arată mai puțin” când e deschis. Am cerut testele,
+  screenshot-urile, merge și push.
+
 ## 2026-11-30 · „Trebuiau să treacă”: plecările trecute într-o zonă separată
 **Unealta:** Claude Code (model Claude Opus 5.5), pe `main`.
 
