@@ -97,11 +97,17 @@ main.statie { padding: var(--space-4); }
 .sens .ic { color: var(--color-text-muted); margin-inline-end: var(--space-1); }
 .sens small { display: block; font: 400 var(--text-sm) var(--font-text); color: var(--color-text-muted); }
 
-/* DS-autobuze-eticheta-linie: culorile din feed, cu regula de contrast (LineColors) */
+/* DS-autobuze-eticheta-linie (D-071): server-ul pune --eticheta / --eticheta-text (light) și --eticheta-dark
+   (culoarea liniei amestecată cu suprafața dark, calculată în LineColors); în dark textul e mereu alb */
 .eticheta {
   font: 700 var(--text-md) var(--font-text); padding: 0 var(--space-3); min-width: var(--space-5);
   text-align: center; border-radius: var(--radius-pill); flex: none; border: 1px solid transparent;
+  background: var(--eticheta); color: var(--eticheta-text);
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .eticheta { background: var(--eticheta-dark); color: #ffffff; }
+}
+:root[data-theme="dark"] .eticheta { background: var(--eticheta-dark); color: #ffffff; }
 .eticheta.fara-culoare { border-color: var(--color-border); }
 
 /* DS-autobuze-rand-plecare: prima plecare mare, ca pe panou; celelalte două mai mici */

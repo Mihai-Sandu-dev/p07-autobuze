@@ -28,6 +28,11 @@ public record Plan(Place from, Place to, LocalDateTime at, String dayLabel, bool
     /** O cursă din itinerariu: linia, capătul, culorile etichetei (hex fără „#”), urcarea și coborârea. */
     public record Leg(String line, String headsign, String color, String textColor, Place from, Place to,
             LocalDateTime departure, LocalDateTime arrival) {
+
+        /** Fundalul etichetei în dark (D-071); doar pentru pagină, nu intră în JSON. */
+        public String darkColor() {
+            return LineColors.darkBackground(color);
+        }
     }
 
     /**

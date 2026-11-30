@@ -136,6 +136,7 @@ class StationControllerIT {
                 .andExpect(jsonPath("$.groups[0].headsign").value("Piața Cibin"))
                 .andExpect(jsonPath("$.groups[0].color").value("FFFFFF"))
                 .andExpect(jsonPath("$.groups[0].textColor").value("000000"))
+                .andExpect(jsonPath("$.groups[0].darkColor").doesNotExist()) // C-002 neschimbat (D-071)
                 .andExpect(jsonPath("$.groups[0].departures[0].time").value("23:50"))
                 .andExpect(jsonPath("$.groups[0].departures[0].at").value("2026-11-25T23:50:00"))
                 .andExpect(jsonPath("$.groups[0].departures[0].tomorrow").value(false))

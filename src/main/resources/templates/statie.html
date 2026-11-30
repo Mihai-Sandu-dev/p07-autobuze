@@ -56,7 +56,7 @@
              th:attr="aria-label=${'Linia ' + g.line + ' spre ' + g.headsign}">
       <div class="grup-cap">
         <a class="eticheta" th:classappend="${g.color == 'FFFFFF'} ? 'fara-culoare'"
-           th:style="${'background: #' + g.color + '; color: #' + g.textColor}"
+           th:style="${'--eticheta: #' + g.color + '; --eticheta-text: #' + g.textColor + '; --eticheta-dark: #' + g.darkColor()}"
            th:href="@{/linie/{l}(l=${g.line})}" th:aria-label="${'Linia ' + g.line + ', pagina liniei'}" href="/linie/19" aria-label="Linia 19, pagina liniei" th:text="${g.line}">19</a>
         <span class="sens"><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg><span class="sr">spre </span><span
             th:text="${g.headsign}">Marquardt</span><small th:if="${!#lists.isEmpty(g.departures) and #lists.size(g.departures) < 3}"

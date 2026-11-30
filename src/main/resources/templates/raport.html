@@ -11,7 +11,7 @@
 <main class="formular raport">
   <h1>Raportează o abatere</h1>
   <p class="intro"><span class="eticheta" th:classappend="${culori.background == 'FFFFFF'} ? 'fara-culoare'"
-      th:style="${'background: #' + culori.background + '; color: #' + culori.text}" th:text="${linie}">11</span>
+      th:style="${'--eticheta: #' + culori.background + '; --eticheta-text: #' + culori.text + '; --eticheta-dark: #' + culori.darkBackground()}" th:text="${linie}">11</span>
     <span><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg> <span
         th:text="${capat + ' · stația ' + station.name}">Aumovio · stația Turnișor</span></span></p>
 

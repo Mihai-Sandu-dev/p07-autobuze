@@ -26,6 +26,11 @@ public record StationBoard(Station station, LocalDateTime now, String dayLabel, 
         public Group(String line, String headsign, String color, String textColor, List<Entry> departures) {
             this(line, headsign, color, textColor, departures, null);
         }
+
+        /** Fundalul etichetei în dark (D-071); doar pentru pagină, nu intră în JSON (C-002). */
+        public String darkColor() {
+            return LineColors.darkBackground(color);
+        }
     }
 
     /**

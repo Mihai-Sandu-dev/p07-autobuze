@@ -68,7 +68,7 @@
                   : 'Transfer: mergi ' + t.walkM + ' m pe jos până la ' + t.toStop.name + ' (' + t.walkMin + ' min), apoi aștepți ' + t.waitMin + ' min'}">Transfer la Teatru: aștepți 4 min</span></li>
             <li class="pas">
               <a class="eticheta" th:classappend="${leg.color == 'FFFFFF'} ? 'fara-culoare'"
-                 th:style="${'background: #' + leg.color + '; color: #' + leg.textColor}"
+                 th:style="${'--eticheta: #' + leg.color + '; --eticheta-text: #' + leg.textColor + '; --eticheta-dark: #' + leg.darkColor()}"
                  th:href="@{/linie/{l}(l=${leg.line})}" th:aria-label="${'Linia ' + leg.line + ', pagina liniei'}"
                  href="/linie/19" aria-label="Linia 19, pagina liniei" th:text="${leg.line}">19</a>
               <span class="text"><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg><span class="sr">spre </span><span

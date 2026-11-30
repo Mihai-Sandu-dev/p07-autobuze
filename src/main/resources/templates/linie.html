@@ -23,7 +23,7 @@
 
     <section class="linie-cap">
       <h1><span class="eticheta" th:classappend="${color == 'FFFFFF'} ? 'fara-culoare'"
-            th:style="${'background: #' + color + '; color: #' + page.colors.text}" th:text="${page.line}">11</span><span
+            th:style="${'--eticheta: #' + color + '; --eticheta-text: #' + page.colors.text + '; --eticheta-dark: #' + page.colors.darkBackground()}" th:text="${page.line}">11</span><span
             th:text="${'Linia ' + page.line}">Linia 11</span></h1>
       <p class="meta" th:text="${(page.longName == null ? '' : page.longName + ' · ')
           + (#lists.size(page.directions) == 1 ? 'un sens' : #lists.size(page.directions) + ' sensuri')}">Turnișor - Aumovio · 2 sensuri</p>

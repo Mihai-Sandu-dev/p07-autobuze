@@ -68,4 +68,43 @@ class TemaUiTest extends UiTest {
             assertThat(background(page)).isEqualTo("rgb(243, 248, 252)");
         }
     }
+
+    /** Fundalul și textul etichetei liniei, apoi valorile din variabilele puse de server (D-071). */
+    static String[] label(Page page) {
+        page.navigate(BASE_URL + "/statie/1051");
+        @SuppressWarnings("unchecked")
+        java.util.List<String> v = (java.util.List<String>) page.evaluate("""
+                () => {
+                  const e = document.querySelector('.grup .eticheta');
+                  const s = getComputedStyle(e);
+                  const probe = document.createElement('span');
+                  e.parentNode.appendChild(probe);
+                  probe.style.color = e.style.getPropertyValue('--eticheta');
+                  const light = getComputedStyle(probe).color;
+                  probe.style.color = e.style.getPropertyValue('--eticheta-dark');
+                  const dark = getComputedStyle(probe).color;
+                  probe.remove();
+                  return [s.backgroundColor, s.color, light, dark];
+                }""");
+        return v.toArray(String[]::new);
+    }
+
+    @Test
+    void lineLabelUsesTheMixedBackgroundAndWhiteTextInDark() {
+        try (BrowserContext dark = browser.newContext(new Browser.NewContextOptions().setColorScheme(ColorScheme.DARK));
+             BrowserContext light = browser.newContext(new Browser.NewContextOptions().setColorScheme(ColorScheme.LIGHT))) {
+            String[] d = label(dark.newPage());
+            assertThat(d[0]).isEqualTo(d[3]);
+            assertThat(d[1]).isEqualTo("rgb(255, 255, 255)");
+            String[] l = label(light.newPage());
+            assertThat(l[0]).isEqualTo(l[2]);
+            assertThat(l[1]).isIn("rgb(255, 255, 255)", "rgb(0, 0, 0)");
+            assertThat(l[0]).isNotEqualTo(d[0]);
+
+            Page chosen = light.newPage();
+            chosen.navigate(BASE_URL + "/");
+            chosen.evaluate("localStorage.setItem('tema', 'dark')");
+            assertThat(label(chosen)[0]).isEqualTo(d[3]);
+        }
+    }
 }

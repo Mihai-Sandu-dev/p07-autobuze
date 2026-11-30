@@ -49,7 +49,7 @@
             <p class="nota" th:if="${n == null}">Nicio plecare azi sau mâine.</p>
             <p class="prima" th:if="${n != null}" th:with="d=${n.departures[0]}"><span class="sr">Cea mai apropiată plecare: linia </span><span
                 class="eticheta" th:classappend="${n.color == 'FFFFFF'} ? 'fara-culoare'"
-                th:style="${'background: #' + n.color + '; color: #' + n.textColor}" th:text="${n.line}">11</span>
+                th:style="${'--eticheta: #' + n.color + '; --eticheta-text: #' + n.textColor + '; --eticheta-dark: #' + n.darkColor()}" th:text="${n.line}">11</span>
               <span class="cand-ora"><span class="ora" th:text="${d.time}">16:43</span>
               <span class="cand" th:if="${d.tomorrow}"><span class="chip-maine">mâine</span></span>
               <span class="cand" th:unless="${d.tomorrow}" th:text="${d.untilText()}">în 3 min</span></span></p>
@@ -64,7 +64,7 @@
                   <span th:text="${'trebuia acum ' + g.recent.minutesAgo + ' min · ' + g.recent.usualText}">trebuia acum 4 min · poate întârzia</span><a
                     th:href="@{/raport(statie=${f.stopId},linie=${g.line},capat=${g.headsign})}" href="/raport">A venit? Raportează</a></p>
                 <span class="eticheta" th:classappend="${g.color == 'FFFFFF'} ? 'fara-culoare'"
-                      th:style="${'background: #' + g.color + '; color: #' + g.textColor}" th:text="${g.line}">11</span>
+                      th:style="${'--eticheta: #' + g.color + '; --eticheta-text: #' + g.textColor + '; --eticheta-dark: #' + g.darkColor()}" th:text="${g.line}">11</span>
                 <span class="sens"><svg class="ic" aria-hidden="true"><use href="#i-sageata"/></svg><span class="sr">spre </span><span
                     th:text="${g.headsign}">Aumovio</span></span>
                 <span class="cand-ora" th:if="${d != null}"><span class="sr">Următoarea plecare: </span><span class="ora" th:text="${d.time}">16:43</span>
