@@ -101,8 +101,9 @@ class StationControllerIT {
                 .andExpect(content().string(containsString("src=\"/vendor/leaflet/leaflet.js\"")))
                 .andExpect(content().string(containsString("src=\"/js/harta-mini.js\"")))
                 .andExpect(content().string(containsString("Vezi pe hartă")))
-                // „Hartă” din antet (D-030); aici nu e pagina curentă
-                .andExpect(content().string(containsString("<a href=\"/harta\">Hartă</a>")));
+                // „Hartă” din antet (D-030); aici nu e pagina curentă, ci secțiunea ei: aria-current="true", nu "page"
+                // (rafinarea designului, varianta (a), aprobată de autor 2026-11-30)
+                .andExpect(content().string(containsString("<a href=\"/harta\" aria-current=\"true\">Hartă</a>")));
     }
 
     @Test

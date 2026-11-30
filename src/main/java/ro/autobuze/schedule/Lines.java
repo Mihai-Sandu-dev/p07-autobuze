@@ -153,7 +153,7 @@ public class Lines {
                     });
         }
         List<LinePage.Hour> rows = hours.entrySet().stream()
-                .map(e -> new LinePage.Hour(String.format("%02d", e.getKey() % 24), e.getValue())).toList();
+                .map(e -> new LinePage.Hour(e.getKey(), String.format("%02d", e.getKey() % 24), e.getValue())).toList();
 
         return new LinePage.Direction(group.get(0).headsign(), route, shape(p, byPattern.get(main), route),
                 new LinePage.Timetable(days, rows), byPattern.size() > 1);

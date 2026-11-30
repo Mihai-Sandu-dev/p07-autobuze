@@ -45,21 +45,28 @@
           </section>
           <section th:attr="aria-label=${'Orarul spre ' + dir.headsign}">
             <h3 th:text="${'Orarul din ' + dir.stops[0].name}">Orarul din Turnișor</h3>
+            <!-- D-075: pe mobil, o singură coloană, aleasă cu tab-urile (linkuri ?zi=…, fără JS); de la 700 px, toate trei -->
+            <nav class="zile-tab" aria-label="Ziua din orar"><a th:each="d, it : ${dir.timetable.days}" th:text="${d.label}"
+                th:href="@{/linie/{l}(l=${page.line},zi=${zile[it.index]})}" th:aria-current="${it.index == zi} ? 'page'">Lucrătoare</a></nav>
             <div class="orar-wrap">
-              <table class="orar">
-                <thead><tr><th scope="col"><span class="sr">Ora</span></th><th scope="col" th:each="d : ${dir.timetable.days}"><th:block
+              <table class="orar" th:attr="data-zi=${zi}" data-zi="0">
+                <thead><tr><th scope="col"><span class="sr">Ora</span></th><th scope="col" th:each="d, it : ${dir.timetable.days}"
+                    th:class="${'z' + it.index}"><th:block
                     th:text="${d.label}">Lucrătoare</th:block><span th:text="${d.dateText()}">vineri, 27 noiembrie</span></th></tr></thead>
-                <tbody>
+                <tbody th:with="azi=${dir.timetable.todayIndex(acum.toLocalDate())}">
                   <tr th:if="${dir.timetable.emptyDay(0) or dir.timetable.emptyDay(1) or dir.timetable.emptyDay(2)}">
                     <th scope="row"></th>
-                    <td th:each="d, it : ${dir.timetable.days}" th:classappend="${dir.timetable.emptyDay(it.index)} ? 'nu-circula'"
+                    <td th:each="d, it : ${dir.timetable.days}" th:class="${'z' + it.index + (dir.timetable.emptyDay(it.index) ? ' nu-circula' : '')}"
                         th:text="${dir.timetable.emptyDay(it.index)} ? 'Nu circulă' : ''"></td>
                   </tr>
-                  <tr th:each="h : ${dir.timetable.hours}">
+                  <!-- D-075: în coloana de azi, rândul orei curente și „următoarea” plecare -->
+                  <tr th:each="h : ${dir.timetable.hours}" th:class="${dir.timetable.isCurrentHour(h, acum)} ? 'ora-curenta'">
                     <th scope="row" th:text="${h.label}">05</th>
-                    <td th:each="mins : ${h.perDay}"><th:block th:each="m, mi : ${mins}"><span class="alt-traseu"
-                        title="Traseu diferit" th:if="${m.otherRoute}" th:text="${m.minute}">25</span><th:block
-                        th:unless="${m.otherRoute}" th:text="${m.minute}">10</th:block><th:block th:unless="${mi.last}"> </th:block></th:block></td>
+                    <td th:each="mins, di : ${h.perDay}" th:class="${'z' + di.index + (di.index == azi ? ' azi' : '')}"><th:block
+                        th:each="m, mi : ${mins}"><span th:class="${dir.timetable.isNext(h, di.index, mi.index, acum)} ? 'm urmatoarea' : 'm'"><span
+                        class="alt-traseu" title="Traseu diferit" th:if="${m.otherRoute}" th:text="${m.minute}">25</span><th:block
+                        th:unless="${m.otherRoute}" th:text="${m.minute}">10</th:block><small
+                        th:if="${dir.timetable.isNext(h, di.index, mi.index, acum)}">următoarea</small></span></th:block></td>
                   </tr>
                 </tbody>
               </table>

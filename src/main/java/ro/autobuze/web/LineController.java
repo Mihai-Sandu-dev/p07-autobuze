@@ -1,7 +1,7 @@
 package ro.autobuze.web;
 
 import java.time.Clock;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.server.ResponseStatusException;
 import ro.autobuze.schedule.Deviations;
@@ -38,16 +39,25 @@ class LineController {
     }
 
     @GetMapping("/linie/{line}")
-    String page(@PathVariable String line, Model model) {
+    String page(@PathVariable String line, @RequestParam(required = false) String zi, Model model) {
         model.addAttribute("line", line);
         Optional<Long> fv = calendar.activeFeedVersion();
         model.addAttribute("feedImported", fv.isPresent());
         if (fv.isEmpty()) {
             return "linie";
         }
-        LinePage page = lines.page(fv.get(), line, LocalDate.now(clock))
+        LocalDateTime now = LocalDateTime.now(clock);
+        LinePage page = lines.page(fv.get(), line, now.toLocalDate())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("page", page);
+        // D-075: tab-ul de pe mobil (?zi=…, altfel coloana de azi sau data cea mai apropiată) și ora pentru evidențieri
+        int tab = LinePage.Timetable.tabOf(zi);
+        if (tab < 0) {
+            tab = page.directions().isEmpty() ? 0 : page.directions().get(0).timetable().defaultTab(now.toLocalDate());
+        }
+        model.addAttribute("zi", tab);
+        model.addAttribute("zile", LinePage.Timetable.SLUGS);
+        model.addAttribute("acum", now);
         model.addAttribute("trasee", page.directions().stream()
                 .map(d -> points(d.shape())).collect(Collectors.joining(",", "[", "]")));
         Set<String> stops = new LinkedHashSet<>();

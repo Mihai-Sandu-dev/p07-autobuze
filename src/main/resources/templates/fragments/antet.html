@@ -6,6 +6,8 @@
      apar odată cu paginile lor (planul „scheletul proiectului”): „Hartă” duce la /harta (D-030).
      Vizitator: „Autentificare” cu întoarcere pe pagina curentă (D-032); logat: Acasă · Hartă · Ieșire (ieșirea e POST, D-058).
      Parametrul `pagina` marchează linkul paginii curente. -->
+<!-- Secțiunea curentă (rafinarea designului, 2026-11-30): aria-current="page" pe pagina exactă, "true" pe secțiunea ei
+     (stație, linie, raport → Hartă; înregistrare → Autentificare); pastila vine din app.css. -->
 <header class="antet" th:fragment="antet(pagina)">
   <svg class="sprite" aria-hidden="true">
     <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r="0.5"/><circle cx="16" cy="14.5" r="0.5"/></symbol>
@@ -15,10 +17,10 @@
   <a class="brand" th:href="@{/}" href="/"><img class="logo" src="/img/logo-64.png" th:src="@{/img/logo-64.png}" width="32" height="32" alt="">Staționar</a>
   <nav aria-label="Navigare principală">
     <a th:if="${utilizator != null}" href="/" th:href="@{/}" th:aria-current="${pagina == 'acasa'} ? 'page'">Acasă</a>
-    <a href="/harta" th:href="@{/harta}" th:aria-current="${pagina == 'harta'} ? 'page'">Hartă</a>
+    <a href="/harta" th:href="@{/harta}" th:aria-current="${pagina == 'harta' ? 'page' : (pagina == 'statie' or pagina == 'linie' or pagina == 'raport' ? 'true' : null)}">Hartă</a>
     <a href="/planificator" th:href="@{/planificator}" th:aria-current="${pagina == 'planificator'} ? 'page'">Planificator</a>
     <a th:if="${utilizator == null}" href="/autentificare" th:href="@{/autentificare(inapoi=${caleCurenta})}"
-       th:aria-current="${pagina == 'autentificare'} ? 'page'">Autentificare</a>
+       th:aria-current="${pagina == 'autentificare' ? 'page' : (pagina == 'inregistrare' ? 'true' : null)}">Autentificare</a>
     <a th:if="${admin}" href="/admin" th:href="@{/admin}" th:aria-current="${pagina == 'admin'} ? 'page'">Admin</a>
     <form th:if="${utilizator != null}" class="iesire" action="/iesire" th:action="@{/iesire}" method="post"><button
         type="submit">Ieșire</button></form>

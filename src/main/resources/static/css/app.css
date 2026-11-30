@@ -47,7 +47,11 @@ a { color: var(--color-accent); }
   border-radius: var(--radius-sm); font: var(--text-sm) var(--font-text); transition: background var(--motion-fast);
 }
 .antet nav a:hover { background: var(--color-surface); }
-.antet nav a[aria-current="page"] { font-weight: 600; box-shadow: inset 0 calc(-1 * var(--space-1) / 2) 0 var(--color-text); }
+/* Secțiunea curentă: o pastilă discretă (aria-current="page" pe pagina exactă, "true" pe secțiunea ei) */
+.antet nav a[aria-current] {
+  font-weight: 600; background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-border);
+  border-radius: var(--radius-pill);
+}
 /* „Ieșire” e un formular POST (D-058), arătat ca linkurile de lângă el, cu textul în --color-danger (DS-autobuze-antet) */
 .antet nav .iesire { display: contents; }
 .antet nav .iesire button {
@@ -67,7 +71,7 @@ a { color: var(--color-accent); }
     margin-inline: calc(-1 * var(--space-4)); padding: var(--space-1) var(--space-4);
   }
   .antet nav a, .antet nav .iesire button { flex: none; white-space: nowrap; }
-  .antet nav a[aria-current="page"] { scroll-initial-target: nearest; scroll-margin-inline: var(--space-4); }
+  .antet nav a[aria-current] { scroll-initial-target: nearest; scroll-margin-inline: var(--space-4); }
 }
 
 /* Conținutul paginilor */
@@ -89,7 +93,7 @@ main.statie { padding: var(--space-4); }
 }
 .plecari { margin-top: var(--space-5); display: grid; gap: var(--space-3); }
 .grup {
-  background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
+  background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-card);
   border-top: var(--space-1) solid var(--linie, var(--color-border));
 }
 .grup-cap { display: flex; align-items: center; gap: var(--space-3); }
@@ -133,7 +137,7 @@ main.statie { padding: var(--space-4); }
 .altele li { padding: var(--space-1) var(--space-3); }
 
 /* Stările paginii: fără plecări, orar neimportat */
-.stare { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-5) var(--space-4); margin-top: var(--space-5); }
+.stare { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-5) var(--space-4); margin-top: var(--space-5); box-shadow: var(--shadow-card); }
 .stare h2 { font: 600 var(--text-lg) var(--font-text); margin: 0; }
 
 /* Butoane */
@@ -142,9 +146,13 @@ main.statie { padding: var(--space-4); }
   border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text);
   cursor: pointer; min-height: calc(var(--space-7) - var(--space-1)); box-sizing: border-box;
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-  text-decoration: none; transition: background var(--motion-fast);
+  text-decoration: none; box-shadow: var(--shadow-button);
+  transition: background var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out),
+              transform var(--motion-fast) var(--ease-out);
 }
-.btn:hover { background: var(--color-surface); }
+/* D-042 (ajustată 2026-11-30): butoanele plutesc la hover (1 px, umbra de hover) și revin la apăsare */
+.btn:hover { background: var(--color-surface); box-shadow: var(--shadow-button-hover); transform: translateY(-1px); }
+.btn:active, .btn[disabled]:hover { transform: none; box-shadow: var(--shadow-button); }
 .btn[disabled] { cursor: progress; opacity: 0.7; }
 .btn-primar { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); font-weight: 600; }
 .btn-primar:hover { background: var(--color-accent); filter: brightness(1.08); }
@@ -152,8 +160,12 @@ main.statie { padding: var(--space-4); }
 /* DS-autobuze-statie: harta mică (DS-autobuze-harta-leaflet) și acțiunile */
 .harta-mini {
   display: block; position: relative; aspect-ratio: 5 / 2; border-radius: var(--radius-md); overflow: hidden;
-  background: var(--color-surface); border: 1px solid var(--color-divider);
+  background: var(--color-surface); border: 1px solid var(--color-divider); box-shadow: var(--shadow-card);
+  transition: box-shadow var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
+/* Card clicabil (link): plutește ca butoanele; cardurile neclicabile au doar --shadow-card (D-042, ajustată) */
+.harta-mini:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-1px); }
+.harta-mini:active { box-shadow: var(--shadow-card); transform: none; }
 .harta-mini .harta-leaflet { position: absolute; inset: 0; pointer-events: none; }
 main.statie .statie-cap { margin-top: var(--space-4); }
 .statie-cap .actiuni { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
@@ -270,7 +282,7 @@ input[type="search"] {
 main.formular { max-width: var(--size-form); }
 .intro { color: var(--color-text-muted); font: var(--text-sm) var(--font-text); margin: var(--space-1) 0 0; }
 .card {
-  margin-top: var(--space-5); background: var(--color-surface); border-radius: var(--radius-md);
+  margin-top: var(--space-5); background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-card);
   padding: var(--space-5) var(--space-4); display: grid; gap: var(--space-4);
 }
 .card input[type="email"], .card input[type="password"] {
@@ -298,7 +310,7 @@ main.formular { max-width: var(--size-form); }
   display: flex; gap: var(--space-1); align-items: center;
 }
 .favorite { margin-top: var(--space-5); display: grid; gap: var(--space-3); }
-.fav { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+.fav { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-card); }
 .fav h2 {
   font: 600 var(--text-lg) var(--font-text); margin: 0 0 var(--space-2); overflow-wrap: anywhere;
   display: flex; gap: var(--space-2); align-items: center;
@@ -350,7 +362,7 @@ main.formular { max-width: var(--size-form); }
 .traseu.al-doilea { stroke-dasharray: 2 8; }
 .statie-linie { fill: var(--color-bg); fill-opacity: 1; stroke: var(--color-text); stroke-opacity: 1; stroke-width: 2.5; }
 .sensuri { margin-top: var(--space-5); display: grid; gap: var(--space-3); }
-.sens-bloc { background: var(--color-surface); border-radius: var(--radius-md); border-top: var(--space-1) solid var(--linie, var(--color-border)); }
+.sens-bloc { background: var(--color-surface); border-radius: var(--radius-md); border-top: var(--space-1) solid var(--linie, var(--color-border)); box-shadow: var(--shadow-card); }
 .sens-bloc > summary {
   list-style: none; cursor: pointer; padding: var(--space-3) var(--space-4); display: flex; gap: var(--space-2); align-items: center;
   font: 600 var(--text-md) var(--font-text); min-height: calc(var(--space-7) - var(--space-1)); box-sizing: border-box; overflow-wrap: anywhere;
@@ -384,16 +396,35 @@ table.orar { border-collapse: collapse; width: 100%; font: var(--text-sm) var(--
 .orar th { text-align: start; font: 600 var(--text-xs) var(--font-text); color: var(--color-text-muted); padding: var(--space-1) var(--space-2); vertical-align: bottom; }
 .orar th span { display: block; font-weight: 400; }
 .orar tbody th { font: 700 var(--text-md) var(--font-mono); color: var(--color-text); vertical-align: top; width: var(--space-6); }
+/* D-075: minutele mai mari și mai aerisite */
 .orar td {
-  font: 600 var(--text-sm) var(--font-mono); padding: var(--space-1) var(--space-2); vertical-align: top;
-  border-inline-start: 1px solid var(--color-divider); word-spacing: var(--space-1);
+  font: 600 var(--text-md) var(--font-mono); padding: var(--space-2) var(--space-3); vertical-align: top;
+  border-inline-start: 1px solid var(--color-divider);
 }
+.orar td .m { display: inline-block; margin-inline-end: var(--space-3); line-height: 1.75; }
 .orar tbody tr { border-top: 1px solid var(--color-divider); }
 .orar tbody tr:nth-child(even) { background: var(--color-bg); }
 .orar .alt-traseu { text-decoration: underline dotted; text-underline-offset: var(--space-1); }
 .orar .alt-traseu::after { content: "◦"; font-family: var(--font-text); color: var(--color-text-muted); }
 .orar .nu-circula { color: var(--color-text-muted); font: var(--text-sm) var(--font-text); }
 .nota-orar { margin: var(--space-2) 0 0; font: var(--text-xs) var(--font-text); color: var(--color-text-muted); }
+/* D-075: în coloana de azi, rândul orei curente (bară și ora în accent) și „următoarea” plecare */
+.orar tr.ora-curenta th { color: var(--color-accent); box-shadow: inset var(--space-1) 0 0 var(--color-accent); }
+.orar tr.ora-curenta td.azi { background: var(--color-surface); }
+.orar .urmatoarea { border: 2px solid var(--color-accent); border-radius: var(--radius-pill); padding: 0 var(--space-2); }
+.orar .urmatoarea small { font: 600 var(--text-xs) var(--font-text); color: var(--color-accent); margin-inline-start: var(--space-1); }
+/* D-075: tab-urile zilelor, doar sub 700 px; acolo se vede doar coloana aleasă */
+.zile-tab { display: flex; gap: var(--space-1); margin: 0 0 var(--space-2); flex-wrap: wrap; }
+.zile-tab a {
+  color: var(--color-text); text-decoration: none; font: var(--text-sm) var(--font-text); padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius-pill);
+}
+.zile-tab a[aria-current="page"] { background: var(--color-surface); border-color: var(--color-text); font-weight: 600; }
+@media (min-width: 700px) { .zile-tab { display: none; } }
+@media (max-width: 699.98px) {
+  .orar[data-zi="0"] .z1, .orar[data-zi="0"] .z2, .orar[data-zi="1"] .z0, .orar[data-zi="1"] .z2,
+  .orar[data-zi="2"] .z0, .orar[data-zi="2"] .z1 { display: none; }
+}
 
 /* DS-autobuze-planificator (D-065) */
 .cautare {
@@ -418,7 +449,7 @@ main.planificator .rezultate { margin-top: var(--space-5); }
 main.planificator .rezultate h2 { font: 600 var(--text-lg) var(--font-text); color: var(--color-text); margin: 0; overflow-wrap: anywhere; }
 main.planificator .rezultate .sub { color: var(--color-text-muted); font: var(--text-sm) var(--font-text); margin: var(--space-1) 0 0; }
 .itinerarii { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); }
-.itin { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+.itin { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-card); }
 .itin .ore { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .itin .ore .ora { font: 700 var(--text-time) var(--font-mono); }
 .itin .ore .ic { color: var(--color-text-muted); }
