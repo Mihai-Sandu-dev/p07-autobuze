@@ -36,11 +36,14 @@ class ScreenshotUiTest extends UiTest {
         "DS-autobuze-planificator, /planificator?de=Casa Armatei&la=Turnișor, light, 1280",
         "DS-autobuze-planificator, /planificator?de=Casa Armatei&la=Turnișor, dark, 360",
         "DS-autobuze-planificator, /planificator?de=Casa Armatei&la=Turnișor, dark, 1280",
+        "DS-autobuze-eroare, /nimic, light, 360", "DS-autobuze-eroare, /nimic, light, 1280",
+        "DS-autobuze-eroare, /nimic, dark, 360", "DS-autobuze-eroare, /nimic, dark, 1280",
     })
     void screenshot(String name, String path, String scheme, int width) {
         var options = new Browser.NewContextOptions()
                 .setColorScheme("dark".equals(scheme) ? ColorScheme.DARK : ColorScheme.LIGHT)
-                .setViewportSize(width, 800);
+                .setViewportSize(width, 800)
+                .setLocale("ro-RO").setTimezoneId("Europe/Bucharest"); // dată și oră ca în România (review UX, 17)
         try (BrowserContext context = browser.newContext(options)) {
             Page page = context.newPage();
             page.navigate(BASE_URL + path);
@@ -57,7 +60,8 @@ class ScreenshotUiTest extends UiTest {
     void homeScreenshot(String scheme, int width) {
         var options = new Browser.NewContextOptions()
                 .setColorScheme("dark".equals(scheme) ? ColorScheme.DARK : ColorScheme.LIGHT)
-                .setViewportSize(width, 800);
+                .setViewportSize(width, 800)
+                .setLocale("ro-RO").setTimezoneId("Europe/Bucharest"); // dată și oră ca în România (review UX, 17)
         try (BrowserContext context = browser.newContext(options)) {
             Page page = context.newPage();
             AuthUiTest.registerAndLogIn(page, "/statie/1051", AuthUiTest.newEmail());
@@ -76,7 +80,8 @@ class ScreenshotUiTest extends UiTest {
     void reportScreenshot(String scheme, int width) {
         var options = new Browser.NewContextOptions()
                 .setColorScheme("dark".equals(scheme) ? ColorScheme.DARK : ColorScheme.LIGHT)
-                .setViewportSize(width, 800);
+                .setViewportSize(width, 800)
+                .setLocale("ro-RO").setTimezoneId("Europe/Bucharest"); // dată și oră ca în România (review UX, 17)
         try (BrowserContext context = browser.newContext(options)) {
             Page page = context.newPage();
             AuthUiTest.registerAndLogIn(page, "/statie/1051", AuthUiTest.newEmail());
@@ -101,7 +106,8 @@ class ScreenshotUiTest extends UiTest {
                 "ADMIN_EMAIL și ADMIN_PASSWORD lipsesc din mediul testului");
         var options = new Browser.NewContextOptions()
                 .setColorScheme("dark".equals(scheme) ? ColorScheme.DARK : ColorScheme.LIGHT)
-                .setViewportSize(width, 800);
+                .setViewportSize(width, 800)
+                .setLocale("ro-RO").setTimezoneId("Europe/Bucharest"); // dată și oră ca în România (review UX, 17)
         try (BrowserContext context = browser.newContext(options)) {
             Page page = context.newPage();
             page.navigate(BASE_URL + "/autentificare?inapoi=/admin");

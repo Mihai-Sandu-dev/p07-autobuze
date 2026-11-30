@@ -21,7 +21,9 @@ abstract class UiTest {
     @BeforeAll
     static void startBrowser() {
         playwright = Playwright.create();
-        browser = playwright.chromium().launch();
+        // câmpurile de dată și oră din Chromium headless urmează limba procesului (LANG), nu locale-ul contextului (review UX, 17)
+        browser = playwright.chromium().launch(new com.microsoft.playwright.BrowserType.LaunchOptions()
+                .setArgs(java.util.List.of("--lang=ro-RO")).setEnv(java.util.Map.of("LANG", "ro_RO.UTF-8")));
     }
 
     @AfterAll
