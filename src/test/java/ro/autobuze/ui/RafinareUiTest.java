@@ -146,6 +146,50 @@ class RafinareUiTest extends UiTest {
     }
 
     @Test
+    void withJsATabShowsItsColumnAtOnceWithoutNavigatingOrScrolling() {
+        // D-076: coloana se schimbă instant; pagina nu se reîncarcă și nu se mișcă; URL-ul și aria-current se actualizează
+        try (BrowserContext context = browser.newContext(new Browser.NewContextOptions().setViewportSize(360, 800))) {
+            Page page = context.newPage();
+            page.navigate(BASE_URL + "/linie/19");
+            String tabs = ".sens-bloc[open] .zile-tab";
+            page.evaluate("s => document.querySelector(s).scrollIntoView({block: 'center'})", tabs);
+            page.evaluate("window.__fara_reincarcare = true");
+            Number before = (Number) page.evaluate("window.scrollY");
+
+            page.click(tabs + " a[href*='zi=sambata']");
+
+            assertThat(page.evaluate("window.__fara_reincarcare === true")).as("fără navigare").isEqualTo(true);
+            assertThat(((Number) page.evaluate("window.scrollY")).doubleValue()).isEqualTo(before.doubleValue());
+            assertThat(page.url()).endsWith("/linie/19?zi=sambata");
+            assertThat(page.getAttribute(".sens-bloc[open] table.orar", "data-zi")).isEqualTo("1");
+            assertThat(page.locator(".sens-bloc[open] table.orar thead th.z1").isVisible()).isTrue();
+            assertThat(page.locator(".sens-bloc[open] table.orar thead th.z0").isVisible()).isFalse();
+            assertThat(page.getAttribute(tabs + " a[href*='zi=sambata']", "aria-current")).isEqualTo("page");
+            assertThat(page.getAttribute(tabs + " a[href*='zi=lucratoare']", "aria-current")).isNull();
+            assertThat(page.evaluate("document.activeElement.href")).asString().contains("zi=sambata");
+            // toate sensurile urmează tab-ul ales, ca la server
+            assertThat(page.evaluate("[...document.querySelectorAll('table.orar')].every(t => t.dataset.zi === '1')"))
+                    .isEqualTo(true);
+        }
+    }
+
+    @Test
+    void withoutJsTheTabReloadsAtTheTimetableOfItsDirection() {
+        try (BrowserContext context = browser.newContext(new Browser.NewContextOptions()
+                .setViewportSize(360, 800).setJavaScriptEnabled(false))) {
+            Page page = context.newPage();
+            page.navigate(BASE_URL + "/linie/19");
+            page.click(".sens-bloc >> nth=1 >> summary");
+            page.click(".sens-bloc >> nth=1 >> .zile-tab a[href*='zi=duminica']");
+            page.waitForURL(url -> url.contains("zi=duminica") && url.endsWith("#orar-1"));
+            assertThat(page.getAttribute(".sens-bloc >> nth=1", "open")).isNotNull();
+            assertThat(page.getAttribute(".sens-bloc >> nth=0", "open")).isNull();
+            assertThat(page.locator("#orar-1 table.orar thead th.z2").isVisible()).isTrue();
+            assertThat(((Number) page.evaluate("window.scrollY")).doubleValue()).as("pagina a coborât la orar").isGreaterThan(0);
+        }
+    }
+
+    @Test
     void theCurrentHourIsHighlightedWhenTodayIsAColumn() {
         try (BrowserContext context = browser.newContext()) {
             Page page = context.newPage();

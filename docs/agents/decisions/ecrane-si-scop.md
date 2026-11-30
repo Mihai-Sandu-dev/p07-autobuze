@@ -199,12 +199,21 @@
 - **Confirmed:** 2026-11-30
 
 ## D-075 · Pagina de linie: orarul în trei coloane pe desktop, tab-uri pe mobil, ora curentă și „următoarea” în coloana de azi
-- **Status:** approved
+- **Status:** superseded-by D-076
 - **Date:** 2026-11-30
 - **Rule:** Înlocuiește D-060 și păstrează tot ce spune ea: pagina de linie e la `/linie/{route_short_name}` (D-020); pentru fiecare sens (linie + capăt, D-051), stațiile în ordine și shape-ul traseului pe care merg cele mai multe curse (la egalitate, traseul cu mai multe stații, apoi cel mai mic `trip_id`; shape-ul e cel mai des `shape_id` al acestor curse); orarul: ora de plecare din prima stație a fiecărei curse, din următoarea zi lucrătoare, sâmbătă și duminică de azi încolo, cu excepțiile din calendar și cu data în titlu; cursele pe alt traseu au semnul „traseu diferit”; orele de după miezul nopții apar ca „00:40”, la sfârșitul coloanei; coloana a treia se numește „Duminică”, cu nota „De sărbători, Tursib poate circula după alt orar: vezi pagina stației pentru ziua aceea.”; eticheta liniei de pe pagina de stație duce aici. Nou: de la 700 px, cele trei coloane; sub 700 px, o singură coloană vizibilă, aleasă cu tab-urile „Lucrătoare / Sâmbătă / Duminică”, linkuri `?zi=lucratoare|sambata|duminica`, fără JS, cu `aria-current`, aplicate tuturor sensurilor. Tab-ul implicit e coloana a cărei dată e azi; dacă nicio coloană nu e azi (de ex. o sărbătoare), coloana cu data cea mai apropiată. Doar în coloana zilei de azi: rândul orei curente e evidențiat (bară și ora în `--color-accent`, celula pe `--color-surface`), iar prima plecare de la ora curentă încolo e marcată „următoarea”; fără coloana de azi, nicio evidențiere. Minutele sunt la `--text-md`, mai aerisite. Contrast ≥ 4,5:1.
 - **Why:** Cererea autorului (rafinarea designului, 2026-11-30): pe mobil, trei coloane înghesuite; ora curentă se găsea greu.
 - **Rejected:** tab-uri cu JS; evidențierea într-o coloană care nu e azi.
 - **Evidence:** PROPOSAL D-075, aprobat de autor 2026-11-30; mock-ul `docs/design/mocks/DS-autobuze-linie.html`
+- **Source:** user · confidence high
+
+## D-076 · Tab-urile orarului: instant cu JS (fără reîncărcare), iar fără JS linkuri care duc la orarul sensului
+- **Status:** approved
+- **Date:** 2026-11-30
+- **Rule:** Înlocuiește D-075 și păstrează tot ce spune ea (orarul din capăt pe trei zile reale, ca în D-060; de la 700 px, trei coloane; sub 700 px, o singură coloană aleasă cu tab-urile „Lucrătoare / Sâmbătă / Duminică”, cu `aria-current`, aplicate tuturor sensurilor; tab-ul implicit e coloana de azi, altfel data cea mai apropiată; doar în coloana de azi, rândul orei curente și „următoarea”; minutele la `--text-md`; contrast ≥ 4,5:1). Nou: cu JS, ca îmbunătățire progresivă (`static/js/orar.js`, doar pe pagina de linie), click-ul pe un tab arată coloana aleasă instant în toate sensurile, fără reîncărcare și fără să se miște pagina; URL-ul primește `?zi=…` prin `history.replaceState`, iar focusul rămâne pe tab. Fără JS, tab-urile sunt linkuri `?zi=…&sens=<n>#orar-<n>`: serverul deschide sensul `<n>` (un `?sens` lipsă sau greșit lasă deschis primul sens), iar orarul lui are `id="orar-<n>"`.
+- **Why:** Testul autorului pe telefon: pe Render, reîncărcarea dura 1–2 s și ducea pagina sus, deci trebuia derulat din nou până la orar.
+- **Rejected:** doar ancora spre primul sens, fără `?sens` (un sens închis după reîncărcare); tab-uri doar cu JS (fără variantă fără JS).
+- **Evidence:** PROPOSAL D-076, aprobat de autor 2026-11-30
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-30
 

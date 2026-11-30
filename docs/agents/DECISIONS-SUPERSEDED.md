@@ -12,6 +12,7 @@
 - D-027 · Direcția vizuală: bază neutră, un accent, stil de panou doar la plecări și linii · _superseded-by D-042_
 - D-057 · „Acasă”: următoarea plecare pe grup pentru fiecare favorită, harta favoritelor dedesubt; maxim 10 favorite · _superseded-by D-062_
 - D-060 · Pagina de linie: traseul cel mai des pe fiecare sens, orarul din capăt pe trei zile reale · _superseded-by D-075_
+- D-075 · Pagina de linie: orarul în trei coloane pe desktop, tab-uri pe mobil, ora curentă și „următoarea” în coloana de azi · _superseded-by D-076_
 
 ### [Orar si plecari](decisions/orar-si-plecari.md)
 - D-014 · Tipuri de zi: lucrătoare, sâmbătă, duminică și sărbătoare legală · _superseded-by D-061_

@@ -111,8 +111,10 @@ class LineControllerIT {
         mvc.perform(get("/linie/2"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(matchesPattern("(?s).*<nav class=\"zile-tab\" aria-label=\"Ziua din orar\">\\s*"
-                        + "<a href=\"/linie/2\\?zi=lucratoare\" aria-current=\"page\">Lucrătoare</a>\\s*"
-                        + "<a href=\"/linie/2\\?zi=sambata\">Sâmbătă</a>\\s*<a href=\"/linie/2\\?zi=duminica\">Duminică</a>.*")))
+                        // D-076: fără JS, linkul duce la orarul sensului (?sens=…#orar-…); actualizat cu acordul autorului
+                        + "<a href=\"/linie/2\\?zi=lucratoare&amp;sens=0#orar-0\" aria-current=\"page\">Lucrătoare</a>\\s*"
+                        + "<a href=\"/linie/2\\?zi=sambata&amp;sens=0#orar-0\">Sâmbătă</a>\\s*"
+                        + "<a href=\"/linie/2\\?zi=duminica&amp;sens=0#orar-0\">Duminică</a>.*")))
                 .andExpect(content().string(containsString("<table class=\"orar\" data-zi=\"0\">")))
                 .andExpect(content().string(matchesPattern(
                         "(?s).*<tr class=\"ora-curenta\">\\s*<th scope=\"row\">22</th>\\s*<td class=\"z0 azi\">"
@@ -122,12 +124,37 @@ class LineControllerIT {
 
         // ?zi=sambata: tab-ul ales; evidențierile rămân în coloana de azi
         mvc.perform(get("/linie/2").param("zi", "sambata"))
-                .andExpect(content().string(containsString("<a href=\"/linie/2?zi=sambata\" aria-current=\"page\">Sâmbătă</a>")))
+                .andExpect(content().string(containsString("<a href=\"/linie/2?zi=sambata&amp;sens=0#orar-0\" aria-current=\"page\">Sâmbătă</a>")))
                 .andExpect(content().string(containsString("<table class=\"orar\" data-zi=\"1\">")))
                 .andExpect(content().string(containsString("<tr class=\"ora-curenta\">")));
         // un ?zi necunoscut: tab-ul implicit
         mvc.perform(get("/linie/2").param("zi", "<script>"))
                 .andExpect(content().string(containsString("<table class=\"orar\" data-zi=\"0\">")));
+    }
+
+    @Test
+    void withoutJsTheTabLinkOpensTheDirectionItCameFromAtItsTimetable() throws Exception {
+        // D-076: o linie cu două sensuri; ?sens=1 deschide al doilea, iar orarul lui are id="orar-1"
+        jdbc.execute("truncate feed_versions restart identity cascade");
+        FEED.serve(MiniFeed.zip(java.util.Map.of(
+                "trips.txt", MiniFeed.file("trips.txt") + "R2,LV,T2_INAPOI,Turnul Sfatului,1,\n",
+                "stop_times.txt", MiniFeed.file("stop_times.txt")
+                        + "T2_INAPOI,09:00:00,09:00:00,S_CIBIN,1\nT2_INAPOI,09:10:00,09:10:00,S_B,2\n")));
+        importer.importNow();
+
+        String closed = "<details class=\"sens-bloc\"(?![^>]*open)[^>]*>";
+        String open = "<details class=\"sens-bloc\" open[^>]*>";
+        mvc.perform(get("/linie/2"))
+                .andExpect(content().string(matchesPattern("(?s).*" + open + ".*id=\"orar-0\".*" + closed + ".*id=\"orar-1\".*")))
+                .andExpect(content().string(containsString("href=\"/linie/2?zi=sambata&amp;sens=1#orar-1\"")));
+        mvc.perform(get("/linie/2").param("zi", "sambata").param("sens", "1"))
+                .andExpect(content().string(matchesPattern("(?s).*" + closed + ".*id=\"orar-0\".*" + open + ".*id=\"orar-1\".*")));
+        // un ?sens greșit: primul sens, ca fără parametru
+        for (String sens : new String[] {"7", "-1", "x"}) {
+            mvc.perform(get("/linie/2").param("sens", sens))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(matchesPattern("(?s).*" + open + ".*id=\"orar-0\".*" + closed + ".*id=\"orar-1\".*")));
+        }
     }
 
     @Test
