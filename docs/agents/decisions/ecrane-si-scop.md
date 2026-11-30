@@ -91,13 +91,12 @@
 ## D-042 · Direcția vizuală: bază ușor colorată „rece”, umbre moi și mișcare lină; orele rămân de contrast maxim
 - **Status:** approved
 - **Date:** 2026-11-19
-- **Rule:** Înlocuiește D-027. Interfața are o bază ușor colorată, varianta „rece” (cer + accent azur): fundal și suprafețe nuanțate, în dark fără negru pur. Rămân din D-027: un singur accent, folosit doar pentru acțiuni; stilul de panou de stație doar la plecări și linii (ore mari, monospace; numărul liniei în eticheta colorată din `route_color` / `route_text_color`, cu regula de contrast); fără culorile sau logo-ul Tursib. Orele de plecare au o culoare proprie de contrast maxim (`--color-time`) și nu au nicio animație. Cardurile și butoanele au umbre moi, stratificate; butoanele și cardurile au hover și focus animate, cardurile apar cu un fade scurt, iar tema se comută lin; toate se opresc la `prefers-reduced-motion`. Contrastul rămâne: text ≥ 4,5:1 și borduri ≥ 3:1, pe bg și pe surface, în ambele teme.
+- **Rule:** Înlocuiește D-027. Interfața are o bază ușor colorată, varianta „rece” (cer + accent azur): fundal și suprafețe nuanțate, în dark fără negru pur. Rămân din D-027: un singur accent, folosit doar pentru acțiuni; stilul de panou de stație doar la plecări și linii (ore mari, monospace; numărul liniei în eticheta colorată, cu regula de contrast, care din 2026-11-30 e cea din D-071); fără culorile sau logo-ul Tursib. Orele de plecare au o culoare proprie de contrast maxim (`--color-time`) și nu au nicio animație. Cardurile și butoanele au umbre moi, stratificate; butoanele și cardurile au hover și focus animate, cardurile apar cu un fade scurt, iar tema se comută lin; toate se opresc la `prefers-reduced-motion`. Contrastul rămâne: text ≥ 4,5:1 și borduri ≥ 3:1, pe bg și pe surface, în ambele teme.
 - **Why:** Alegerea autorului: un design mai viu și mai primitor, fără să schimbe organizarea și poziția elementelor; „varianta bună e cea care rămâne ușor de citit dintr-o privire în stație”.
 - **Rejected:** varianta „cald” (nisip + teracotă); varianta „salvie” (verde pal + petrol); baza neutră din D-027.
 - **Evidence:** `docs/design/mocks/DS-autobuze-statie.variante.html` (coloana „B · Rece”, cu valorile light și dark și contrastul calculat în pagină); răspunsul autorului, 2026-11-19
 - **Source:** user · confidence high
 - **Owner note:** 2026-11-19: aprobată și propunerea de tokens (culorile variantei „rece”, `--color-time`, `--shadow-card`, `--shadow-card-hover`, `--shadow-button`, `--shadow-button-hover`, `--ease-out` și regulile de mișcare). Până la /plan-ul care le aplică, DESIGN.md și `tokens.css` rămân neschimbate (altfel pică TokensTest); valorile sunt în mock-ul de mai sus.
-- **Confirmed:** 2026-11-29
 
 
 ## D-049 · Subsolul spune că aplicația e neoficială, lângă atribuirea Tursib
@@ -186,5 +185,15 @@
 - **Why:** Cererea autorului (2026-11-29): cu mai multe favorite, lista desfăcută e lungă; din prima trebuie să se vadă doar cea mai apropiată plecare. Accesibilitatea e cerință din catalog (Lighthouse Accessibility e bonus), deci fără link în `<summary>`.
 - **Rejected:** linkul cu numele în `<summary>` (element interactiv în altul, semnalat de axe ca `nested-interactive`); lista desfăcută implicit (D-057).
 - **Evidence:** răspunsul autorului la PROPOSAL, 2026-11-29
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-30
+
+## D-071 · Eticheta liniei după temă: în light alb sau negru la 4,5:1, în dark culoarea liniei amestecată cu suprafața și text alb
+- **Status:** approved
+- **Date:** 2026-11-30
+- **Rule:** Înlocuiește regula de contrast a etichetei din D-042 (păstrată din D-027). **Light:** fundalul e `route_color`; textul e alb dacă albul are contrast ≥ 4,5:1 pe fundal, altfel negru (`route_text_color` din feed nu se mai folosește). **Dark:** fundalul e `route_color` amestecat cu `--color-surface` din dark (#1a2734), 40% culoarea liniei; textul e mereu alb; dacă albul iese sub 4,5:1, procentul scade cu câte 5 puncte până trece. Culorile se calculează în `LineColors`; șabloanele pun variabilele CSS ale etichetei, iar `app.css` alege perechea după temă (aceeași regulă ca `tokens.css`). O linie fără culoare păstrează bordura `--color-border`. Se aplică peste tot unde apare eticheta: stație, Acasă, linie, planificator, raport.
+- **Why:** Testul autorului pe telefon, tema dark, noaptea: negrul pe culori saturate obosește ochii, albul se citește mult mai ușor. WCAG 2 alege negrul pe culori medii (problemă cunoscută, corectată de APCA).
+- **Rejected:** prag de 3:1 în light (16 px bold nu e text mare în WCAG; Lighthouse / axe l-ar semnala); eticheta mărită la `--text-lg`; `route_text_color` din feed cu fallback alb / negru (regula veche).
+- **Evidence:** răspunsul autorului la PROPOSAL, 2026-11-30
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-30

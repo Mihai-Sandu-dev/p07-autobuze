@@ -3,6 +3,24 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-11-30 · Eticheta liniei: confort vizual în dark
+**Unealta:** Claude Code (model Claude Opus 5.5), pe `main`.
+
+**Ce am cerut**
+- Îmbunătățire UX din testul meu pe telefon (tema dark, noaptea): textul negru pe culori saturate obosește
+  ochii, albul e mult mai comod. WCAG 2 alege negrul pe culori medii (corectat de APCA). Dark: culoarea liniei
+  amestecată cu suprafața, text alb; light: text alb dacă trece pragul, altfel negru. Peste tot unde apar etichete.
+
+**Ce am primit**
+- PROPOSAL D-071 (schimbă regula etichetei din D-042), cu contrastul calculat pe câteva culori: la 40%, o linie
+  fără culoare (alb) dă doar 4,2:1 cu text alb, deci coboară la 35% (4,8:1).
+- Semnalat că 3:1 nu ajunge: eticheta are 16 px bold, nu e text mare în WCAG; admin și harta nu au etichete de
+  linie, pagina de raport are.
+
+**Ce am făcut cu răspunsul**
+- Am aprobat D-071 cu pragul de 4,5:1 în light (fără excepția de 3:1), dark exact ca în propunere, pe cele cinci
+  ecrane (stație, Acasă, linie, planificator, raport). Am cerut verify, testele UI, screenshot-urile, merge și push.
+
 ## 2026-11-30 · Plecarea trecută rămâne vizibilă 15 minute (D-070), din testul pe teren
 **Unealta:** Claude Code (model Claude Opus 5.5), pe branch-ul `feat/plecare-trecuta`.
 

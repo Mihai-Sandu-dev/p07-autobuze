@@ -124,10 +124,12 @@ Aprobate 2026-11-19 (D-027); culorile înlocuite cu varianta „rece” din D-04
 
 Valorile din paranteze: contrast pe bg / pe surface.
 
-**Eticheta liniei** (D-027, păstrată de D-042): fundal `route_color`, text `route_text_color` din feed. Sub
-4,5:1, textul trece pe #ffffff sau #000000, care contrastează mai bine. O linie fără
-culoare în feed folosește valorile implicite GTFS (fundal alb, text negru) și bordura
-`--color-border`.
+**Eticheta liniei** (D-071, înlocuiește regula din D-027 / D-042): **light:** fundal `route_color`, text
+#ffffff dacă albul are contrast ≥ 4,5:1 pe fundal, altfel #000000 (`route_text_color` din feed nu se mai
+folosește). **Dark:** fundal = `route_color` amestecat 40% cu `--color-surface` dark (#1a2734), text #ffffff;
+dacă albul iese sub 4,5:1, procentul scade cu câte 5 puncte (o linie fără culoare: 35%, #6a737b, 4,8:1).
+Calculul e în `LineColors`; șabloanele pun `--eticheta`, `--eticheta-text` și `--eticheta-dark`, iar `app.css`
+alege după temă. O linie fără culoare în feed are fundal alb în light și bordura `--color-border`.
 
 ### Typography
 | Token | Family | Size / line height | Weight | Use |

@@ -104,7 +104,7 @@ designs:
     status: implemented
   - id: DS-autobuze-eticheta-linie
     kind: component
-    note: "numărul liniei în eticheta colorată din route_color / route_text_color, cu regula de contrast (D-027); link spre pagina liniei"
+    note: "numărul liniei în eticheta colorată din route_color; light: text alb la ≥ 4,5:1, altfel negru; dark: culoarea amestecată cu suprafața, text alb (D-071); link spre pagina liniei"
     source: src/main/resources/templates/statie.html  # + LineColors.java; link spre /linie/{nr} din punctul 11 (D-060)
     design_ref: mocks/DS-autobuze-statie.html
     status: implemented
