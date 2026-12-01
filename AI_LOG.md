@@ -20,7 +20,8 @@
 - Cele 28 de capturi citate, în `docs/design/ux-review/` (4,3 MB → 1,4 MB, PNG cu paletă); restul au fost temporare.
 
 **Ce am făcut cu răspunsul**
-- QW14 așteaptă răspunsul meu la propunere; push-ul unic (cu `f269ce3`) după răspuns.
+- Am respins QW14: 16 px nu aduc prima plecare în primul ecran, nu merită amendarea D-073 azi; soluția reală e
+  reorganizarea primului ecran din stație, după susținere (notat în UX-REVIEW.md și REJECTED.md). Un singur push.
 - Verificat: `./mvnw verify` (207 teste de integrare, 0 eșecuri), `./mvnw test -Pui` (90 de teste, 0 eșecuri,
   6 sărite ca înainte, după date; `UxQuickWinsUiTest` rulat complet), screenshot-urile ecranelor atinse (Acasă,
   hartă, linie, stație, raport, autentificare, înregistrare) light / dark la 360 și 1280, lint-ul registrului.

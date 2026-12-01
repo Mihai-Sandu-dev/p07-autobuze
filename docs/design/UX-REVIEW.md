@@ -204,6 +204,7 @@ Severitate: **blocant** (împiedică sarcina), **mare** (o îngreunează vizibil
 - **Soluție propusă:** textul rândului la `--text-sm`, ca în restul notelor secundare. D-073 cere „rând compact”,
   deci regula rămâne respectată. → **QW14**
   *Corectură:* D-073 cere explicit rândurile „la `--text-md`”, deci QW14 schimbă o decizie aprobată (propunere).
+  **Respins** de autor (2026-12-01): +16 px nu aduc prima plecare în primul ecran; vezi P1, după susținere.
 - **Cost:** 1 linie CSS.
 
 ### P14 — Aspect „șablon”: totul are aceeași greutate vizuală
@@ -233,9 +234,10 @@ schimbă D-071 (eticheta), D-076 (care a înlocuit D-075; bara orei curente răm
 decizii aprobate. Numerele de linie sunt de la commitul `d95170a`.
 
 **Stare (2026-12-01):** autorul a ales QW1, QW2, QW5, QW7 și QW14. QW1, QW2, QW5 și QW7 sunt făcute (D-080,
-`UxQuickWinsUiTest`). QW14 contrazice D-073, care cere rândurile „la `--text-md`”, deci a fost propus ca schimbare
-a deciziei și așteaptă răspunsul; singur, ar urca prima plecare cu 16 px la 360 × 780 (866 → 850 la Casa Armatei,
-888 → 872 la Gară). Restul rămân pentru după susținere.
+`UxQuickWinsUiTest`). **QW14 e respins** (autor, 2026-12-01): contrazice D-073 („la `--text-md`”), iar câștigul
+măsurat e de doar 16 px la 360 × 780 (866 → 850 la Casa Armatei, 888 → 872 la Gară); prima plecare rămâne oricum
+sub primul ecran, deci nu merită amendarea D-073 azi. Soluția reală e reorganizarea primului ecran din stație (P1),
+după susținere. Restul quick win-urilor rămân pentru după susținere.
 
 | # | Ce | Unde | Impact | Cost | Rezolvă |
 |---|---|---|---|---|---|
@@ -252,7 +254,7 @@ a deciziei și așteaptă răspunsul; singur, ar urca prima plecare cu 16 px la 
 | QW11 | Termenul din CONTEXT.md: „…ca să salvezi stația sau să raportezi abateri.” | `statie.html:37` | mic | 1 linie | P11 |
 | QW12 | Ajutorul ascuns când eroarea câmpului e vizibilă: `.ajutor:has(~ .eroare-camp:not([hidden])) { display: none; }` | după `app.css:302` | mic | 1 linie | P11 |
 | QW13 | Pasul următor în starea goală a stației: `<a class="btn" th:href="@{/harta(statie=${stopId})}">Vezi stațiile din jur pe hartă</a>` | `statie.html:47` | mic | 1 linie | P12 |
-| QW14 | Rândurile din „Trebuiau să treacă” la `--text-sm` (de la `--text-md`) | `app.css:506` | mediu | 1 linie | P13, P1 (parțial) |
+| QW14 (respins) | Rândurile din „Trebuiau să treacă” la `--text-sm` (de la `--text-md`) | `app.css:506` | mediu | 1 linie | P13, P1 (parțial) |
 
 Ordinea recomandată: QW1, QW2, QW14, QW10, QW7 + QW8, apoi restul. Pentru QW1 și QW2 merită câte o aserțiune în
 `AcasaUiTest` / `HartaUiTest` (lățimea numelui favoritei ≥ 120 px; butonul de zoom ≥ 44 px la `hasTouch`). Pentru
