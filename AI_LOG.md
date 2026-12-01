@@ -3,6 +3,27 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-12-01 · Analiză UX independentă înainte de predare
+**Unealta:** Claude Code (model Claude Opus 5.5), cu un sub-agent nou (context curat), rol de designer UX senior
+pe aplicații de transport public; sub-agentul nu a modificat nimic în afară de raport.
+
+**Ce am cerut**
+- Capturi Playwright pentru toate ecranele și stările speciale (360 / 1280, light / dark), evaluate după
+  convențiile aplicațiilor de transport, euristicile Nielsen, WCAG 2.2 AA, consistența vizuală și microcopy-ul în
+  română. Un raport cu verdict, ce e deja bine, probleme cu severitate și cost, „QUICK WINS” (doar CSS / HTML /
+  text, sub ~30 de linii, fără să schimbe decizii aprobate) și „După susținere”.
+
+**Ce am primit**
+- `docs/design/UX-REVIEW.md`: nota 6,5 / 10 față de o aplicație lansată, problemele P1–P15, QW1–QW14 și secțiunea
+  „După susținere”. Principala problemă: prima plecare din stație e sub prima ecranare (la ~870 px) pe telefon și
+  pe desktop. Contrastul, focusul și etichetele pentru cititoare de ecran sunt în regulă.
+- 148 de capturi, în scratchpad-ul sesiunii (temporar, nu în repo). Sub-agentul a creat un cont local de unică
+  folosință (`ui-uxreview-…@example.test`) și a văzut `/admin` doar pe live, cu contul demo de admin (Compose-ul
+  local nu are admin); parolele nu sunt scrise nicăieri.
+
+**Ce am făcut cu răspunsul**
+- Commit doar cu raportul și AI_LOG; nimic implementat până nu aleg eu (maxim 5 quick wins).
+
 ## 2026-12-01 · Fără bandă colorată pe tot site-ul (D-078 extins)
 **Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
 
