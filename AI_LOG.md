@@ -3,6 +3,28 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-12-01 · Cardul de plecări: ierarhia orelor prin tipografie (amendament D-078)
+**Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
+
+**Ce am cerut**
+- După testul pe live, ora principală nu mai ieșea în evidență față de celelalte două. Fără cutie la loc, doar CSS:
+  ora principală ~1,7× mai mare, 700; „în X min” de sub ea 600, în culoarea textului; orele 2 și 3 puțin mai mici,
+  400, estompate, cu „în X min” estompat. Contrast ≥ 4,5:1 în ambele teme, nimic pe două rânduri la 360 px.
+  Amendament în D-078, nu decizie nouă.
+
+**Ce am primit**
+- CSS doar pe cardul stației (`.urmatoarea`, `.altele`; Acasă și formularul de raport neschimbate): ora principală
+  28 px / 700, orele 2 și 3 la `--text-md` (16 px, raport 1,75×) / 400 în `--color-text-muted`, fără token nou.
+- Contrastul calculat pe cel mai defavorabil fundal de card: textul estompat 5,18:1 în light (linia neagră) și
+  6,50:1 în dark (linia albă).
+- D-078 amendat în aceeași intrare (câmpul `Amended`; lint-ul îl acceptă), mock-ul, registry-ul, DESIGN.md;
+  `CardPlecariUiTest` extins cu grosimile, culorile, raportul 1,6–1,8× și rândul unic, la 360 și 1280 px.
+
+**Ce am făcut cu răspunsul**
+- Am cerut exact varianta asta, cu amendament în D-078 și commit + push; deploy-ul îl fac eu.
+- Verificat: `./mvnw verify` (207 teste de integrare, 0 eșecuri), `./mvnw test -Pui` (86 de teste, 0 eșecuri,
+  6 sărite ca înainte, după date), screenshot-urile stației light / dark la 360 și 1280, lint-ul registrului.
+
 ## 2026-12-01 · Verificarea de predare, orele duplicate și cardul de plecări (D-078)
 **Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
 

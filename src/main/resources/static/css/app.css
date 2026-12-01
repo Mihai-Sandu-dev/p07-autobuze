@@ -123,12 +123,15 @@ main.statie { padding: var(--space-4); }
    Fără cutie în jurul orei principale (D-078); padding-ul rămâne, aliniat cu .altele li */
 .urmatoarea { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); }
 .ora { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 700; display: block; color: var(--color-text); }
+/* D-078 (amendament 2026-12-01): ierarhie doar prin tipografie — ora principală 28 px / 700, cu „în X min” 600 în
+   culoarea textului; orele 2 și 3 la 16 px / 400 (≈ 1,75×), estompate, ca și „în X min” de sub ele */
 .urmatoarea .ora { font: 700 var(--text-time) var(--font-mono); }
-.altele .ora { font: 700 var(--text-time-sm) var(--font-mono); }
+.altele .ora { font: 400 var(--text-md) var(--font-mono); color: var(--color-text-muted); }
 .cand {
   font: var(--text-sm) var(--font-text); color: var(--color-text-muted);
   display: flex; gap: var(--space-1); align-items: center; flex-wrap: wrap;
 }
+.urmatoarea .cand { font-weight: 600; color: var(--color-text); }
 .chip-maine {
   font: 600 var(--text-xs) var(--font-text); color: var(--color-warning);
   border: 1px solid currentColor; border-radius: var(--radius-pill); padding: 0 var(--space-2);

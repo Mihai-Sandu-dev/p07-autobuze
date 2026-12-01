@@ -156,12 +156,15 @@ a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--spac
 .urmatoarea { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); }
 .urmatoarea .ora { font: 700 var(--text-time) var(--font-mono); font-variant-numeric: tabular-nums; display: block; }
 .cand { font: var(--text-sm) var(--font-text); color: var(--color-text-muted); display: flex; gap: var(--space-1); align-items: center; flex-wrap: wrap; }
+/* D-078 (amendament): „în X min” de sub ora principală, 600 în culoarea textului */
+.urmatoarea .cand { font-weight: 600; color: var(--color-text); }
 .chip-maine { font: 600 var(--text-xs) var(--font-text); color: var(--color-warning);
   border: 1px solid currentColor; border-radius: var(--radius-pill); padding: 0 var(--space-2); }
 /* celelalte două, mai mici */
 .altele { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .altele li { padding: var(--space-1) var(--space-3); }
-.altele .ora { font: 700 var(--text-time-sm) var(--font-mono); font-variant-numeric: tabular-nums; display: block; }
+/* D-078 (amendament): 16 px / 400, estompate (ora principală ≈ 1,75× mai mare) */
+.altele .ora { font: 400 var(--text-md) var(--font-mono); font-variant-numeric: tabular-nums; display: block; color: var(--color-text-muted); }
 .grup .raporteaza { margin-top: var(--space-3); }
 
 /* Stări */

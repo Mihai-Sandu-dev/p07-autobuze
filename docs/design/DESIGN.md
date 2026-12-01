@@ -144,7 +144,7 @@ alege după temă. O linie fără culoare în feed are fundal alb în light și 
 | `--text-xl` | text | 24 / 32 px | 600 | titlul paginii |
 | `--text-2xl` | text | 32 / 40 px | 700 | titlu mare (rar) |
 | `--text-time` | mono | 28 / 32 px | 700 | ora de plecare |
-| `--text-time-sm` | mono | 20 / 28 px | 700 | a doua și a treia plecare dintr-un grup (aprobat 2026-11-19) |
+| `--text-time-sm` | mono | 20 / 28 px | 700 | a doua și a treia plecare dintr-un grup (aprobat 2026-11-19); pe cardul stației ele sunt la `--text-md` mono / 400, estompate (D-078, amendament 2026-12-01) |
 
 Fără fonturi descărcate.
 
