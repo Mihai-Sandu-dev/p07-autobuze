@@ -214,7 +214,10 @@ a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--spac
 .harta-linie .traseu.al-doilea { stroke-dasharray: 2 8; }
 .harta-linie .st { fill: var(--color-bg); stroke: var(--color-text); stroke-width: 2.5; }
 .sensuri { margin-top: var(--space-5); display: grid; gap: var(--space-3); }
-.sens-bloc { background: var(--color-surface); border-radius: var(--radius-md); border-top: var(--space-1) solid var(--linie, var(--color-border)); }
+/* D-078 (pe tot site-ul): fără bandă sus; 5% culoarea liniei peste --color-surface în light, 4% în dark */
+.sens-bloc { background: color-mix(in srgb, var(--linie, var(--color-surface)) 5%, var(--color-surface)); border-radius: var(--radius-md); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sens-bloc { background: color-mix(in srgb, var(--linie, var(--color-surface)) 4%, var(--color-surface)); } }
+:root[data-theme="dark"] .sens-bloc { background: color-mix(in srgb, var(--linie, var(--color-surface)) 4%, var(--color-surface)); }
 .sens-bloc > summary { list-style: none; cursor: pointer; padding: var(--space-3) var(--space-4); display: flex; gap: var(--space-2); align-items: center;
   font: 600 var(--text-md) var(--font-text); min-height: calc(var(--space-7) - var(--space-1)); box-sizing: border-box; }
 .sens-bloc > summary::-webkit-details-marker { display: none; }

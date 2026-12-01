@@ -92,15 +92,16 @@ main.statie { padding: var(--space-4); }
   display: flex; gap: var(--space-1); align-items: center;
 }
 .plecari { margin-top: var(--space-5); display: grid; gap: var(--space-3); }
-/* D-078: fără bandă sus; fundal plat, 5% culoarea liniei peste --color-surface (light), 4% în dark */
+/* D-078 (pe tot site-ul): cardurile unei linii — .grup (stația), .sens-bloc (linia) — fără bandă colorată;
+   fundal plat, 5% culoarea liniei peste --color-surface (light), 4% în dark */
+.grup, .sens-bloc { background: color-mix(in srgb, var(--linie, var(--color-surface)) 5%, var(--color-surface)); }
 .grup {
-  background: color-mix(in srgb, var(--linie, var(--color-surface)) 5%, var(--color-surface));
   border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-card);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .grup { background: color-mix(in srgb, var(--linie, var(--color-surface)) 4%, var(--color-surface)); }
+  :root:not([data-theme="light"]) :is(.grup, .sens-bloc) { background: color-mix(in srgb, var(--linie, var(--color-surface)) 4%, var(--color-surface)); }
 }
-:root[data-theme="dark"] .grup { background: color-mix(in srgb, var(--linie, var(--color-surface)) 4%, var(--color-surface)); }
+:root[data-theme="dark"] :is(.grup, .sens-bloc) { background: color-mix(in srgb, var(--linie, var(--color-surface)) 4%, var(--color-surface)); }
 .grup-cap { display: flex; align-items: center; gap: var(--space-3); }
 .sens { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
 .sens .ic { color: var(--color-text-muted); margin-inline-end: var(--space-1); }
@@ -368,7 +369,7 @@ main.formular { max-width: var(--size-form); }
 .traseu.al-doilea { stroke-dasharray: 2 8; }
 .statie-linie { fill: var(--color-bg); fill-opacity: 1; stroke: var(--color-text); stroke-opacity: 1; stroke-width: 2.5; }
 .sensuri { margin-top: var(--space-5); display: grid; gap: var(--space-3); }
-.sens-bloc { background: var(--color-surface); border-radius: var(--radius-md); border-top: var(--space-1) solid var(--linie, var(--color-border)); box-shadow: var(--shadow-card); }
+.sens-bloc { border-radius: var(--radius-md); box-shadow: var(--shadow-card); }
 .sens-bloc > summary {
   list-style: none; cursor: pointer; padding: var(--space-3) var(--space-4); display: flex; gap: var(--space-2); align-items: center;
   font: 600 var(--text-md) var(--font-text); min-height: calc(var(--space-7) - var(--space-1)); box-sizing: border-box; overflow-wrap: anywhere;

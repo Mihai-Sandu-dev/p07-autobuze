@@ -3,6 +3,28 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-12-01 · Fără bandă colorată pe tot site-ul (D-078 extins)
+**Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
+
+**Ce am cerut**
+- Inventarul benzilor colorate pe margine (CSS și template-uri), cu ecranul, culoarea și rolul (sens sau decor).
+- Benzile decorative scoase: cu nuanța D-078 dacă elementul ține de o linie, fără nuanță altfel. Cele cu rol de
+  sens doar propuse. D-078 amendat „pe tot site-ul”, un test care verifică lipsa benzii în ambele teme.
+
+**Ce am primit**
+- Inventarul: singura bandă decorativă rămasă era `.sens-bloc` (pagina liniei, `border-top` 4 px în culoarea
+  liniei). Cu rol de sens: bara accent a orei curente din orarul liniei (D-075), neatinsă, cu o propunere de
+  înlocuire. Pe pagina stației nu mai era nicio bandă (nici în CSS-ul de pe live). Restul erau chenare complete
+  (avertizare, eroare, succes, favorita apăsată, focus), separatori neutri de 1 px sau linia traseului din lista
+  de stații: nu sunt benzi pe margine.
+- `.sens-bloc` cu aceeași nuanță ca `.grup` (aceleași selectoare, fără token nou); mock-ul liniei; D-078 amendat;
+  `FaraBandaUiTest` nou (stația, liniile 19 și 117, light și dark): a picat pe codul vechi, la `.sens-bloc`.
+
+**Ce am făcut cu răspunsul**
+- Bara orei curente (D-075) rămâne până răspund la propunere.
+- Verificat: `./mvnw verify` (207 teste de integrare, 0 eșecuri), `./mvnw test -Pui` (87 de teste, 0 eșecuri,
+  6 sărite ca înainte, după date), screenshot-urile liniei light / dark la 360 și 1280, lint-ul registrului.
+
 ## 2026-12-01 · Cardul de plecări: ierarhia orelor prin tipografie (amendament D-078)
 **Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
 
