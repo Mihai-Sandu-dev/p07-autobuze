@@ -54,6 +54,7 @@
 - D-071 · Eticheta liniei după temă: în light alb sau negru la 4,5:1, în dark culoarea liniei amestecată cu suprafața și text alb
 - D-076 · Tab-urile orarului: instant cu JS (fără reîncărcare), iar fără JS linkuri care duc la orarul sensului
 - D-078 · Cardul de plecări: fundal plat cu nuanța liniei, fără bandă sus și fără cutia orei principale
+- D-080 · Quick win-urile alese din analiza UX (UX-REVIEW.md) înainte de predare
 
 ### [Orar si plecari](decisions/orar-si-plecari.md)
 - D-015 · Lista sărbătorilor legale e în DB, doar pentru eticheta zilei și media abaterilor

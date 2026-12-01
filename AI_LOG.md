@@ -3,6 +3,28 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-12-01 · Quick win-urile UX alese (D-080)
+**Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
+
+**Ce am cerut**
+- QW1, QW2, QW14, QW5 și QW7 din `UX-REVIEW.md`, exact cum sunt descrise, cu teste UI (zoom ≥ 44 px, ținte ≥ 24 px,
+  numele favoritei nerupt, `role="alert"`, poziția primei plecări la QW14); capturile citate în raport copiate în
+  repo, comprimate; propunere dacă ceva atinge o decizie, altfel o singură intrare nouă.
+
+**Ce am primit**
+- QW1, QW2, QW5, QW7 făcute (CSS și `raport.html`), D-080, `UxQuickWinsUiTest` (a picat pe codul vechi la toate
+  cele trei teste).
+- QW14 nu: D-073 cere explicit rândurile din „Trebuiau să treacă” „la `--text-md`” (sub-agentul o citise greșit),
+  deci o PROPOSAL. Măsurat cu stilul injectat în pagină, la 360 × 780: prima plecare urcă doar 16 px (866 → 850 la
+  Casa Armatei, 888 → 872 la Gară), tot sub prima ecranare.
+- Cele 28 de capturi citate, în `docs/design/ux-review/` (4,3 MB → 1,4 MB, PNG cu paletă); restul au fost temporare.
+
+**Ce am făcut cu răspunsul**
+- QW14 așteaptă răspunsul meu la propunere; push-ul unic (cu `f269ce3`) după răspuns.
+- Verificat: `./mvnw verify` (207 teste de integrare, 0 eșecuri), `./mvnw test -Pui` (90 de teste, 0 eșecuri,
+  6 sărite ca înainte, după date; `UxQuickWinsUiTest` rulat complet), screenshot-urile ecranelor atinse (Acasă,
+  hartă, linie, stație, raport, autentificare, înregistrare) light / dark la 360 și 1280, lint-ul registrului.
+
 ## 2026-12-01 · Analiză UX independentă înainte de predare
 **Unealta:** Claude Code (model Claude Opus 5.5), cu un sub-agent nou (context curat), rol de designer UX senior
 pe aplicații de transport public; sub-agentul nu a modificat nimic în afară de raport.

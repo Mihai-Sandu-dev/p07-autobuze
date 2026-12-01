@@ -229,3 +229,12 @@
 - **Amended (2):** 2026-12-01 — autorul a cerut regula pe tot site-ul. Inventarul: singura bandă decorativă rămasă era `border-top` cu culoarea liniei pe `.sens-bloc` (pagina liniei); bara accent a orei curente din orar (D-075) are rol de sens și a rămas. Accentul din orar pe fundalul nuanțat: ≥ 4,80:1 light, ≥ 6,67:1 dark. `FaraBandaUiTest` verifică stația și linia în ambele teme.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-01
+
+## D-080 · Quick win-urile alese din analiza UX (UX-REVIEW.md) înainte de predare
+- **Status:** approved
+- **Date:** 2026-12-01
+- **Rule:** Din `docs/design/UX-REVIEW.md` se aplică doar QW1, QW2, QW5 și QW7, exact cum sunt descrise acolo, doar CSS / HTML: QW1, pe „Acasă”, nota „Nicio plecare azi sau mâine.” stă pe un rând al ei sub numele favoritei (`grid-column: 1 / -1`), iar titlul are `overflow-wrap: break-word`, deci nu se rupe în interiorul unui cuvânt; QW2, butoanele de zoom Leaflet au 44 × 44 px și pe touch (selectorul cu `.leaflet-touch`); QW5, „Arată încă N” are cel puțin 44 px înălțime, iar „A venit? Raportează” și linkurile din `.alt` (sub formulare) au padding vertical (ținte ≥ 24 px); QW7, erorile din formularul de raport au `role="alert"`. QW14 schimbă D-073, deci e o propunere separată. Celelalte quick win-uri și problemele din raport rămân pentru după susținere. Capturile citate în raport stau în `docs/design/ux-review/`.
+- **Why:** Analiza UX independentă dinainte de predare (sub-agent, 2026-12-01); autorul a ales maxim 5 quick win-uri, fără să schimbe decizii aprobate.
+- **Evidence:** `docs/design/UX-REVIEW.md` (P2, P3, P5, P6); `UxQuickWinsUiTest` pică pe codul dinainte și trece după.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-01

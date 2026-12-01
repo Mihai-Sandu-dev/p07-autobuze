@@ -203,6 +203,7 @@ Severitate: **blocant** (împiedică sarcina), **mare** (o îngreunează vizibil
 - **Severitate:** mic (contribuie la P1).
 - **Soluție propusă:** textul rândului la `--text-sm`, ca în restul notelor secundare. D-073 cere „rând compact”,
   deci regula rămâne respectată. → **QW14**
+  *Corectură:* D-073 cere explicit rândurile „la `--text-md`”, deci QW14 schimbă o decizie aprobată (propunere).
 - **Cost:** 1 linie CSS.
 
 ### P14 — Aspect „șablon”: totul are aceeași greutate vizuală
@@ -230,6 +231,11 @@ Severitate: **blocant** (împiedică sarcina), **mare** (o îngreunează vizibil
 Doar CSS / HTML / text, sub ~30 de linii fiecare, fără dependențe, backend, schemă sau funcții noi. Niciunul nu
 schimbă D-071 (eticheta), D-076 (care a înlocuit D-075; bara orei curente rămâne) sau D-078 (cardul), nici alte
 decizii aprobate. Numerele de linie sunt de la commitul `d95170a`.
+
+**Stare (2026-12-01):** autorul a ales QW1, QW2, QW5, QW7 și QW14. QW1, QW2, QW5 și QW7 sunt făcute (D-080,
+`UxQuickWinsUiTest`). QW14 contrazice D-073, care cere rândurile „la `--text-md`”, deci a fost propus ca schimbare
+a deciziei și așteaptă răspunsul; singur, ar urca prima plecare cu 16 px la 360 × 780 (866 → 850 la Casa Armatei,
+888 → 872 la Gară). Restul rămân pentru după susținere.
 
 | # | Ce | Unde | Impact | Cost | Rezolvă |
 |---|---|---|---|---|---|
@@ -297,7 +303,6 @@ are nevoie de `/plan` și, unde e cazul, de un PROPOSAL.
 - **Date create:** un cont de unică folosință `ui-uxreview-…@example.test` cu 3 favorite în baza locală (ca în testele
   UI, care creează conturi `ui-…`). Niciun raport de abatere nu a fost salvat: singurul formular trimis a fost
   respins de validare.
-- **Unde sunt capturile:** `/tmp/claude-1000/-home-mihai-Work-p07-autobuze/62d19d3f-0063-4d41-82c5-6af9dbb82b85/scratchpad/ux-review/shots/`
-  (148 de fișiere). Scripturile (`capture.js`, `raport.js`, `crop.js`, `fold.js`) și datele brute (`audit.json`,
-  `focus.json`) sunt în folderul părinte. Folderul e temporar: capturile de păstrat trebuie copiate în
-  `docs/design/screens/` la un `/build`.
+- **Unde sunt capturile:** cele 28 citate în raport sunt în `docs/design/ux-review/` (PNG optimizat cu paletă,
+  1,4 MB în total). Celelalte 120 de capturi, scripturile și datele brute au fost temporare (scratchpad-ul sesiunii)
+  și nu mai sunt păstrate.

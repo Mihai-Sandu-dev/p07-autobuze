@@ -30,14 +30,14 @@
       <label class="plecare" th:each="p : ${plecari}"><input type="radio" name="plecare" th:value="${p.key}"
           th:checked="${p.key == ales}"><span class="ora" th:text="${p.time}">16:51</span><span class="cand"
           th:text="${p.ago}">acum 7 min</span></label>
-      <p class="eroare-camp" id="eroare-plecare" th:if="${eroarePlecare != null}" th:text="${eroarePlecare}">Alege o plecare din listă.</p>
+      <p role="alert" class="eroare-camp" id="eroare-plecare" th:if="${eroarePlecare != null}" th:text="${eroarePlecare}">Alege o plecare din listă.</p>
     </fieldset>
     <div class="camp">
       <label for="ora">Ora reală de sosire</label>
       <input type="time" id="ora" name="ora" th:value="${ora}" aria-describedby="ajutor-ora eroare-ora"
              th:attr="aria-invalid=${eroareOra != null} ? 'true'">
       <p class="ajutor" id="ajutor-ora">Abaterea = ora reală − ora din orar; pozitiv înseamnă întârziere.</p>
-      <p class="eroare-camp" id="eroare-ora" th:if="${eroareOra != null}" th:text="${eroareOra}">Scrie ora în formatul HH:MM.</p>
+      <p role="alert" class="eroare-camp" id="eroare-ora" th:if="${eroareOra != null}" th:text="${eroareOra}">Scrie ora în formatul HH:MM.</p>
     </div>
     <button class="btn btn-primar btn-lat" type="submit">Trimite raportul</button>
   </form>

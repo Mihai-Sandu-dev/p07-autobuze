@@ -223,7 +223,8 @@ input[type="search"] {
   padding: 0 var(--space-1); border-top-left-radius: var(--radius-sm);
 }
 .leaflet-container .leaflet-control-attribution a { color: var(--color-accent); }
-.leaflet-container .leaflet-bar a {
+/* UX-REVIEW QW2: și .leaflet-touch, altfel leaflet.css (30 px pe touch) bate regula de 44 px */
+.leaflet-container .leaflet-bar a, .leaflet-container.leaflet-touch .leaflet-bar a {
   background: var(--color-bg); color: var(--color-text); border-bottom-color: var(--color-divider);
   width: calc(var(--space-7) - var(--space-1)); height: calc(var(--space-7) - var(--space-1));
   line-height: calc(var(--space-7) - var(--space-1));
@@ -310,6 +311,8 @@ main.formular { max-width: var(--size-form); }
 .succes .ic { color: var(--color-success); }
 .btn-lat { width: 100%; }
 .alt { text-align: center; font: var(--text-sm) var(--font-text); color: var(--color-text-muted); margin: var(--space-4) 0 0; }
+/* UX-REVIEW QW5: ținta de atingere a linkului crește pe verticală */
+.alt a { display: inline-block; padding-block: var(--space-3); }
 
 /* DS-autobuze-acasa (D-062) */
 .acasa-cap .meta {
@@ -319,7 +322,7 @@ main.formular { max-width: var(--size-form); }
 .favorite { margin-top: var(--space-5); display: grid; gap: var(--space-3); }
 .fav { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-card); }
 .fav h2 {
-  font: 600 var(--text-lg) var(--font-text); margin: 0 0 var(--space-2); overflow-wrap: anywhere;
+  font: 600 var(--text-lg) var(--font-text); margin: 0 0 var(--space-2); overflow-wrap: break-word; /* UX-REVIEW QW1 */
   display: flex; gap: var(--space-2); align-items: center;
 }
 .fav h2 a { color: var(--color-text); text-decoration-color: var(--color-border); text-underline-offset: var(--space-1); }
@@ -343,6 +346,8 @@ main.formular { max-width: var(--size-form); }
   min-height: calc(var(--space-7) - var(--space-1));
 }
 .fav-cap h2 { margin: 0; }
+/* UX-REVIEW QW1: „Nicio plecare azi sau mâine.” pe rândul ei, sub nume, ca numele să nu se rupă pe litere */
+.fav-cap .nota { grid-column: 1 / -1; }
 .fav-cap h2 a { position: relative; z-index: 1; }
 .fav-cap .prima { margin: 0; display: flex; gap: var(--space-2); align-items: center; }
 .fav-cap .cand-ora { text-align: end; display: grid; justify-items: end; }
@@ -506,11 +511,12 @@ main.raport .intro .ic { color: var(--color-text-muted); }
   margin: var(--space-1) 0 0; font: var(--text-md) var(--font-text);
   display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: baseline;
 }
-.trecuta p a { color: var(--color-accent); }
+.trecuta p a { color: var(--color-accent); display: inline-block; padding-block: var(--space-2); } /* UX-REVIEW QW5 */
 /* „Arată încă N” / „Arată mai puțin”: textul se schimbă din CSS; display: none îl ascunde și de cititoarele de ecran */
 .trecute-rest > summary {
   list-style: none; cursor: pointer; color: var(--color-accent); font: 600 var(--text-sm) var(--font-text);
   padding: var(--space-2) 0; border-top: 1px solid var(--color-divider);
+  min-height: calc(var(--space-7) - var(--space-1)); box-sizing: border-box; display: flex; align-items: center; /* UX-REVIEW QW5 */
 }
 .trecute-rest > summary::-webkit-details-marker { display: none; }
 .trecute-rest > summary .deschis, .trecute-rest[open] > summary .inchis { display: none; }
