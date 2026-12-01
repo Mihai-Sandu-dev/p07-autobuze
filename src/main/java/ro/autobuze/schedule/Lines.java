@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -140,8 +141,11 @@ public class Lines {
         TreeMap<Integer, List<List<LinePage.Minute>>> hours = new TreeMap<>();
         for (int i = 0; i < days.size(); i++) {
             int day = i;
+            // D-079: aceeași oră pe aceeași linie, sens și zi apare o singură dată în orar (curse identice în feed)
+            Set<Integer> seen = new HashSet<>();
             group.stream().filter(t -> services.get(day).contains(t.service()))
-                    .sorted(Comparator.comparingInt(Trip::firstDeparture))
+                    .sorted(Comparator.comparingInt(Trip::firstDeparture).thenComparing(Trip::id))
+                    .filter(t -> seen.add(t.firstDeparture()))
                     .forEach(t -> {
                         List<List<LinePage.Minute>> row = hours.computeIfAbsent(t.firstDeparture() / 3600, h -> {
                             List<List<LinePage.Minute>> empty = new ArrayList<>();

@@ -3,9 +3,12 @@ package ro.autobuze.schedule;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -69,7 +72,13 @@ public class Departures {
                     rs.getObject("direction_id", Integer.class),
                     rs.getString("trip_headsign"));
         }));
-        result.sort(Comparator.comparing(Departure::time).thenComparing(Departure::stopId));
+        result.sort(Comparator.comparing(Departure::time).thenComparing(Departure::stopId)
+                .thenComparing(Departure::tripId));
+        // D-079: curse identice din feed (aceeași zi, stație, linie, sens, capăt și oră) apar o singură dată,
+        // cu trip_id-ul cel mai mic; importul și datele rămân neatinse
+        Set<List<Object>> seen = new HashSet<>();
+        result.removeIf(d -> !seen.add(Arrays.asList(d.serviceDate(), d.stopId(), d.routeShortName(),
+                d.directionId(), d.headsign(), d.time())));
         return result;
     }
 }

@@ -134,4 +134,21 @@ class DeparturesIT {
                         tuple("T2_LV", LocalDate.of(2026, 11, 26), LocalDateTime.of(2026, 11, 26, 7, 15)),
                         tuple("T2_NOAPTE", LocalDate.of(2026, 11, 26), LocalDateTime.of(2026, 11, 26, 23, 50)));
     }
+
+    @Test
+    void twoIdenticalTripsLeaveOnce() {
+        // D-079: în feed-ul Tursib v4.9, perechi de curse identice (de ex. 111_48900_3_1_1 / _2); se arată o singură dată,
+        // cu trip_id-ul cel mai mic
+        for (String trip : List.of("T2_DUBLU_B", "T2_DUBLU_A")) {
+            jdbc.update("insert into trips (feed_version_id, route_id, service_id, trip_id, trip_headsign, direction_id)"
+                    + " values (?, 'R2', 'LV', ?, 'Piața Cibin', 0)", fv, trip);
+            jdbc.update("insert into stop_times (feed_version_id, trip_id, stop_id, stop_sequence, arrival_sec, departure_sec)"
+                    + " values (?, ?, 'S_B', 1, 33300, 33300), (?, ?, 'S_CIBIN', 2, 33900, 33900)", fv, trip, fv, trip);
+        }
+        List<Departure> result = departures.between(fv, List.of("S_B"),
+                LocalDateTime.of(2026, 11, 25, 9, 0), LocalDateTime.of(2026, 11, 25, 9, 30));
+
+        assertThat(result).extracting(Departure::tripId, Departure::time)
+                .containsExactly(tuple("T2_DUBLU_A", LocalDateTime.of(2026, 11, 25, 9, 15)));
+    }
 }

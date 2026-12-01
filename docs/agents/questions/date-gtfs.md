@@ -47,3 +47,9 @@
 - **Blocks:** doar afișarea capătului pe stație, „Acasă”, linie, planificator, raport și admin. În feed-ul Tursib capetele sunt de forma „PIATA CIBIN”, „TIGLARI - CARTIERUL TINERETULUI”, „A. SAGUNA”, lângă nume de stații scrise corect („A. Șaguna”); pe 360 px se rup pe 2–3 rânduri. Gruparea rămâne după `trip_headsign` (D-051); o schimbare de afișare (de ex. numele ultimei stații a cursei când se potrivește fără diacritice și majuscule) se decide la `/plan`.
 - **Who answers:** autorul
 - **Evidence:** review-ul UX din 2026-11-30 (sugestia 11, `DS-autobuze-planificator.dark.360.png`); respinsă pentru acum de autor: vine așa din feed și atinge D-051
+
+## Q-028 · Pleacă două autobuze la aceeași oră pe 111–115 la schimbul de tură?
+- **Status:** open
+- **Blocks:** nimic acum: D-079 arată plecarea o singură dată. Dacă răspunsul e „da, două autobuze”, se poate decide la `/plan` o mențiune („2 autobuze”) pe plecare.
+- **Who answers:** Tursib (de întrebat de autor)
+- **Evidence:** feed-ul v4.9 are 24 de perechi de curse identice pe serviciul `3`, diferite doar prin sufixul `_1` / `_2` din `trip_id`, în jurul orelor 05:35 și 13:35 (de ex. `111_48900_3_1_1` și `111_48900_3_1_2`, 13:55 în stația 4102); DATA.md → Curățare.

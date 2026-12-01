@@ -18,7 +18,9 @@
      „Ieșire” în antet, eticheta liniei duce la pagina liniei, starea „00:30, luni, sărbătoare legală”.
      Confirmat din nou de autor în browser, 2026-11-19.
      Actualizat la D-042 (2026-11-19): culorile „rece”, umbre moi, mișcare lină, --color-time pe ore;
-     reconfirmat de autor în browser, 2026-11-19 (status approved). -->
+     reconfirmat de autor în browser, 2026-11-19 (status approved).
+     D-078 (2026-12-01): fără banda de sus; cardul are fundal plat, 5% culoarea liniei peste --color-surface
+     (4% în dark); fără cutie în jurul orei principale; ceasul doar la ora principală. -->
 <style>
 /* ===== Tokens — DESIGN.md, cu culorile, umbrele și mișcarea din D-042 (varianta „rece”) ===== */
 :root {
@@ -134,8 +136,9 @@ main { flex: 1; width: 100%; max-width: var(--size-page); margin: 0 auto; paddin
   box-sizing: border-box; display: inline-flex; align-items: center; }
 .ordine a[aria-current="page"] { background: var(--color-surface); border-color: var(--color-text); font-weight: 600; }
 .ordine + .plecari { margin-top: var(--space-3); }
-.grup { background: var(--color-surface); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
-  border-top: var(--space-1) solid var(--linie, var(--color-border)); }
+.grup { background: color-mix(in srgb, var(--linie, var(--color-surface)) 5%, var(--color-surface));
+  border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+:root[data-theme="dark"] .grup { background: color-mix(in srgb, var(--linie, var(--color-surface)) 4%, var(--color-surface)); }
 .grup-cap { display: flex; align-items: center; gap: var(--space-3); }
 .sens { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
 .sens .ic { color: var(--color-text-muted); margin-inline-end: var(--space-1); }
@@ -150,8 +153,7 @@ a.eticheta { text-decoration: none; position: relative; }
 a.eticheta::after { content: ""; position: absolute; inset: calc(-1 * var(--space-3)); }
 
 /* DS-autobuze-rand-plecare: prima plecare mare, ca pe panou */
-.urmatoarea { margin-top: var(--space-3); background: var(--color-bg); border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3); }
+.urmatoarea { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); }
 .urmatoarea .ora { font: 700 var(--text-time) var(--font-mono); font-variant-numeric: tabular-nums; display: block; }
 .cand { font: var(--text-sm) var(--font-text); color: var(--color-text-muted); display: flex; gap: var(--space-1); align-items: center; flex-wrap: wrap; }
 .chip-maine { font: 600 var(--text-xs) var(--font-text); color: var(--color-warning);
@@ -366,10 +368,10 @@ function eticheta(linie) {
     ? `<a class="eticheta" href="#" style="background:${c.bg};color:${c.fg}" aria-label="Linia ${linie}, pagina liniei">${linie}</a>`
     : `<a class="eticheta fara-culoare" href="#" aria-label="Linia ${linie}, pagina liniei">${linie}</a>`;
 }
-function cand(x) {
+function cand(x, ceas = true) {
   return x.maine
     ? `<span class="cand"><span class="chip-maine">mâine</span></span>`
-    : `<span class="cand">${icon("ceas")}${x.cand}</span>`;
+    : `<span class="cand">${ceas ? icon("ceas") : ""}${x.cand}</span>`;
 }
 function trecute(lista, logat) {
   // D-073: un singur chenar, cea mai recentă primul (lista vine deja ordonată); primele 2 vizibile, restul în <details>
@@ -393,7 +395,7 @@ function grup(gr) {
     </div>
     <div class="urmatoarea"><span class="sr">Următoarea plecare: </span><span class="ora">${prima.ora}</span>${cand(prima)}</div>
     ${rest.length ? `<ul class="altele" aria-label="Plecările următoare">${rest.map(x =>
-      `<li><span class="ora">${x.ora}</span>${cand(x)}</li>`).join("")}</ul>` : ""}
+      `<li><span class="ora">${x.ora}</span>${cand(x, false)}</li>`).join("")}</ul>` : ""}
     ${logat ? `<a class="btn raporteaza" href="#" aria-label="Raportează o abatere pentru linia ${gr.linie} spre ${gr.sens}">Raportează o abatere</a>` : ""}
   </section>`;
 }

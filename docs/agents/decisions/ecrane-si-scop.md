@@ -217,3 +217,13 @@
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-30
 
+
+## D-078 · Cardul de plecări: fundal plat cu nuanța liniei, fără bandă sus și fără cutia orei principale
+- **Status:** approved
+- **Date:** 2026-12-01
+- **Rule:** Pe pagina de stație, cardul fiecărui grup (linie + capăt) nu mai are banda colorată de sus. Fundalul lui e o culoare plată, fără gradient: `color-mix(in srgb, <culoarea liniei> 5%, var(--color-surface))` în light și 4% în dark (amestecat cu suprafața închisă, #1a2734), ca nuanța să se vadă la fel de discret în ambele teme (ΔE OKLab mediană 0,019 / 0,018 pe cele 36 de culori din feed). Procentul se alege după temă cu aceleași selectoare ca `.eticheta` (D-071), fără token nou. Ora principală nu mai are cutie (fundal `--color-bg`); padding-ul rămâne, aliniat cu celelalte plecări. Iconița de ceas apare doar la ora principală. Tot textul de pe card (sensul, orele, „în X min”, „mâine”) rămâne la contrast ≥ 4,5:1 în ambele teme, cu toate culorile de linie din feed (cel mai slab: „mâine” 4,52:1 pe linia neagră, în light). Eticheta liniei rămâne ca în D-071.
+- **Why:** Banda de sus dubla informația din etichetă și arăta ca un șablon generic (autor, 2026-12-01).
+- **Rejected:** 6% în light (eticheta „mâine”, `--color-warning`, coboară la 4,42:1 pe linia `#000000`); același procent în ambele teme.
+- **Evidence:** PROPOSAL D-078, aprobat de autor 2026-12-01, cu 5% în light și 4% în dark; contrastul calculat pe culorile liniilor de pe site-ul live.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-01

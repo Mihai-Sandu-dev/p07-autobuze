@@ -28,6 +28,7 @@
 - Q-010 · Feed-ul Tursib conține shapes.txt? · _answered_
 - Q-019 · Ce identificator stabil folosim pentru stații: stop_code sau stop_id? · _answered_
 - Q-027 · Cum afișăm capetele (`trip_headsign`) care vin din feed cu majuscule și fără diacritice?
+- Q-028 · Pleacă două autobuze la aceeași oră pe 111–115 la schimbul de tură?
 
 ### [Ecrane si scop](questions/ecrane-si-scop.md)
 - Q-022 · Cum spun paginile reale că aplicația nu e oficială Tursib? · _answered_

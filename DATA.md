@@ -129,6 +129,13 @@ din orar și tip de zi, din `deviation_reports`, calculată la fiecare cerere (d
 
 ## Curățare
 <!-- se completează la import -->
+- **Curse identice (feed v4.9, găsite 2026-12-01; D-079).** 24 de perechi de curse au aceeași rută, serviciu (`3`,
+  zile lucrătoare), sens, capăt, formă și toate orele, diferite doar prin sufixul `_1` / `_2` din `trip_id` (de ex.
+  `111_48900_3_1_1` și `111_48900_3_1_2`). Liniile: 1, 2, 5, 14, 21, 111, 112, 113, 114, 115, 510, 520, 581; cursele
+  pleacă în jurul orelor 05:35 și 13:35. Ales: datele rămân neatinse (importul le păstrează pe toate), iar la afișare
+  plecarea apare o singură dată, în stație, pe „Acasă”, în API, în formularul de raport și în orarul liniei.
+  De ce: pot fi două autobuze reale la schimbul de tură (Q-028, de întrebat Tursib); o curățare la import ar fi cerut
+  un re-import pe live în ziua predării și ar fi schimbat cifrele din acest fișier.
 
 ## Planificatorul: ce e precalculat și performanța
 Cerința (fișa P07): planificatorul găsește o rută cu transfer între 2 stații reale în sub 1 secundă, fără să

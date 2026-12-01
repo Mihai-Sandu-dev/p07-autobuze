@@ -157,4 +157,12 @@ class LinesIT {
     void anUnknownLineIsEmpty() {
         assertThat(lines.page(fv, "NU", WEDNESDAY)).isEmpty();
     }
+
+    @Test
+    void twoIdenticalTripsShowTheirTimeOnce() {
+        // D-079: două curse identice (aceeași linie, sens, zi și oră) dau o singură oră în orar, nu „09: 15 15”
+        addTrip("T2_DUBLU_A", "09:15", "09:25");
+        addTrip("T2_DUBLU_B", "09:15", "09:25");
+        assertThat(times(direction("2", WEDNESDAY), 0)).containsOnlyOnce("09:15");
+    }
 }

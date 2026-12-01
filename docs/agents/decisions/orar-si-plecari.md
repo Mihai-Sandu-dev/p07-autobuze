@@ -97,3 +97,13 @@
 - **Evidence:** răspunsul autorului la PROPOSAL, 2026-11-30
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-30
+
+## D-079 · Curse identice din feed: aceeași plecare apare o singură dată la afișare, datele rămân neatinse
+- **Status:** approved
+- **Date:** 2026-12-01
+- **Rule:** În `Departures.between`, plecările cu aceeași zi de serviciu, aceeași stație (`stop_id`), aceeași linie (`route_short_name`), același sens (`direction_id`), același capăt (`trip_headsign`) și aceeași oră (`departure_sec`) apar o singură dată; rămâne cea cu `trip_id`-ul cel mai mic. Efectul se vede pe pagina stației, pe „Acasă”, în API-ul C-002 (aceeași formă) și în lista de plecări a formularului de raport. În orarul liniei (`Lines`), aceeași oră pe aceeași linie, sens și zi apare o singură dată. Importul, schema și datele nu se schimbă; planificatorul nu se schimbă.
+- **Why:** Feed-ul Tursib v4.9 are 24 de perechi de curse identice, diferite doar prin sufixul `_1` / `_2` din `trip_id` (serviciul `3`, 13 linii, în jurul orelor 05:35 și 13:35); pe 01.12, liniile 111, 114 și 115 spre EUROPA UNITA - MARQUARDT arătau 13:55 / 13:55 în stație și „05: 37 37” în orarul liniei. Pot fi două autobuze reale la schimbul de tură (Q-028), dar pentru călător ora dublă arată ca o eroare.
+- **Rejected:** dedublarea la import (REJECTED.md, 2026-12-01: cere re-import pe live în ziua predării și schimbă cifrele din DATA.md).
+- **Evidence:** diagnosticul din 2026-12-01 (feed-ul v4.9 și `/api/statii/4102/plecari` pe live); PROPOSAL D-079, aprobat de autor 2026-12-01, cu extinderea la orarul liniei.
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-01

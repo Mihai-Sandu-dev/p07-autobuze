@@ -53,6 +53,7 @@
 - D-062 · „Acasă”: fiecare favorită e o secțiune strânsă, cu cea mai apropiată plecare în rând; maxim 10 favorite
 - D-071 · Eticheta liniei după temă: în light alb sau negru la 4,5:1, în dark culoarea liniei amestecată cu suprafața și text alb
 - D-076 · Tab-urile orarului: instant cu JS (fără reîncărcare), iar fără JS linkuri care duc la orarul sensului
+- D-078 · Cardul de plecări: fundal plat cu nuanța liniei, fără bandă sus și fără cutia orei principale
 
 ### [Orar si plecari](decisions/orar-si-plecari.md)
 - D-015 · Lista sărbătorilor legale e în DB, doar pentru eticheta zilei și media abaterilor
@@ -62,6 +63,7 @@
 - D-051 · Un grup din „Următoarele plecări” = linie + capăt (trip_headsign)
 - D-061 · Tipuri de zi: lucrătoare, sâmbătă, duminică sau sărbătoare legală (eticheta zilei și media abaterilor)
 - D-073 · „Trebuiau să treacă” e un singur chenar compact: primele 2 plecări vizibile, restul într-un `<details>`
+- D-079 · Curse identice din feed: aceeași plecare apare o singură dată la afișare, datele rămân neatinse
 
 ### [Planificator](decisions/planificator.md)
 - D-002 · Planificatorul caută itinerarii cu maxim un transfer

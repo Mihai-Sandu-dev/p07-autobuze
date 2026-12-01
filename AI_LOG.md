@@ -3,6 +3,43 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-12-01 · Verificarea de predare, orele duplicate și cardul de plecări (D-078)
+**Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
+
+**Ce am cerut**
+- O verificare finală, fără funcționalități noi: CI pe main, „aproape de mine” (`enableHighAccuracy:false`,
+  `maximumAge`, „Te localizăm…”), „de obicei la timp”, conturile demo din SUBMISSION.md, urme de secrete,
+  `input_uman/` ignorat, punctele „După susținere” din TODO.
+- Diagnosticul orelor duplicate (liniile 111, 114, 115 spre EUROPA UNITA - MARQUARDT: 13:55 / 13:55 pe 01.12), doar
+  citire, cu fixul propus, nu aplicat.
+- Cardul de plecări fără banda de sus, cu o nuanță discretă din culoarea liniei pe fundal, fără cutia orei
+  principale, ceasul doar la ora principală; contrast ≥ 4,5:1 în ambele teme.
+
+**Ce am primit**
+- Verificarea: toate punctele în regulă (CI verde pe `96985db`, ambele conturi demo se autentifică pe live, admin-ul
+  vede `/admin`, user-ul primește 403; nicio urmă de secret; TODO avea deja cele două puncte).
+- Diagnosticul: feed-ul Tursib v4.9 are 24 de perechi de curse identice (aceeași linie, serviciu `3`, sens, capăt,
+  formă și toate orele), diferite doar prin sufixul `_1` / `_2` din `trip_id` (de ex. `111_48900_3_1_1` și
+  `111_48900_3_1_2`, 13:55 în stația 4102). Pe 01.12 e activ un singur serviciu pentru aceste linii (`3`;
+  `E2026` e scos prin `calendar_dates`); `NextDepartures` nu dublează nimic, doar arată ambele curse. Fixul propus
+  e o PROPOSAL separată, neaplicată.
+- PROPOSAL D-078: 6% în light ar fi coborât eticheta „mâine” la 4,42:1 pe linia neagră, deci 5% în light și 4% în
+  dark (nuanța la fel de vizibilă în ambele teme); CSS, șablonul stației, mock-ul, registry-ul și un test UI nou
+  (`CardPlecariUiTest`).
+
+- PROPOSAL D-079: dedublarea la citire, în `Departures.between` (cheia: zi, stație, linie, sens, capăt, oră; rămâne
+  `trip_id`-ul cel mai mic), cu lista ecranelor: stația, „Acasă”, API-ul C-002 și formularul de raport se repară;
+  orarul liniei (`Lines`, interogare proprie) ar fi rămas cu „05: 37 37”; planificatorul nu folosește `between`.
+
+**Ce am făcut cu răspunsul**
+- Am aprobat D-078 cu 5% în light și 4% în dark.
+- Am respins dedublarea la import (re-import pe live în ziua predării, cifrele din DATA.md) → REJECTED.md.
+- Am aprobat D-079 cu `stop_id` în cheie și am cerut extinderea la orarul liniei, doar la afișare, dacă e o
+  schimbare mică (a fost: un filtru pe zi în `Lines`). Am cerut nota din DATA.md → Curățare și Q-028 („Pleacă două
+  autobuze la aceeași oră pe 111–115 la schimbul de tură?”), de întrebat Tursib.
+- Verificat: `./mvnw verify` (toate testele, inclusiv `DeparturesIT` și `LinesIT` cu două curse identice), toate
+  testele UI (`CardPlecariUiTest` nou), screenshot-urile stației light / dark la 360 și 1280.
+
 ## 2026-12-01 · Keep-alive pentru Render (Cloudflare Worker)
 **Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
 

@@ -74,8 +74,7 @@
         <li th:each="d, it : ${g.departures}" th:unless="${it.first}">
           <span class="ora" th:text="${d.time}">17:04</span>
           <span class="cand" th:if="${d.tomorrow}"><span class="chip-maine">mâine</span></span>
-          <span class="cand" th:unless="${d.tomorrow}"><svg class="ic" aria-hidden="true"><use href="#i-ceas"/></svg><span
-              th:text="${d.untilText()}">în 24 min</span></span>
+          <span class="cand" th:unless="${d.tomorrow}"><span th:text="${d.untilText()}">în 24 min</span></span>
         </li>
       </ul>
       <!-- D-028: un singur buton pe grup, doar pentru utilizatorul logat -->
