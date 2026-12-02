@@ -25,6 +25,29 @@ class TemaUiTest extends UiTest {
         return (String) page.evaluate("getComputedStyle(document.body).backgroundColor");
     }
 
+    static String themeColors(Page page) {
+        return (String) page.evaluate(
+                "[...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content).join(',')");
+    }
+
+    @Test
+    void phoneBarColorFollowsTheThemeButton() {
+        // D-081: fără alegere, câte o culoare pe temă; după buton, ambele meta au culoarea temei alese
+        try (BrowserContext context = browser.newContext(new Browser.NewContextOptions().setColorScheme(ColorScheme.LIGHT))) {
+            Page page = open(context);
+            assertThat(themeColors(page)).isEqualTo("#f3f8fc,#111a23");
+
+            page.click("button[aria-label='Temă întunecată']");
+            assertThat(themeColors(page)).isEqualTo("#111a23,#111a23");
+
+            page.reload();
+            assertThat(themeColors(page)).isEqualTo("#111a23,#111a23");
+
+            page.click("button[aria-label='Temă întunecată']");
+            assertThat(themeColors(page)).isEqualTo("#f3f8fc,#f3f8fc");
+        }
+    }
+
     @Test
     void firstVisitFollowsTheSystemTheme() {
         try (BrowserContext dark = browser.newContext(new Browser.NewContextOptions().setColorScheme(ColorScheme.DARK));

@@ -3,6 +3,29 @@
 > Jurnalul folosirii AI în proiect: pentru fiecare sesiune, ce am cerut, ce am primit
 > și ce am făcut cu răspunsul. Cele mai noi intrări sunt primele.
 
+## 2026-12-02 · Iconița nouă și scurtătura de pe Android (D-081)
+**Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
+
+**Ce am cerut**
+- Iconița mea rotunjită (`stationar_icon_original_android16Rounded.png`) ca favicon, să arate bine și ca
+  scurtătură pe ecranul Android; apoi scurtătura fără bara browserului, cu bara de sus în culoarea temei.
+
+**Ce am primit**
+- Iconițele regenerate din pătratul rotunjit (decupat din marginea transparentă): `favicon.ico` 16/32/48,
+  PNG 32 px, `apple-touch-icon` 180 px opac (colțurile umplute cu galbenul marginii, iOS le rotunjește),
+  192 și 512 px transparente. Generate cu un mic program Java în afara repo-ului (Docker era oprit, fără pip),
+  nu o dependență a proiectului. Originalul în `docs/design/brand/stationarIconRounded.png`.
+- O PROPOSAL (D-081): `manifest.webmanifest` cu `display: standalone`, iar bara de sus prin două
+  `<meta name="theme-color">` (light / dark după sistem), suprascrise de butonul de temă (D-039).
+- Observat: `.webmanifest` pleacă de la server ca `application/octet-stream` (nu e în tabelele de MIME ale
+  Spring / Tomcat); specificația spune că browserul ignoră tipul, deci nu am adăugat configurare.
+
+**Ce am făcut cu răspunsul**
+- Am aprobat D-081, commit și push pe `main`, ca să testez pe telefon după deploy.
+- Verificat: `./mvnw verify` (73 de teste unitare, 208 de integrare, 0 eșecuri; `MapControllerIT` a picat
+  înainte de cod), `TemaUiTest` pe aplicația din Compose (5 teste, 0 eșecuri), lint-ul registrului. Fără
+  screenshot-uri noi: nu se schimbă niciun ecran, doar `<head>` și fișierele statice.
+
 ## 2026-12-01 · Quick win-urile UX alese (D-080)
 **Unealta:** Claude Code (model Claude Opus 5.5), prompt liber.
 

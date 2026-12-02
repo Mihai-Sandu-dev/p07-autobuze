@@ -5,11 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${titlu}">Staționar — când vine autobuzul?</title>
   <meta name="robots" th:if="${robots}" th:content="${robots}">
+  <!-- Bara de sus a telefonului are --color-bg al temei (D-081); tema aleasă din buton le suprascrie pe amândouă. -->
+  <meta name="theme-color" content="#f3f8fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a23" media="(prefers-color-scheme: dark)">
   <!-- Alegerea de temă salvată (D-039) se aplică înainte de afișare, ca pagina să nu clipească. -->
-  <script>try { var t = localStorage.getItem("tema"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <script>try { var t = localStorage.getItem("tema"); if (t === "light" || t === "dark") { document.documentElement.dataset.theme = t; document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = t === "dark" ? "#111a23" : "#f3f8fc"; }); } } catch (e) {}</script>
   <link rel="icon" th:href="@{/favicon.ico}" href="/favicon.ico" sizes="48x48">
   <link rel="icon" th:href="@{/img/favicon-32.png}" href="/img/favicon-32.png" type="image/png">
   <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}" href="/img/apple-touch-icon.png">
+  <link rel="icon" th:href="@{/img/icon-192.png}" href="/img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="manifest" th:href="@{/manifest.webmanifest}" href="/manifest.webmanifest">
   <link rel="stylesheet" th:href="@{/css/tokens.css}" href="/css/tokens.css">
   <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
   <script th:src="@{/js/tema.js}" src="/js/tema.js" defer></script>

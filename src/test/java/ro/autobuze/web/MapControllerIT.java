@@ -83,6 +83,34 @@ class MapControllerIT {
     }
 
     @Test
+    void manifestAndThemeColorLetTheAndroidShortcutOpenWithoutTheBrowserBar() throws Exception {
+        // D-081: manifest standalone; bara de sus are --color-bg al temei (light #f3f8fc, dark #111a23)
+        mvc.perform(get("/"))
+                .andExpect(content().string(containsString(
+                        "<link rel=\"manifest\" href=\"/manifest.webmanifest\">")))
+                .andExpect(content().string(containsString(
+                        "<meta name=\"theme-color\" content=\"#f3f8fc\" media=\"(prefers-color-scheme: light)\">")))
+                .andExpect(content().string(containsString(
+                        "<meta name=\"theme-color\" content=\"#111a23\" media=\"(prefers-color-scheme: dark)\">")));
+        byte[] manifest = mvc.perform(get("/manifest.webmanifest")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+        // Browserul citește manifestul ca UTF-8 și ignoră tipul MIME (specificația Web App Manifest);
+        // .webmanifest nu e în tabelele de MIME ale Spring / Tomcat, deci pleacă ca application/octet-stream.
+        String json = new String(manifest, java.nio.charset.StandardCharsets.UTF_8);
+        com.jayway.jsonpath.DocumentContext doc = com.jayway.jsonpath.JsonPath.parse(json);
+        org.assertj.core.api.Assertions.assertThat((String) doc.read("$.name")).isEqualTo("Staționar — când vine autobuzul?");
+        org.assertj.core.api.Assertions.assertThat((String) doc.read("$.short_name")).isEqualTo("Staționar");
+        org.assertj.core.api.Assertions.assertThat((String) doc.read("$.start_url")).isEqualTo("/");
+        org.assertj.core.api.Assertions.assertThat((String) doc.read("$.display")).isEqualTo("standalone");
+        org.assertj.core.api.Assertions.assertThat((String) doc.read("$.theme_color")).isEqualTo("#f3f8fc");
+        org.assertj.core.api.Assertions.assertThat((String) doc.read("$.background_color")).isEqualTo("#f3f8fc");
+        org.assertj.core.api.Assertions.assertThat((String) doc.read("$.icons[0].src")).isEqualTo("/img/icon-192.png");
+        org.assertj.core.api.Assertions.assertThat((String) doc.read("$.icons[0].sizes")).isEqualTo("192x192");
+        org.assertj.core.api.Assertions.assertThat((String) doc.read("$.icons[1].src")).isEqualTo("/img/icon-512.png");
+        org.assertj.core.api.Assertions.assertThat((String) doc.read("$.icons[1].sizes")).isEqualTo("512x512");
+    }
+
+    @Test
     void logoAndFaviconAreLinkedAndServed() throws Exception {
         // Logo-ul din antet și favicon-ul (logoStationarHero.png, la cererea autorului, 2026-11-26)
         mvc.perform(get("/"))
@@ -91,7 +119,14 @@ class MapControllerIT {
                 .andExpect(content().string(containsString(
                         "<link rel=\"icon\" href=\"/img/favicon-32.png\" type=\"image/png\">")))
                 .andExpect(content().string(containsString(
-                        "<link rel=\"apple-touch-icon\" href=\"/img/apple-touch-icon.png\">")));
+                        "<link rel=\"apple-touch-icon\" href=\"/img/apple-touch-icon.png\">")))
+                // Iconița de 192 px pentru scurtătura de pe ecranul Android (cerută de autor, 2026-12-02)
+                .andExpect(content().string(containsString(
+                        "<link rel=\"icon\" href=\"/img/icon-192.png\" type=\"image/png\" sizes=\"192x192\">")));
+        mvc.perform(get("/img/icon-192.png")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/png"));
+        mvc.perform(get("/img/icon-512.png")).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/png"));
         mvc.perform(get("/img/logo-64.png")).andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("image/png"));
         mvc.perform(get("/favicon.ico")).andExpect(status().isOk());

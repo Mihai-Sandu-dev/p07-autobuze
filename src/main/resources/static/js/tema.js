@@ -19,6 +19,10 @@
     const noua = eDark() ? "light" : "dark";
     root.dataset.theme = noua;
     try { localStorage.setItem(CHEIE, noua); } catch (e) { /* stocare blocată: tema ține până la reîncărcare */ }
+    // Bara de sus a telefonului urmează tema aleasă (D-081): --color-bg din tokens.css.
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+      m.content = noua === "dark" ? "#111a23" : "#f3f8fc";
+    });
     actualizeaza();
   });
   sistemDark.addEventListener("change", actualizeaza);

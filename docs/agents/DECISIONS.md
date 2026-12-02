@@ -55,6 +55,7 @@
 - D-076 · Tab-urile orarului: instant cu JS (fără reîncărcare), iar fără JS linkuri care duc la orarul sensului
 - D-078 · Cardul de plecări: fundal plat cu nuanța liniei, fără bandă sus și fără cutia orei principale
 - D-080 · Quick win-urile alese din analiza UX (UX-REVIEW.md) înainte de predare
+- D-081 · Scurtătura de pe ecranul Android se deschide fără bara browserului; bara de sus are culoarea fundalului temei
 
 ### [Orar si plecari](decisions/orar-si-plecari.md)
 - D-015 · Lista sărbătorilor legale e în DB, doar pentru eticheta zilei și media abaterilor

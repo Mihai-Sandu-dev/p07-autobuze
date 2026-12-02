@@ -238,3 +238,13 @@
 - **Evidence:** `docs/design/UX-REVIEW.md` (P2, P3, P5, P6); `UxQuickWinsUiTest` pică pe codul dinainte și trece după.
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-01
+
+## D-081 · Scurtătura de pe ecranul Android se deschide fără bara browserului; bara de sus are culoarea fundalului temei
+- **Status:** approved
+- **Date:** 2026-12-02
+- **Rule:** Un fișier static `manifest.webmanifest`, linkat din `fragments/head.html`: name „Staționar — când vine autobuzul?”, short_name „Staționar” (D-041), start_url „/”, display „standalone”, iconițele de 192 și 512 px (pătratul rotunjit din `docs/design/brand/stationarIconRounded.png`). Culoarea barei de sus a telefonului e `--color-bg` al temei: #f3f8fc în light, #111a23 în dark. În `<head>` sunt două `<meta name="theme-color">` cu `media="(prefers-color-scheme: light|dark)"`, pentru tema după sistem; când tema e aleasă din buton (D-039), scriptul din `<head>` și `tema.js` pun aceeași culoare în ambele meta, ca bara să urmeze alegerea. Manifestul are `background_color` și `theme_color` = culorile din light (se folosesc doar la pornire, înainte de pagină). Fără service worker, fără mod offline, fără dependență nouă.
+- **Why:** Cererea autorului: scurtătura de pe Android să arate ca o aplicație, fără bara de adrese, cu bara de sus în culoarea temei.
+- **Rejected:** o singură `theme_color` în manifest (bara nu ar urma tema).
+- **Evidence:** răspunsul autorului, 2026-12-02
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-02
