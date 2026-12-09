@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redesign Staționar</title>
+<!-- PROPUNERE (draft), nu e aprobată. Direcția „Panou și țiglă”. Toate ecranele de azi, redesenate.
+     Datele sunt reale: stațiile, traseul și orarul liniei 19 vin din feed-ul public Tursib (descărcat 2026-12-09);
+     plecările, textele și stările vin din capturile și șabloanele aplicației (inventarul de la commit fa02a2e). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+/* ============ Tokens propuși (design-direction.md, contrast calculat WCAG 2) ============ */
+.app {
+  --color-bg:#f3f3f1; --color-surface:#e7e6e2; --color-sunk:#dddbd6; --color-past:#e4e2de;
+  --color-text:#1c1b19; --color-text-muted:#56534d; --color-border:#7c7871; --color-divider:#d6d4ce;
+  --color-accent:#1b4f7a; --color-on-accent:#ffffff; --color-tile:#a4441e;
+  --color-danger:#b3261e; --color-success:#2a6b3a; --color-warning:#875600;
+  --color-board:#1c1915; --color-board-text:#f7f2e8; --color-board-muted:#c2b8a8;
+  --color-amber:#f2b705; --color-on-amber:#1c1915;
+  --shadow-float:0 1px 0 rgb(28 25 21 / .06), 0 8px 24px -6px rgb(28 25 21 / .22);
+  --filter-tiles: saturate(.7) brightness(1.02);
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sign: "Barlow Semi Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(.22,1,.36,1); --ease-in-out: cubic-bezier(.65,0,.35,1);
+  --ease-spring: linear(0, .38 7%, .82 16%, 1.04 25%, 1.07 31%, 1.02 42%, .99 55%, 1);
+  --motion-fast:120ms; --motion-base:200ms; --motion-slow:320ms;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px;
+  --radius-sm:3px; --radius-md:6px; --radius-pill:999px; --size-touch:44px; --size-row:56px;
+}
+.app[data-theme="dark"] {
+  --color-bg:#141413; --color-surface:#1d1c1a; --color-sunk:#262522; --color-past:#242320;
+  --color-text:#ecebe7; --color-text-muted:#b0ada6; --color-border:#7a7770; --color-divider:#2e2d2a;
+  --color-accent:#8fbbe6; --color-on-accent:#0e2236; --color-tile:#e0805a;
+  --color-danger:#ff8a7a; --color-success:#7fcf93; --color-warning:#f0c062;
+  --color-board:#0b0a08; --color-board-text:#f7f2e8; --color-board-muted:#b9af9f;
+  --shadow-float:0 0 0 1px #2e2a25, 0 12px 28px -8px rgb(0 0 0 / .6);
+  --filter-tiles: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6);
+}
+.app[data-font="sistem"] { --font-sign: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* ============ Pagina de prezentare (nu face parte din aplicație) ============ */
+:root { color-scheme: light; --tb-bg:#efe9df; --tb-text:#1c1915; --tb-muted:#585148; --tb-line:#d9cfbf; --tb-acc:#1b4f7a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --tb-bg:#191714; --tb-text:#eee8dd; --tb-muted:#b2a897; --tb-line:#2e2a25; --tb-acc:#8fbbe6; } }
+:root[data-theme="dark"] { color-scheme: dark; --tb-bg:#191714; --tb-text:#eee8dd; --tb-muted:#b2a897; --tb-line:#2e2a25; --tb-acc:#8fbbe6; }
+* { box-sizing: border-box; }
+html, body { margin:0; }
+body { background: var(--tb-bg); color: var(--tb-text); font: 14px/20px system-ui, sans-serif; }
+.tb { position: sticky; top:0; z-index: 50; background: var(--tb-bg); border-bottom: 1px solid var(--tb-line); padding: 10px 16px; display:grid; gap:8px; }
+.tb h1 { margin:0; font: 700 18px/24px "Barlow Semi Condensed", system-ui, sans-serif; letter-spacing:.01em; }
+.tb h1 small { font: 400 13px/18px system-ui, sans-serif; color: var(--tb-muted); margin-left: 8px; }
+.tb-row { display:flex; flex-wrap: wrap; gap: 6px 14px; align-items:center; }
+.tb-group { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.tb-group > span { color: var(--tb-muted); font-size: 12px; margin-right: 2px; }
+.tb button { font: inherit; font-size: 13px; color: var(--tb-text); background: transparent; border: 1px solid var(--tb-line); border-radius: 3px; padding: 5px 9px; min-height: 32px; cursor: pointer; }
+.tb button[aria-pressed="true"] { background: var(--tb-text); color: var(--tb-bg); border-color: var(--tb-text); }
+.tb button:focus-visible { outline: 2px solid var(--tb-acc); outline-offset: 2px; }
+.screens { overflow-x: auto; scrollbar-width: thin; }
+.screens .tb-group { flex-wrap: nowrap; }
+.wrap { padding: 16px; display:grid; gap: 16px; justify-items: center; }
+.device { width: 360px; max-width: 100%; height: 780px; border: 1px solid var(--tb-line); border-radius: 6px; overflow: hidden; box-shadow: 0 10px 30px -12px rgb(0 0 0 / .35); position: relative; }
+.device[data-w="1280"] { width: 1280px; height: 840px; }
+.note { width: 1280px; max-width: 100%; border-top: 1px solid var(--tb-line); padding-top: 12px; color: var(--tb-text); }
+.note h2 { font: 700 16px/22px "Barlow Semi Condensed", system-ui, sans-serif; margin: 0 0 6px; }
+.note ul { margin: 0 0 10px; padding-left: 18px; }
+.note li { margin: 2px 0; }
+.note .tag { display:inline-block; font-size: 11px; padding: 0 6px; border:1px solid var(--tb-line); border-radius: 3px; color: var(--tb-muted); }
+.note code { font-size: 12px; }
+
+/* ============ Aplicația ============ */
+.app { height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--color-bg); color: var(--color-text); font: 16px/24px var(--font-text);
+  container-type: inline-size; container-name: app; display:flex; flex-direction: column; scroll-behavior: smooth; color-scheme: light; }
+.app[data-theme="dark"] { color-scheme: dark; }
+.app * { -webkit-tap-highlight-color: transparent; }
+.app a { color: var(--color-accent); text-underline-offset: 3px; }
+.app :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.app h1, .app h2, .app h3 { margin: 0; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ico.sm { width: 16px; height: 16px; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.sign { font-family: var(--font-sign); }
+.app[data-font="sistem"] .sign, .app[data-font="sistem"] .dest { letter-spacing: .01em; }
+
+/* Antet */
+.bar { position: sticky; top: 0; z-index: 20; background: var(--color-bg); border-bottom: 1px solid var(--color-divider); }
+.bar-in { display:flex; align-items:center; gap: var(--space-3); height: 56px; padding: 0 var(--space-4); max-width: 1120px; margin: 0 auto; }
+.brand { display:flex; align-items:center; gap: var(--space-2); text-decoration:none; color: var(--color-text) !important; font: 700 21px/1 var(--font-sign); letter-spacing: .005em; min-height: 44px; }
+.brand img { width: 30px; height: 30px; border-radius: 7px; }
+.nav-top { display:none; margin-left: auto; height: 100%; }
+.nav-top a, .nav-top button { position: relative; display:inline-flex; align-items:center; height: 100%; padding: 0 var(--space-3); color: var(--color-text); text-decoration:none; font: 500 15px/1 var(--font-text); background:none; border:0; cursor:pointer; }
+.nav-top a::after { content:""; position:absolute; left: var(--space-3); right: var(--space-3); bottom: -1px; height: 3px; background: var(--color-tile); transform: scaleX(0); transition: transform var(--motion-base) var(--ease-out); }
+.nav-top a[aria-current]::after { transform: scaleX(1); }
+.nav-top a[aria-current] { font-weight: 650; }
+.nav-top a:hover { background: var(--color-surface); }
+.iesire { color: var(--color-danger) !important; }
+.theme-btn { width: 44px; height: 44px; display:grid; place-items:center; border:0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text); cursor:pointer; margin-left: auto; transition: background var(--motion-fast); }
+.theme-btn:hover { background: var(--color-surface); }
+.theme-btn .ico { transition: transform var(--motion-slow) var(--ease-spring); }
+.theme-btn:active .ico { transform: rotate(-30deg) scale(.9); }
+.bar .iesire-m { font: 500 15px/1 var(--font-text); background:none; border:0; min-height:44px; padding: 0 var(--space-2); cursor:pointer; }
+@container app (min-width: 700px) {
+  .nav-top { display:flex; }
+  .theme-btn { margin-left: 0; }
+  .bar .iesire-m, .tabs-bottom { display:none !important; }
+}
+/* Navigare jos pe mobil (zona degetului mare) */
+.tabs-bottom { position: sticky; bottom: 0; z-index: 20; margin-top: auto; display:grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--color-bg); border-top: 1px solid var(--color-divider); padding-bottom: env(safe-area-inset-bottom); }
+.tabs-bottom a { position: relative; display:grid; justify-items:center; gap: 2px; padding: 8px 4px 6px; min-height: 56px; color: var(--color-text-muted); text-decoration: none; font: 500 12px/16px var(--font-text); }
+.tabs-bottom a::before { content:""; position:absolute; top:-1px; left: 28%; right: 28%; height: 3px; background: var(--color-tile); transform: scaleX(0); transition: transform var(--motion-base) var(--ease-out); }
+.tabs-bottom a[aria-current] { color: var(--color-text); font-weight: 650; }
+.tabs-bottom a[aria-current]::before { transform: scaleX(1); }
+
+main.pg { width: 100%; max-width: 1120px; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-7); flex: 1 0 auto; }
+main.pg.narrow { max-width: 760px; }
+main.pg.flush { padding-top: 0; }
+.subsol { color: var(--color-text-muted); font-size: 12px; line-height: 16px; padding: var(--space-4); border-top: 1px solid var(--color-divider); max-width: 1120px; margin: 0 auto; width: 100%; }
+.titlu { font: 700 28px/32px var(--font-sign); letter-spacing: .005em; }
+.titlu-s { font: 700 20px/26px var(--font-sign); letter-spacing: .01em; }
+.muted { color: var(--color-text-muted); }
+.small { font-size: 14px; line-height: 20px; }
+.xs { font-size: 12px; line-height: 16px; }
+.dataline { display:flex; align-items:center; gap: 6px; color: var(--color-text-muted); font-size: 14px; line-height: 20px; margin-top: var(--space-1); }
+
+/* Butoane: fără umbră, fără ridicare; apăsarea strânge puțin */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: transparent; color: var(--color-text); font: 600 15px/1 var(--font-text); text-decoration:none; cursor:pointer; transition: background var(--motion-fast), transform var(--motion-fast) var(--ease-out), border-color var(--motion-fast); }
+.btn:hover { background: var(--color-surface); }
+.btn:active { transform: scale(.98); }
+.btn.primar { background: var(--color-accent); color: var(--color-on-accent) !important; border-color: var(--color-accent); }
+.btn.primar:hover { background: color-mix(in srgb, var(--color-accent) 88%, #000); }
+.app[data-theme="dark"] .btn.primar:hover { background: color-mix(in srgb, var(--color-accent) 88%, #fff); }
+.btn.lat { width: 100%; }
+.btn.text { border-color: transparent; padding: 0 var(--space-2); color: var(--color-accent); }
+.btn[disabled] { color: var(--color-text-muted); border-color: var(--color-divider); background: transparent; cursor: progress; }
+.btn.primar[disabled] { background: var(--color-sunk); color: var(--color-text-muted) !important; }
+
+/* Eticheta liniei: plăcuță, nu pastilă (culorile după regula D-071) */
+.plac { display:inline-grid; place-items:center; min-width: 40px; height: 28px; padding: 0 8px; border-radius: var(--radius-sm); background: var(--l); color: var(--lt); font: 700 17px/1 var(--font-sign); letter-spacing: .02em; text-decoration: none; position: relative; }
+.app[data-theme="dark"] .plac { background: var(--ld); color: #fff; }
+.plac.fara { background: var(--color-bg); color: var(--color-text); box-shadow: inset 0 0 0 1.5px var(--color-border); }
+a.plac::after { content:""; position:absolute; inset: -8px -2px; }
+.plac.mare { min-width: 56px; height: 40px; font-size: 24px; padding: 0 12px; }
+.dest { font: 600 17px/22px var(--font-sign); letter-spacing: .02em; text-transform: uppercase; overflow-wrap: break-word; }
+
+/* Panoul stației (element-semnătură S1) */
+.panou { position: relative; background: var(--color-board); color: var(--color-board-text); padding: var(--space-5) var(--space-4) var(--space-4); margin: 0 calc(-1 * var(--space-4)); }
+.panou::before { content:""; position:absolute; left:0; right:0; top:0; height: 3px; background: var(--color-tile); transform-origin: left; animation: tragere .6s var(--ease-out) both; }
+@keyframes tragere { from { transform: scaleX(0); } }
+.panou-sus { display:flex; align-items:flex-start; gap: var(--space-3); }
+.panou h1 { font: 700 32px/36px var(--font-sign); text-transform: uppercase; letter-spacing: .02em; flex: 1; min-width: 0; overflow-wrap: break-word; }
+.ceas { font: 700 26px/36px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-amber); letter-spacing: .02em; display:inline-flex; }
+.ceas .sep { animation: clipire 2s steps(1) infinite; }
+@keyframes clipire { 50% { opacity: .25; } }
+.panou .zi { color: var(--color-board-muted); font-size: 14px; line-height: 20px; margin-top: var(--space-1); }
+.panou-act { display:flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.panou .btn { border-color: var(--color-board-muted); color: var(--color-board-text); padding: 0 var(--space-3); }
+.panou .btn:hover { background: rgb(255 255 255 / .08); }
+.panou .btn[aria-pressed="true"] { border-color: var(--color-amber); color: var(--color-amber); }
+.panou :focus-visible { outline-color: var(--color-amber); }
+.panou .s { display:none; }
+@container app (max-width: 420px) { .panou .l { display:none; } .panou .s { display:inline; } }
+.panou a { color: var(--color-amber); }
+.stea { transition: transform var(--motion-slow) var(--ease-spring); }
+.btn[aria-pressed="true"] .stea { fill: currentColor; animation: pop .4s var(--ease-spring); }
+@keyframes pop { 0% { transform: scale(.6) rotate(-20deg); } 100% { transform: none; } }
+@container app (min-width: 700px) {
+  .panou { margin: var(--space-5) 0 0; border-radius: var(--radius-md); padding: var(--space-6) var(--space-6) var(--space-5); overflow: hidden; }
+  .panou h1 { font-size: 44px; line-height: 48px; }
+  .ceas { font-size: 36px; line-height: 48px; }
+}
+
+/* Mesaje */
+.msg { display:flex; gap: var(--space-2); align-items:flex-start; padding: var(--space-3) var(--space-4); border-left: 3px solid currentColor; background: var(--color-surface); font-size: 15px; line-height: 22px; margin-top: var(--space-4); animation: intra var(--motion-slow) var(--ease-out) both; }
+.msg.ok { color: var(--color-success); } .msg.err { color: var(--color-danger); } .msg.warn { color: var(--color-warning); }
+.msg > div { color: var(--color-text); }
+.msg strong { color: inherit; }
+
+/* Comutator segmentat */
+.seg { display:inline-grid; grid-auto-flow: column; background: var(--color-sunk); border-radius: var(--radius-sm); padding: 3px; position: relative; }
+.seg a, .seg button { position: relative; z-index: 1; display:grid; place-items:center; min-height: 38px; padding: 0 var(--space-4); color: var(--color-text-muted); text-decoration:none; font: 500 14px/1 var(--font-text); border:0; background: none; cursor:pointer; border-radius: 2px; transition: color var(--motion-base); }
+.seg [aria-current], .seg [aria-pressed="true"] { color: var(--color-text); font-weight: 650; }
+.seg .thumb { position:absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; background: var(--color-bg); border-radius: 2px; box-shadow: inset 0 -2px 0 var(--color-tile); transition: transform var(--motion-base) var(--ease-out), width var(--motion-base) var(--ease-out); }
+
+/* Lista de plecări (S2: rânduri ca pe un panou, nu carduri) */
+.lista-cap { display:flex; flex-wrap: wrap; align-items:center; justify-content: space-between; gap: var(--space-2) var(--space-3); margin: var(--space-5) 0 var(--space-2); }
+.orar-nota { font-size: 12px; line-height: 16px; color: var(--color-text-muted); }
+.plecari { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-divider); }
+.plecare { border-bottom: 1px solid var(--color-divider); }
+.plecare > details > summary { list-style: none; display:grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: var(--space-1) var(--space-3); align-items: start; padding: var(--space-3) var(--space-2) var(--space-3) 0; min-height: var(--size-row); cursor: pointer; transition: background var(--motion-fast); border-radius: 2px; }
+.plecare > details > summary::-webkit-details-marker { display:none; }
+.plecare > details > summary:hover { background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
+.plecare .plac { margin-top: 2px; }
+.plecare .apoi { font-size: 14px; line-height: 20px; color: var(--color-text-muted); margin-top: 2px; }
+.plecare .apoi .mono { color: var(--color-text-muted); }
+.ora-bloc { text-align: right; display:grid; justify-items: end; gap: 2px; }
+.ora { font: 700 28px/32px var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.cd { font: 600 14px/20px var(--font-text); display:inline-flex; align-items:center; gap: 4px; }
+.cd .v { display:inline-block; }
+.cd.flip .v { animation: flip var(--motion-base) var(--ease-out); }
+@keyframes flip { from { transform: translateY(45%); opacity: 0; } }
+.acum { background: var(--color-amber); color: var(--color-on-amber); border-radius: var(--radius-pill); padding: 0 8px; font-weight: 700; }
+.chip { display:inline-flex; align-items:center; border-radius: var(--radius-pill); padding: 0 8px; font: 600 12px/20px var(--font-text); border: 1px solid currentColor; }
+.chip.maine { color: var(--color-warning); }
+.chip.ultima { color: var(--color-text-muted); }
+.plecare details[open] > summary { background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
+.detalii { display:grid; gap: var(--space-3); padding: 0 var(--space-2) var(--space-4) calc(48px + var(--space-3)); }
+.detalii ul { list-style:none; margin:0; padding:0; display:flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.detalii li { display:grid; }
+.detalii .act { display:flex; flex-wrap:wrap; gap: var(--space-2); }
+/* Deschidere animată a <details> unde browserul o suportă */
+.app details::details-content { block-size: 0; overflow: clip; transition: block-size var(--motion-base) var(--ease-out), content-visibility var(--motion-base) allow-discrete; }
+.app details[open]::details-content { block-size: auto; }
+.app { interpolate-size: allow-keywords; }
+.chev { transition: transform var(--motion-base) var(--ease-out); color: var(--color-text-muted); }
+details[open] > summary .chev { transform: rotate(180deg); }
+
+/* Intrarea listei: doar la prima afișare, primele rânduri, max 150 ms decalaj */
+.intra { animation: intra var(--motion-slow) var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 5) * 30ms); }
+@keyframes intra { from { opacity: 0; transform: translateY(6px); } }
+
+/* Trebuiau să treacă: o linie strânsă (P1), grup de nivel 1 */
+.trecute { background: var(--color-past); border-radius: var(--radius-sm); margin-top: var(--space-4); }
+.trecute > summary { list-style:none; display:flex; align-items:center; gap: var(--space-2); min-height: 48px; padding: 0 var(--space-3); cursor:pointer; font-size: 15px; }
+.trecute > summary::-webkit-details-marker { display:none; }
+.trecute > summary .ce { flex: 1; min-width: 0; display:flex; align-items:center; gap: 6px; overflow: hidden; white-space: nowrap; }
+@container app (max-width: 480px) { .trecute > summary .arata { display:none; } }
+.trecute > summary .plac { height: 22px; min-width: 30px; font-size: 14px; }
+.trecute .rand { display:grid; grid-template-columns: 48px 1fr; gap: 2px var(--space-3); padding: var(--space-3); border-top: 1px solid var(--color-divider); }
+.trecute .rand .plac { margin-top: 2px; }
+.trecute .rand .info { font-size: 14px; line-height: 20px; color: var(--color-text-muted); }
+
+/* Hărți */
+.mapbox { position: relative; background: var(--color-surface); overflow: hidden; }
+.mapbox .leaflet-tile-pane { filter: var(--filter-tiles); }
+.mapbox .leaflet-container { background: var(--color-surface); font: 12px/16px var(--font-text); }
+.mapbox .leaflet-control-attribution { background: var(--color-bg) !important; color: var(--color-text-muted); }
+.mapbox .leaflet-control-attribution a { color: var(--color-accent); }
+.mapbox .leaflet-bar { border: 1px solid var(--color-border) !important; box-shadow: var(--shadow-float) !important; border-radius: var(--radius-sm) !important; }
+.mapbox .leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important; background: var(--color-bg) !important; color: var(--color-text) !important; border-color: var(--color-divider) !important; }
+.mini { height: 160px; border-radius: var(--radius-md); display:block; }
+.mini-link { display:block; text-decoration:none; color: inherit; }
+.mini-cap { display:flex; justify-content: space-between; align-items: center; margin: var(--space-6) 0 var(--space-2); }
+
+/* Ecranul hărții */
+.harta-ecran { position: relative; flex: 1 0 auto; min-height: 560px; display:grid; }
+.harta-ecran .mapbox { position:absolute; inset: 0; }
+.sheet { position:absolute; left: 0; right: 0; bottom: 0; z-index: 500; background: var(--color-bg); border-radius: 12px 12px 0 0; box-shadow: var(--shadow-float); padding: 6px var(--space-4) var(--space-4); max-height: 75%; overflow: auto; transition: transform var(--motion-slow) var(--ease-spring); }
+.sheet.ascuns { transform: translateY(calc(100% - 132px)); }
+.maner { display:block; width: 100%; height: 24px; background: none; border:0; cursor: grab; position: relative; }
+.maner::before { content:""; position:absolute; left: 50%; top: 9px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--color-border); }
+@container app (min-width: 700px) {
+  .sheet { top: var(--space-4); left: var(--space-4); right: auto; bottom: auto; width: 360px; border-radius: var(--radius-md); max-height: calc(100% - 32px); padding-top: var(--space-4); }
+  .sheet.ascuns { transform: none; }
+  .maner { display:none; }
+  .harta-ecran { min-height: 680px; }
+}
+.camp { display:grid; gap: 6px; }
+.camp label, .legend { font: 600 14px/20px var(--font-text); }
+.input { width: 100%; min-height: 44px; padding: 0 var(--space-3); font: 16px/24px var(--font-text); color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-bottom-width: 2px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; transition: border-color var(--motion-fast), background var(--motion-fast); }
+.input:focus { outline: none; border-bottom-color: var(--color-accent); background: var(--color-bg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 35%, transparent); }
+.input.err { border-color: var(--color-danger); }
+.eroare-camp { color: var(--color-danger); font-size: 14px; line-height: 20px; display:flex; gap: 6px; align-items: center; animation: intra var(--motion-base) var(--ease-out) both; }
+.ajutor { color: var(--color-text-muted); font-size: 14px; line-height: 20px; }
+.rez { list-style:none; margin: var(--space-2) 0 0; padding: 0; }
+.rez li + li { border-top: 1px solid var(--color-divider); }
+.rez button { display:flex; align-items:center; gap: var(--space-3); width: 100%; min-height: 48px; background:none; border:0; color: var(--color-text); font: 16px/22px var(--font-text); text-align:left; padding: 0 var(--space-1); cursor:pointer; border-radius: 2px; }
+.rez button:hover { background: var(--color-surface); }
+.rez .dist { margin-left:auto; font: 600 14px/20px var(--font-mono); color: var(--color-text-muted); }
+.stare-msg { color: var(--color-text-muted); font-size: 14px; line-height: 20px; margin-top: var(--space-3); }
+.stare-msg.err { color: var(--color-danger); }
+.stop-dot { background: var(--color-text); border: 2px solid var(--color-bg); border-radius: 50%; }
+.marker-ales { width: 22px !important; height: 22px !important; margin: -11px 0 0 -11px !important; background: var(--color-board); border-radius: 3px; display:grid; place-items:center; box-shadow: 0 0 0 2px var(--color-bg); animation: pop .35s var(--ease-spring); }
+.marker-ales::after { content:""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-amber); }
+.marker-eu { width: 18px !important; height: 18px !important; margin: -9px 0 0 -9px !important; border-radius: 50%; border: 4px solid var(--color-accent); background: var(--color-bg); }
+.marker-eu::after { content:""; position:absolute; inset: -10px; border-radius: 50%; border: 2px solid var(--color-accent); animation: radar 1.6s var(--ease-out) 2; opacity: 0; }
+@keyframes radar { from { transform: scale(.4); opacity: .7; } to { transform: scale(1.4); opacity: 0; } }
+
+/* Stări goale / eroare: plate, fără card */
+.gol { padding: var(--space-6) 0; display:grid; gap: var(--space-3); justify-items: start; }
+.gol p { margin: 0; color: var(--color-text-muted); max-width: 52ch; }
+.gol .act { display:flex; flex-wrap:wrap; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* Stație: două coloane pe desktop */
+.statie-grid { display:grid; gap: 0 var(--space-7); }
+@container app (min-width: 900px) { .statie-grid { grid-template-columns: minmax(0, 1fr) 340px; } .statie-side .mini-cap:first-child { margin-top: var(--space-5); } }
+
+/* Acasă */
+.fav { border-bottom: 1px solid var(--color-divider); }
+.fav > summary { list-style:none; display:grid; grid-template-columns: minmax(0,1fr) auto 24px; gap: var(--space-3); align-items:center; min-height: 72px; padding: var(--space-3) 0; cursor:pointer; }
+.fav > summary::-webkit-details-marker { display:none; }
+.fav h2 { font: 700 21px/26px var(--font-sign); display:flex; gap: var(--space-2); align-items:center; overflow-wrap: break-word; min-width: 0; }
+.fav h2 a { color: var(--color-text); text-decoration-color: var(--color-divider); }
+.fav h2 .stea { color: var(--color-warning); fill: currentColor; }
+.fav .prima { display:grid; grid-template-columns: auto auto; gap: 0 var(--space-2); align-items: center; justify-items: end; }
+.fav .prima .ora { font-size: 22px; line-height: 26px; }
+.fav .prima .cd { grid-column: 2; }
+.fav .nota { grid-column: 1 / -1; color: var(--color-text-muted); font-size: 14px; }
+.fav .corp { padding: 0 0 var(--space-4); }
+.fav .corp .trecute { margin-top: 0; margin-bottom: var(--space-2); }
+
+/* Linie */
+.linie-cap { display:flex; gap: var(--space-4); align-items:center; margin: var(--space-5) 0 var(--space-1); }
+.sens { border-bottom: 1px solid var(--color-divider); }
+.sens > summary { list-style:none; display:grid; grid-template-columns: minmax(0,1fr) 24px; gap: var(--space-3); align-items:center; padding: var(--space-3) 0; min-height: 64px; cursor:pointer; }
+.sens > summary::-webkit-details-marker { display:none; }
+.sens-corp { display:grid; gap: var(--space-5); padding: var(--space-2) 0 var(--space-5); }
+@container app (min-width: 700px) { .sens-corp { grid-template-columns: 2fr 3fr; } }
+.statii { list-style:none; margin: var(--space-2) 0 0; padding: 0; position: relative; }
+.statii li { position: relative; padding: 4px 0 4px 28px; font-size: 15px; line-height: 22px; }
+.statii li::before { content:""; position:absolute; left: 6px; top: 9px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-bg); border: 2.5px solid var(--color-text); z-index: 1; }
+.statii li::after { content:""; position:absolute; left: 11px; top: 0; bottom: 0; width: 3px; background: var(--lc); }
+.statii li:first-child::after { top: 14px; } .statii li:last-child::after { bottom: calc(100% - 14px); }
+.statii li:first-child, .statii li:last-child { font-weight: 650; }
+.statii a { color: var(--color-text); text-decoration-color: var(--color-divider); }
+.statii a:hover { text-decoration-color: currentColor; }
+.orar { width: 100%; border-collapse: collapse; font-size: 15px; }
+.orar th, .orar td { text-align: left; padding: 6px var(--space-2); border-bottom: 1px solid var(--color-divider); vertical-align: top; }
+.orar th { font: 600 13px/18px var(--font-text); color: var(--color-text-muted); }
+.orar td.h { font: 700 15px/22px var(--font-mono); width: 44px; }
+.orar td.m { font: 500 15px/22px var(--font-mono); word-spacing: 10px; }
+.orar tr.acum-h td { background: var(--color-surface); }
+.orar tr.acum-h td.h { color: var(--color-tile); box-shadow: inset 3px 0 0 var(--color-tile); }
+.urm { display:inline-block; outline: 2px solid var(--color-accent); outline-offset: 1px; border-radius: 3px; padding: 0 3px; }
+.urm-et { font: 600 12px/16px var(--font-text); color: var(--color-accent); margin-left: 6px; word-spacing: 0; }
+.col-zi { transition: opacity var(--motion-base); }
+
+/* Planificator */
+.form-plan { display:grid; gap: var(--space-4); max-width: 640px; }
+.ab { display:grid; grid-template-columns: minmax(0,1fr) 44px; gap: var(--space-2) var(--space-2); align-items: end; }
+.ab .camp { grid-column: 1; }
+.swap { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 44px; height: 44px; border: 1px solid var(--color-border); background: var(--color-bg); border-radius: var(--radius-sm); color: var(--color-text); cursor:pointer; display:grid; place-items:center; transition: transform var(--motion-slow) var(--ease-spring), background var(--motion-fast); }
+.swap:hover { background: var(--color-surface); }
+.swap.rot { transform: rotate(180deg); }
+.cand { display:grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); transition: opacity var(--motion-base) var(--ease-out), transform var(--motion-base) var(--ease-out); }
+.cand.ascuns { display:none; }
+.itin { border-top: 1px solid var(--color-divider); padding: var(--space-4) 0; }
+.itin:last-child { border-bottom: 1px solid var(--color-divider); }
+.itin-sus { display:flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); }
+.itin-sus .ora { font-size: 26px; }
+.durata { font: 700 18px/24px var(--font-sign); margin-left: auto; }
+.banda { display:flex; height: 10px; gap: 2px; margin: var(--space-3) 0; border-radius: 2px; overflow: hidden; }
+.banda span { display:block; height: 100%; transform-origin: left; animation: banda .5s var(--ease-out) both; }
+.banda .astept { background: repeating-linear-gradient(90deg, var(--color-border) 0 3px, transparent 3px 6px); }
+@keyframes banda { from { transform: scaleX(0); } }
+.pasi { list-style:none; margin: 0; padding: 0; display:grid; gap: var(--space-3); }
+.pas { display:grid; grid-template-columns: 48px minmax(0,1fr); gap: 2px var(--space-3); }
+.pas .info { font-size: 14px; line-height: 20px; color: var(--color-text-muted); grid-column: 2; }
+.transfer { display:flex; gap: var(--space-2); align-items:center; font-size: 14px; line-height: 20px; color: var(--color-text-muted); padding-left: calc(48px + var(--space-3)); }
+
+/* Formulare (autentificare, raport) */
+.auth { display:grid; gap: var(--space-6); align-items: start; padding-top: var(--space-5); }
+@container app (min-width: 900px) { .auth { grid-template-columns: 1fr 440px; padding-top: var(--space-7); } }
+.auth-brand { display:none; }
+@container app (min-width: 900px) { .auth-brand { display:grid; gap: var(--space-4); align-content: start; } .auth-brand img { width: 140px; height: 140px; border-radius: 30px; } .auth-brand p { font: 600 28px/34px var(--font-sign); max-width: 18ch; margin: 0; } }
+.form { display:grid; gap: var(--space-4); max-width: 440px; }
+.opt { display:flex; align-items:center; gap: var(--space-3); min-height: 52px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); cursor:pointer; transition: border-color var(--motion-fast), background var(--motion-fast); }
+.opt:has(input:checked) { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg)); box-shadow: inset 3px 0 0 var(--color-accent); }
+.opt input { width: 20px; height: 20px; accent-color: var(--color-accent); }
+.opt.err { border-color: var(--color-danger); }
+fieldset { border: 0; padding: 0; margin: 0; display:grid; gap: var(--space-2); }
+.alt { font-size: 15px; }
+.alt a { display:inline-block; padding-block: var(--space-2); }
+
+/* Admin */
+.sect { border-top: 1px solid var(--color-divider); padding: var(--space-5) 0; display:grid; gap: var(--space-3); }
+.dl { display:grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); margin: 0; font-size: 15px; }
+.dl dt { color: var(--color-text-muted); } .dl dd { margin: 0; }
+.chip.ok { color: var(--color-success); }
+.cols3 { display:grid; gap: var(--space-4); }
+@container app (min-width: 700px) { .cols3 { grid-template-columns: repeat(3, 1fr); } }
+.cols3 ul { margin: var(--space-1) 0 0; padding-left: 18px; font-size: 15px; }
+.rap { display:grid; grid-template-columns: 52px minmax(0,1fr) auto; gap: var(--space-1) var(--space-3); align-items: start; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-divider); }
+.rap .ab-v { font: 700 18px/24px var(--font-mono); }
+.rap .btn.text { color: var(--color-danger); min-height: 36px; }
+
+/* Eroare */
+.eroare-pg { display:grid; gap: var(--space-4); justify-items: start; padding: var(--space-7) 0; max-width: 560px; }
+.eroare-pg img { width: 88px; height: 88px; border-radius: 20px; transform: rotate(-6deg); animation: legan 3.2s var(--ease-in-out) 1; }
+@keyframes legan { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(-2deg) translateY(-2px); } }
+.cod { font: 700 14px/20px var(--font-mono); color: var(--color-tile); letter-spacing: .1em; }
+
+/* Ghidul direcției */
+.sw { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
+.sw div { border: 1px solid var(--color-divider); border-radius: var(--radius-sm); overflow: hidden; font-size: 12px; line-height: 16px; }
+.sw b { display:block; height: 48px; }
+.sw span { display:block; padding: 6px 8px; }
+.cols2 { display:grid; gap: var(--space-5); }
+@container app (min-width: 800px) { .cols2 { grid-template-columns: 1fr 1fr; } }
+.lista-da li, .lista-nu li { margin: 4px 0; }
+.demo-row { display:flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+
+/* Mișcare redusă: totul instant, fără deplasare */
+.app[data-motion="redus"] *, .app[data-motion="redus"] *::before, .app[data-motion="redus"] *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+</style>
+</head>
+<body>
+<header class="tb">
+  <h1>Staționar — redesign „Panou și țiglă” <small>propunere (draft), neaprobată · date reale din feed-ul Tursib și din aplicație</small></h1>
+  <div class="screens"><div class="tb-group" id="tb-ecrane" role="group" aria-label="Ecran"></div></div>
+  <div class="tb-row">
+    <div class="tb-group" id="tb-stari" role="group" aria-label="Stare"></div>
+  </div>
+  <div class="tb-row">
+    <div class="tb-group"><span>Temă</span><button data-tema="light">Light</button><button data-tema="dark">Dark</button></div>
+    <div class="tb-group"><span>Lățime</span><button data-w="360">360</button><button data-w="1280">1280</button></div>
+    <div class="tb-group"><span>Font semnalistică</span><button data-font="barlow">Barlow (A)</button><button data-font="sistem">Sistem (B)</button></div>
+    <div class="tb-group"><span>Mișcare</span><button data-motion="normal">Normală</button><button data-motion="redus">Redusă</button></div>
+    <div class="tb-group"><button id="tb-minut" title="Pe ecranul stației: ceasul avansează un minut">Simulează un minut (stație)</button></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="device" id="device" data-w="360"><div class="app" id="app" data-theme="light" data-font="barlow" data-motion="normal"></div></div>
+  <section class="note" id="note" aria-live="polite"></section>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bus" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="2"/><path d="M5 11h14M8 21v-3M16 21v-3"/><circle cx="8.5" cy="14.5" r=".5"/><circle cx="15.5" cy="14.5" r=".5"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-soare" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-ceas" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-stea" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+  <symbol id="i-harta" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+  <symbol id="i-jos" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-locatie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M8 4v16M8 20l-3-3M8 20l3-3M16 20V4M16 4l-3 3M16 4l3 3"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-cont" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-unelte" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+</svg>
+
+<script>
+const DATA = {"stops":[["1051","Gară",45.79955,24.16171],["1052","Promenada Mall Gara",45.79648,24.15979],["1054","Casa Armatei",45.79135,24.14637],["1056","Regina Maria",45.78939,24.14648],["1081","Hermann Oberth",45.79511,24.15998],["1082","Policlinica Stomatologică",45.7946,24.16007],["1111","Alba Iulia",45.79266,24.14074],["1114","Poliție",45.78842,24.15252],["1115","A. Șaguna",45.79213,24.14692],["1116","Colegiul National Octavian Goga",45.7937,24.14459],["1121","Abatorului",45.80236,24.1566],["1122","Teclu",45.80199,24.15584],["1123","BRD",45.79923,24.15821],["1124","Aida",45.78868,24.15161],["1125","Târgu Fânului",45.80341,24.15152],["1172","Cibinului",45.80391,24.1492],["1173","Piața Cibin 1",45.79937,24.14403],["1174","Morilor",45.79658,24.14098],["1210","Constitutiei 2",45.79727,24.15851],["1211","Constituției 1",45.79739,24.1583],["1212","Zidul Cetății",45.79247,24.15111],["1213","Parcul Tineretului",45.7961,24.15827],["1214","Sala Thalia",45.7944,24.15484],["1215","Spitalul Judetean",45.79523,24.15652],["1216","Teatru",45.79167,24.14973],["1217","Spitalul Municipal Sibiu",45.79178,24.15591],["1218","Piata Habermann",45.79042,24.15301],["1221","Electrica",45.79686,24.16011],["1301","Parcul Astra",45.79271,24.1489],["1302","Primarie",45.79694,24.14999],["1303","Teatru Gong",45.79671,24.14717],["1304","Turnului",45.79846,24.14811],["1305","Podul Minciunilor",45.7996,24.15053],["1306","Ocnei",45.80212,24.15077],["1901","Frunzei 2",45.79591,24.12412],["1902","Transcom 2",45.79821,24.12481],["1903","Frigoriferului 2",45.80163,24.12489],["1904","Magnolia 1",45.80761,24.10786],["1906","Frigoriferului 1",45.80171,24.12483],["1907","Transcom 1",45.79762,24.12522],["1908","Frunzei 1",45.79571,24.12375],["1909","Kastani",45.80577,24.12296],["1910","West Side",45.80596,24.12225],["1911","Frigoriferului 3",45.80396,24.12576],["1912","Frigoriferului 4",45.80358,24.12572],["2019","Lidl Arhitectilor 1",45.76204,24.14523],["2020","Neveon",45.77971,24.19446],["2021","Greiner 1",45.78086,24.19318],["2022","Greiner 2",45.78057,24.19344],["2023","Retrasib 1",45.78346,24.19294],["2024","Retrasib 2",45.78373,24.19291],["2081","Ceferiștilor 1",45.78963,24.1701],["2082","Ceferiștilor 2",45.78968,24.17024],["2083","Trei Stejari 1",45.78993,24.16504],["2084","Viaduct Vasile Aaron 2",45.78867,24.17532],["2085","Sembraz",45.79518,24.18394],["2086","Trei Stejari 2",45.78997,24.16509],["2087","Viaduct Vasile Aaron",45.78861,24.17495],["2088","Henri Coandă",45.79592,24.1805],["2090","Strungului",45.79999,24.1681],["2091","Compa 1",45.79751,24.17357],["2092","Compa II/1",45.79666,24.17714],["2093","Compa II/2",45.79657,24.17762],["2094","Oțelarilor",45.79969,24.17265],["2095","Comtram 1",45.79159,24.1825],["2096","Comtram 2",45.79144,24.18227],["2097","Concefa",45.79517,24.1843],["2098","Lazaret 1",45.80101,24.16966],["2099","Piața Vasile Aaron 1",45.7861,24.17454],["2111","Moldoveanu",45.78446,24.16175],["2121","Ștefan Cel Mare 2",45.78826,24.18214],["2122","Ștefan Cel Mare 1",45.7883,24.18248],["2123","Narcisa",45.78382,24.17033],["2124","CGS",45.78846,24.18889],["2125","Ștefan Cel Mare 3",45.78839,24.18811],["2126","Irmes 1",45.78852,24.19144],["2127","Liceul Energetic",45.78328,24.1692],["2128","Piața Vasile Aaron 2",45.78683,24.17556],["2129","Irmes 2",45.78847,24.19112],["2140","Lazaret 2",45.80113,24.16877],["2401","VGP PARK",45.82496,24.15195],["2402","Telescaun",45.6515,23.9292],["2403","Odu 1",45.79673,24.10948],["2404","Cindrel",45.65438,23.93329],["2405","Moara de scoarță 1",45.80614,24.15626],["2407","Calea Turnisorului 1",45.80018,24.13116],["2408","Bruxelles 2",45.79981,24.10777],["2409","Magnolia 2",45.80763,24.10528],["2410","Penny Arhitecților",45.77209,24.14816],["2411","Valea Săpunului 1",45.7791,24.17032],["2413","Lidl Arhitectilor 2",45.7612,24.14502],["2414","Neculce 2",45.79546,24.1399],["2415","Kaufland Arhitecților 1",45.77062,24.14666],["2416","Cartierul Primăverii 2",45.75365,24.14357],["2417","Aeroport Terminal",45.78946,24.09385],["2418","Viitorului Blocuri 1",45.80709,24.16091],["2420","Calea Turnisorului 2",45.7997,24.13054],["2421","Cartierul Primăverii 1",45.75426,24.14378],["2422","Viitorului Blocuri 2",45.80657,24.16147],["2423","Tractorului",45.80881,24.13153],["2424","Zavoi 4",45.7767,24.10703],["2425","Moara de scoarță 2",45.80494,24.15295],["2426","Kogălniceanu 3",45.80113,24.13487],["2427","Odu 2",45.79694,24.10932],["2506","Poplaca Zona Industrială",45.73431,24.05348],["2507","Poplaca Școala 2",45.72897,24.05005],["2508","Poplaca",45.72791,24.04832],["2509","Poplaca Școala 1",45.72882,24.05001],["2510","Parc Reșița",45.80794,24.16596],["2511","Vadului",45.80839,24.16943],["2512","Cristian",45.77365,24.02311],["2513","Cristian - Bariera 1",45.77738,24.02758],["2514","Cristian - Primărie 1",45.7807,24.0284],["2515","Cristian - Posta 1",45.78539,24.02919],["2516","Cristian 1",45.78801,24.03094],["2517","Cristian 2",45.78802,24.0308],["2518","Cristian - Posta 2",45.7854,24.02894],["2519","Cristian - Primărie 2",45.78072,24.02806],["2520","Cristian - Bariera 2",45.77734,24.02744],["2521","Roșia",45.81704,24.30982],["2522","Nou",45.82575,24.281],["2523","Daia 1",45.80122,24.28407],["2524","Daia DJ106 - 1",45.79488,24.25701],["2525","Daia DJ106 - 2",45.79482,24.2568],["2526","Daia 2",45.80113,24.2841],["2527","Cornățel",45.79931,24.35452],["2529","Cașolț 1",45.78158,24.28762],["2530","Cașolț 3",45.7788,24.28105],["2531","Cașolț 2",45.78178,24.28767],["2532","Hamba Parc",45.86152,24.19281],["2533","Sura Mare 1",45.85466,24.17091],["2534","Sura Mare 2",45.85456,24.17079],["2535","Sura Mare Primarie 1",45.85261,24.16599],["2536","Sura Mare Primarie 2",45.85262,24.16639],["2537","Sura Mare Profi 1",45.84915,24.15523],["2538","Sura Mare Profi 2",45.84941,24.15562],["2539","Magnolia Sport",45.84412,24.15072],["2540","Next Motor Service",45.84401,24.15087],["2541","Dealul Viilor",45.86545,24.16297],["2542","Viile Sibiului 6",45.82963,24.15281],["2543","Viile Sibiului 7",45.83254,24.15669],["2544","Viile Sibiului 8",45.83575,24.1603],["2545","Viile Sibiului 9",45.83904,24.15509],["2547","Piata Cibin 4",45.80057,24.14494],["2548","IFM-Bilstein Sosire",45.79082,24.0778],["2549","Ocna Sibiului",45.87801,24.03709],["2550","Str. Ghe. Doja",45.87932,24.04218],["2551","Str. Mihai Viteazul",45.87945,24.04225],["2552","Ocna Biserica 1",45.88056,24.04732],["2553","Ocna Biserica 2",45.88068,24.04749],["2554","Str. Olarilor",45.88129,24.05093],["2555","Str. George Enescu",45.88112,24.05003],["2556","Str. de Mijloc 1",45.88233,24.05512],["2557","Str. de Mijloc 2",45.88235,24.05498],["2558","Ocna Scoala",45.88054,24.05645],["2559","Str. de Jos 1",45.8799,24.05943],["2560","Str. de Jos 2",45.87997,24.05961],["2561","Centrul de Informare",45.8778,24.06441],["2562","La Doi Pasi",45.8783,24.06403],["2563","Ocna Lacuri 1",45.8742,24.06326],["2564","Ocna Lacuri 2",45.87508,24.06421],["2565","Ocna Ferma 1",45.86506,24.06028],["2566","Ocna Ferma 2",45.8652,24.06056],["2567","Polycontact 1",45.85863,24.05629],["2568","Polycontact 2",45.85855,24.05638],["2569","Valletta Lane 1",45.85022,24.05273],["2570","Valletta Lane 2",45.85088,24.05312],["2571","EDEN 1",45.84497,24.05063],["2572","EDEN 2",45.84487,24.05071],["2573","Calea Ocnei 1",45.84054,24.04955],["2574","Calea Ocnei 2",45.84061,24.04969],["2575","Piata Sura Mica 1",45.83592,24.04978],["2576","Piata Sura Mica 2",45.83635,24.04904],["2577","Parc Central Sura Mica 1",45.83352,24.05434],["2578","Parc Central Sura Mica 2",45.83501,24.05215],["2579","Blocuri Sos. Sibiului 1",45.82683,24.06604],["2580","Blocuri Sos. Sibiului 2",45.82695,24.06605],["2581","THIMM 1",45.83725,24.06284],["2582","THIMM 2",45.83718,24.0636],["2583","Rusciori 1",45.81435,24.03377],["2584","Rusciori Scoala",45.81643,24.02862],["2585","Rusciori Drumul Magului",45.81458,24.02269],["2586","Rusciori 2",45.81422,24.03402],["2587","Rusciori Universitate 1",45.81242,24.05046],["2588","Rusciori Universitate 2",45.81257,24.05012],["2589","Bungard Centru",45.77597,24.22051],["2590","Baza Sportiva 1",45.77373,24.20991],["2591","Baza Sportiva 2",45.7739,24.2103],["2592","Șelimbăr - 1 Decembrie",45.76661,24.19962],["2593","Șelimbăr - Str. Gării",45.76682,24.20047],["2594","Șelimbăr - Școala",45.76773,24.19486],["2595","Șelimbăr - Primărie",45.76775,24.19437],["2596","Șelimbăr - Grădinița 1",45.7693,24.18837],["2597","Șelimbăr - Grădinița 2",45.76919,24.18828],["2598","Șelimbăr - Crinului 1",45.77098,24.18362],["2599","Șelimbăr - Crinului 2",45.77076,24.18385],["2600","Brana - Str. Noua",45.77352,24.18005],["2601","Brana - Profi",45.77525,24.18025],["2602","Brana - Biserica",45.77826,24.18107],["2603","Brana - V.Dobrian",45.78119,24.18163],["2604","Brana - Cosbuc",45.78242,24.18202],["2605","Veștem - Școală",45.71714,24.23817],["2606","Vestem - Vulpari",45.71956,24.23261],["2607","Veștem - Gară",45.72294,24.22726],["2608","Selimbar - Parc Industrial",45.73464,24.21067],["2609","Mohu - PEFOC",45.74376,24.21569],["2610","Mohu - Centru",45.74297,24.22455],["2611","Mohu - Str. Garii",45.74395,24.21234],["2612","Șelimbăr - Str. T.Vladimirescu",45.76135,24.19748],["2613","Șelimbăr - Sevișului 1",45.76522,24.19623],["2614","Șelimbăr - Lidl",45.77667,24.15963],["2615","Strada Nicolae Porumbescu",45.75788,24.1447],["2616","Strada Irina Rosetti",45.76635,24.14617],["2617","Strada Dorului",45.7572,24.14445],["2618","Shopping City 1",45.77749,24.17115],["2619","Șelimbăr - D-na Stanca",45.77717,24.16491],["2620","Șelimbăr - SIFEE",45.776,24.17376],["2621","Șelimbăr - Unimat",45.77365,24.17794],["2622","Șelimbăr - Str. Dealului",45.76424,24.19641],["2623","Șelimbăr - Dracula",45.761,24.19745],["2625","Veștem - Verzariei",45.71396,24.24212],["2626","Șelimbăr - Promenada",45.77448,24.17673],["2627","Carpenului",45.74427,24.19234],["2628","Cartier Tineretului",45.74412,24.19202],["2629","Schuster",45.74994,24.19806],["2630","Stejarului",45.75007,24.19805],["2631","Sadu Moara",45.66983,24.17802],["2632","Sadu Piata",45.67208,24.18179],["2633","Sadu Str. Caminului",45.6721,24.18124],["2634","Sadu 1",45.67389,24.18117],["2635","Sadu 2",45.67378,24.18114],["2636","Tocile Tineretului 1",45.6807,24.1629],["2637","Tocile Tineretului 2",45.68143,24.1619],["2638","Tocile Str. Liliacului",45.68801,24.15501],["2639","Tocile Troita",45.68892,24.1535],["2640","Tocile Str. Dealul Viilor",45.69728,24.15331],["2641","Tocile Parc",45.6965,24.15329],["2642","Str. Cetății 1",45.70906,24.15313],["2643","Cisnadie Stadion",45.71003,24.15233],["2644","Str. Unirii 1",45.71264,24.15437],["2645","Str. Unirii 2",45.71234,24.15329],["2646","Str. Târgului 1",45.71474,24.15626],["2647","Str. Targului 2",45.71512,24.15571],["2648","Str. Selimbarului 1",45.71903,24.15876],["2649","Str. Selimbarului 2",45.7192,24.15886],["2650","Swoboda 1",45.72476,24.16849],["2651","Swoboda 2",45.72504,24.16849],["2652","Soma 1",45.73209,24.17772],["2653","Soma 2",45.73248,24.17788],["2654","Str. Cetății 2",45.71232,24.15138],["2655","Str. Bailor 1",45.71093,24.14702],["2656","Str. Bailor 2",45.71091,24.14724],["2657","Str. Măgurii 1",45.71044,24.14377],["2658","Scoala Generala Nr.3",45.71006,24.14304],["2659","Cisnadie Parc",45.70741,24.13453],["2670","Sala Polivalenta",45.70728,24.13449],["2671","Piata Gozelinus 1",45.70517,24.11241],["2672","Piata Gozelinus 2",45.70473,24.11217],["2673","Strada Marului",45.71134,24.10575],["2674","Strada Ciresilor",45.71082,24.10591],["2675","Strada Sibiului 1",45.71841,24.1558],["2676","Strada Sibiului 2",45.71854,24.15573],["2677","Uzina de apa 1",45.73558,24.15578],["2678","Uzina de apa 2",45.73505,24.15612],["2679","Seviș 1",45.7429,24.14786],["2680","Seviș 2",45.74408,24.14635],["2681","Str. Măgurii 2",45.70845,24.13822],["2682","Str. Izvorului",45.72157,24.15836],["2684","Vestem - Vulpari 2",45.71952,24.23195],["2685","Vestem - Gara 2",45.72284,24.22717],["2686","Strada Izvorului 2",45.722,24.15808],["2687","Strada Cetății 3",45.71227,24.1512],["2688","Blocul Turn",45.7773,24.15907],["2689","Str. Măgurii 3",45.70858,24.13817],["2690","Poplaca Cimitir",45.73023,24.04535],["2692","Versailles 2",45.73486,24.10606],["2693","Versailles 1",45.73484,24.10619],["2694","Cartier DaVinci",45.7894,24.05118],["2695","Cristian Str.XL",45.79016,24.04801],["2696","Cristian DN",45.78798,24.03574],["2697","Cristian Spălătorie Auto",45.78788,24.03631],["2698","Cristian Școală",45.7867,24.02255],["2701","Dedeman",45.77404,24.16252],["3010","Calea Șurii Mari 1",45.81958,24.15043],["3012","Calea Șurii Mari 2",45.81881,24.15026],["3013","Viile Sibiului 3",45.83562,24.16011],["3014","Viile Sibiului 4",45.83277,24.15692],["3015","Viile Sibiului 5",45.82969,24.15274],["3016","Hornbach 1",45.82177,24.14937],["3017","Hornbach",45.82292,24.14866],["3021","Scandia 1",45.79519,24.20316],["3022","Scandia 2",45.79539,24.20289],["3041","Piața Țiglari 1",45.81319,24.13679],["3042","Alimentara Țiglari 1",45.80964,24.14041],["3043","Alimentara Țiglari 2",45.8096,24.1405],["3044","Bariera Țiglari 1",45.81084,24.13782],["3045","Bariera Țiglari 2",45.81095,24.13764],["3046","Piața Țiglari 2",45.81334,24.13576],["3048","Lisabona 1",45.81452,24.12995],["3049","Landshut",45.81501,24.13512],["3050","Lisabona 2",45.81497,24.13155],["3051","Londra",45.81657,24.12845],["3052","Deventer",45.81458,24.12863],["3053","Facultatea de Drept",45.78178,24.1471],["3054","Ilarie Chendi",45.77882,24.14482],["3055","Agenția Tursib 2",45.77407,24.1413],["3056","Bruxelles 1",45.79946,24.10791],["3071","Gladiolelor",45.8056,24.14869],["3072","Viile Sibiului 1",45.83899,24.15171],["3101","Alecu Russo 1",45.80565,24.17193],["3102","Alecu Russo 2",45.80606,24.1724],["3103","Alimentara Gușterița  1",45.81059,24.17719],["3104","Alimentara Gușterița  2",45.81078,24.17781],["3105","Calea Gușteriței 1",45.80215,24.1696],["3106","Calea Gușteriței 2",45.80224,24.1698],["3107","Carpenului 2",45.80467,24.18974],["3110","Carpenului 1",45.8045,24.18974],["3111","Mr. Octavian Nita",45.81169,24.18096],["3112","Viile Sibiului 2",45.83879,24.15535],["3121","Liceul Independența",45.80499,24.15054],["3122","Rusciorului 1",45.80871,24.14952],["3123","Strada Lungă",45.80747,24.14583],["3173","Flaro",45.80318,24.14654],["3174","Obor 2",45.8138,24.14938],["3175","Rusciorului 2",45.80598,24.15185],["3176","Obor 1",45.8147,24.14901],["3177","Piața Cibin 3",45.80111,24.14372],["3178","Gaz Metan",45.80872,24.14968],["3179","Terezian",45.80872,24.1465],["3180","General Balan",45.8042,24.14427],["3181","Pod Gușterița 1",45.80786,24.17405],["3182","Pod Gușterița 2",45.80815,24.17438],["3183","Reșița 1",45.80773,24.16758],["3184","Smârdan 1",45.8091,24.18312],["3185","Smârdan 2",45.80922,24.18274],["3186","Tăbăcărie 2",45.79876,24.19736],["3187","Tăbăcărie 1",45.79888,24.19712],["3190","Reșița 2",45.80792,24.16492],["3191","Reșița 3",45.80887,24.16921],["3221","Treboniu Laurian",45.80029,24.16659],["3241","Viilor 1",45.80736,24.18632],["3242","Viilor 2",45.80738,24.18621],["4037","Piața Cluj 2",45.80205,24.13761],["4038","Piața Cluj 1",45.80212,24.13765],["4039","Kogălniceanu 2",45.80035,24.13622],["4040","Kogălniceanu 1",45.7998,24.13701],["4041","Câmpului 1",45.80623,24.13648],["4042","Câmpului 2",45.80609,24.13633],["4045","Paris 1",45.80416,24.13403],["4046","Kiev",45.80081,24.13615],["4048","Parcul Reconstrucției",45.80098,24.14334],["4049","Parcul Reconstructiei 2",45.80036,24.1424],["4050","Paris 2",45.80465,24.13395],["4075","Zăvoi",45.77493,24.10605],["4076","Stăvilarului 1",45.7815,24.10994],["4077","Stăvilarului 2",45.78158,24.10997],["4078","Zavoi 1",45.7758,24.10662],["4079","Zăvoi 3",45.78014,24.10911],["4080","Zăvoi 2",45.77988,24.10893],["4081","Asachi 1",45.78392,24.11269],["4082","Asachi 2",45.78409,24.11308],["4083","Bieltz",45.79294,24.12061],["4084","Piața Iancu De Hunedoara 1",45.78584,24.11587],["4085","Piața Iancu De Hunedoara 2",45.78579,24.11566],["4086","Lidl",45.79325,24.13021],["4087","Lidl Șos. Alba Iulia 2",45.79336,24.13013],["4088","Școala Generală Nr.10 / 1",45.78924,24.11832],["4089","Scoala Generala Nr.10 / 2",45.7892,24.11822],["4090","Atlanta",45.79526,24.08552],["4100","Ambient 2",45.79539,24.10508],["4101","Ambient 3",45.79504,24.10243],["4102","Ambient 1",45.79274,24.11095],["4103","Brandl 1",45.79519,24.10904],["4104","Brandl 2",45.79573,24.10896],["4105","Turda 1",45.79422,24.09698],["4106","Turda 2",45.79424,24.09685],["4107","Phoenix M.p. 1",45.79289,24.0891],["4108","Siemens",45.79285,24.09423],["4109","Kendrion",45.79668,24.08396],["4110","Aeroport 1",45.79014,24.09292],["4111","Aeroport 2",45.79024,24.09281],["4113","Biomin",45.79702,24.087],["4114","Phoenix M.p. 2",45.79414,24.08857],["4115","Joyson",45.79264,24.0933],["4117","Harting 1",45.79876,24.08623],["4118","Vama 2",45.79079,24.09698],["4119","Metro",45.79237,24.109],["4120","RAR",45.78894,24.08362],["4171","Distribuției",45.79678,24.13411],["4172","Autogării",45.79542,24.13125],["4173","Piața Cibin 2",45.79973,24.14349],["4174","Metalurgiștilor",45.79654,24.13773],["4175","Autogării 1",45.79792,24.13146],["4180","Monaco",45.79891,24.08269],["4181","Turnișor",45.79367,24.12259],["4182","AUMOVIO",45.79831,24.07785],["4183","Simpa 1",45.79197,24.10575],["4184","Simpa 2",45.79179,24.10424],["4185","SNR Rulmenti",45.79352,24.07739],["4186","Vama 1",45.79063,24.09636],["4187","Bosch",45.79356,24.12282],["4188","Șos. Alba Iulia Vest",45.78948,24.08754],["4189","Grădinița AUMOVIO",45.79881,24.08171],["4200","Marquardt",45.79748,24.08993],["4201","Harting 2",45.79939,24.08666],["4202","Ifm - Bilstein",45.79097,24.0777],["4203","Lyon",45.79429,24.07899],["5010","Calea Dumbrăvii 1",45.77039,24.13841],["5011","Muzeul Astra",45.7538,24.11598],["5012","Dumbrava 2",45.76037,24.12637],["5013","Agenția Tursib",45.77295,24.14056],["5016","Calea Dumbrăvii 2",45.76993,24.13742],["5017","Cimitirul Eroilor 1",45.76582,24.13306],["5018","Cimitirul Eroilor 2",45.7659,24.13301],["5019","Dumbrava 1",45.76006,24.12594],["5050","Theodor Mihaly 1",45.77047,24.12559],["5051","Spitalul Militar",45.78378,24.1388],["5052","Bazin Olimpia",45.78738,24.14141],["5053","Bulevardul Victoriei",45.77942,24.1362],["5054","Parcul Sub Arini",45.78357,24.13874],["5055","Bazin Olimpia 2",45.7864,24.14042],["5056","Școala Militară 1",45.77902,24.13595],["5057","Theodor Mihaly 2",45.77093,24.1261],["5058","Valea Aurie 1",45.76809,24.12491],["5059","Valea Aurie 2",45.76813,24.12599],["5060","Valea Aurie 3",45.76829,24.12561],["5081","Penny",45.79258,24.13499],["5082","Kaufland 1",45.7929,24.13373],["5090","Vasile Milea 1",45.7812,24.16479],["5091","Calea Cisnădiei",45.77461,24.14852],["5093","Dima 2",45.77614,24.1442],["5094","Piața Rahova 1",45.777,24.15702],["5095","Aleea Seviș",45.77484,24.15356],["5096","Piața Rahova 2",45.77853,24.1592],["5098","Piața Rahova 3",45.77804,24.15728],["5103","Litovoi Voda",45.78162,24.13259],["5104","Ștrand 1",45.79069,24.13407],["5105","Strand 2",45.79079,24.13432],["5106","Transilvaniei",45.79075,24.13884],["5107","Parcul Strand 2",45.78184,24.13181],["5108","Dimitrie Cantemir",45.77987,24.12879],["5109","Sacel 1",45.77772,24.12647],["5110","Sacel 2",45.77975,24.13099],["5111","Cedonia",45.78078,24.15725],["5112","Luptei",45.78255,24.16244],["5113","Mirăslău",45.78602,24.15854],["5114","Mol",45.79236,24.14007],["5115","Peco Milea",45.78265,24.16519],["5116","Vasile Milea 2",45.78157,24.16567],["5141","Siretului 1",45.772,24.14025],["5142","Siretului 2",45.77197,24.14046],["5143","Cireșica 1",45.77253,24.1477],["5144","Cireșica 2",45.77255,24.14749],["5145","Mihai Viteazu",45.77913,24.15564],["5150","Aron Pumnul",45.77561,24.14824],["5151","Sala Transilvania",45.78349,24.14623],["5152","Alexandru Vlahuță",45.7783,24.14028],["5155","Scoala De Înot",45.78643,24.14737],["5156","Justitiei",45.789,24.14448],["5171","Bloc 1 Mihai Viteazu",45.78179,24.14979],["5172","Bloc 9 Mihai Viteazu",45.7801,24.15316],["5175","Primăvara",45.78028,24.15327],["5177","Lomonosov",45.78578,24.1489],["5178","Mondex",45.79568,24.13625],["5179","Nicolae Iorga",45.77808,24.14972],["5210","Piața Aurel Vlaicu 1",45.78321,24.14823],["5211","Anton Pann",45.77943,24.14534],["5213","CEC",45.78677,24.1494],["5215","Dima 1",45.7767,24.14329],["5250","Școala Militară 2",45.77879,24.13415],["5251","Calea Poplăcii",45.77834,24.13363],["5252","Piața Sadu 1",45.77302,24.12839],["5253","Piața Sadu 2",45.77363,24.12889],["5254","Piața Tălmaciu 2",45.77607,24.13136],["5255","Piața Tălmaciu 1",45.77551,24.13086],["5258","Școala Generală Nr.16/ 1",45.77644,24.141],["5301","Shopping City",45.77731,24.17131],["5410","Valea Sapunului",45.78125,24.16758],["5511","Bârsei",45.78459,24.1329],["5512","Biserica Ștrand",45.78859,24.13301],["5514","Hațegului",45.78462,24.13288],["5515","Maramureșului",45.78866,24.13297],["5516","Kaufland 2",45.79375,24.13301],["9100","Um Poplacii",45.76839,24.12279],["9201","Păltiniș",45.65445,23.93148],["9202","Păltiniș 1 C (Arena Platoș)",45.67544,23.93475],["9203","Păltiniș 2 C (Centrul de Informare)",45.67907,23.93975],["9204","Păltiniș 3 C (Arka Park)",45.68869,23.98653],["9205","Păltiniș 3 U (Arka Park)",45.68867,23.9855],["9206","Păltiniș 2 U (Centrul de Informare)",45.67917,23.93978],["9207","Păltiniș 1 U (Arena Platoș)",45.67536,23.93458],["9223","Podului 1",45.79129,24.20814],["9224","Podului 2",45.79229,24.20689],["9225","Neculce 1",45.79426,24.14031],["9227","Autogarii 2",45.79783,24.13157],["10124","Oncești",45.66108,23.92505],["10224","Mai - Curmătura 1",45.70992,24.02434],["12023","Tribunei",45.79416,24.14758],["20124","Castelnor 1",45.68407,23.96276],["20221","Tineretului 1",45.81404,24.12997],["20222","Tiglarilor 1",45.81244,24.13382],["20223","Tiglarilor 2",45.81227,24.13425],["20224","Tineretului 2",45.81329,24.13188],["20225","Schitul Păltiniș 1",45.66765,23.93774],["20226","Schitul Păltiniș 2",45.66678,23.93788],["20231","IFM",45.79971,24.089],["22023","Valea Aurie 4",45.76806,24.12652],["30124","Rășinari 1",45.70507,24.06913],["30224","Tropinii Noi 1",45.72809,24.08789],["40124","Rășinari 2",45.70885,24.06219],["40224","Tropinii Noi 2",45.72644,24.08627],["50124","Castelnor 2",45.68436,23.96291],["50224","Mai - Curmătura 2",45.71165,24.02108]],"line19":{"headsign":"CARTIER MAGNOLIA - MARQUARDT","stops":[["Gară",45.79955,24.16171],["Parcul Tineretului",45.7961,24.15827],["Sala Thalia",45.7944,24.15484],["Zidul Cetății",45.79247,24.15111],["A. Șaguna",45.79213,24.14692],["Mol",45.79236,24.14007],["Kaufland 1",45.7929,24.13373],["Lidl Șos. Alba Iulia 2",45.79336,24.13013],["Turnișor",45.79367,24.12259],["Frunzei 2",45.79591,24.12412],["Transcom 2",45.79821,24.12481],["Frigoriferului 2",45.80163,24.12489],["Frigoriferului 4",45.80358,24.12572],["West Side",45.80596,24.12225],["Magnolia 2",45.80763,24.10528],["Bruxelles 2",45.79981,24.10777],["Odu 2",45.79694,24.10932],["Brandl 2",45.79573,24.10896],["Ambient 3",45.79504,24.10243],["Turda 2",45.79424,24.09685],["Marquardt",45.79748,24.08993]],"shape":[[45.79955,24.16167],[45.79975,24.16144],[45.79982,24.16089],[45.79967,24.16031],[45.79939,24.15894],[45.79901,24.15728],[45.79802,24.15788],[45.7969,24.15854],[45.79612,24.15833],[45.79609,24.15826],[45.79607,24.15824],[45.79604,24.1582],[45.79549,24.15711],[45.79484,24.15559],[45.79439,24.15482],[45.79435,24.15478],[45.79335,24.15288],[45.79251,24.15119],[45.79251,24.1511],[45.79222,24.15062],[45.79142,24.1492],[45.79114,24.14856],[45.7913,24.14825],[45.79173,24.14764],[45.79212,24.14691],[45.79214,24.14684],[45.79335,24.14481],[45.79384,24.14447],[45.794,24.14419],[45.794,24.14381],[45.79336,24.14213],[45.79334,24.1417],[45.7933,24.14145],[45.79312,24.1414],[45.79293,24.14121],[45.79235,24.14008],[45.79235,24.14008],[45.79235,24.14008],[45.79201,24.13945],[45.79191,24.1391],[45.79191,24.13868],[45.79248,24.13564],[45.79287,24.13375],[45.79291,24.13373],[45.79301,24.13321],[45.79315,24.13292],[45.79327,24.13276],[45.79325,24.13256],[45.79321,24.13233],[45.79335,24.13157],[45.79353,24.13113],[45.79355,24.13091],[45.79337,24.1302],[45.79337,24.13013],[45.79325,24.12955],[45.79305,24.12863],[45.79303,24.12794],[45.79333,24.12542],[45.79363,24.12325],[45.79369,24.12263],[45.79369,24.12258],[45.79367,24.12252],[45.79369,24.12146],[45.79381,24.1215],[45.79416,24.12167],[45.79488,24.12244],[45.79562,24.12362],[45.79591,24.12412],[45.79602,24.12428],[45.79713,24.12615],[45.79754,24.12535],[45.79797,24.12489],[45.79821,24.12481],[45.79828,24.12474],[45.79934,24.12425],[45.80006,24.12402],[45.80063,24.12416],[45.80122,24.12466],[45.80163,24.12489],[45.80174,24.12489],[45.80316,24.12548],[45.80358,24.12572],[45.80367,24.12568],[45.80518,24.12629],[45.80556,24.12435],[45.80596,24.12225],[45.80595,24.12217],[45.80677,24.11747],[45.80733,24.11406],[45.80743,24.11287],[45.80743,24.11114],[45.80746,24.10995],[45.80763,24.10815],[45.80762,24.10806],[45.80765,24.10778],[45.8078,24.10525],[45.80763,24.10534],[45.80763,24.10534],[45.80759,24.10537],[45.8073,24.10555],[45.80688,24.10567],[45.80647,24.10577],[45.80582,24.10594],[45.80534,24.10608],[45.80507,24.10622],[45.80483,24.10629],[45.80433,24.10639],[45.80336,24.10655],[45.80236,24.10674],[45.80165,24.10708],[45.80138,24.10728],[45.80093,24.10743],[45.79984,24.10778],[45.79979,24.1078],[45.79969,24.10783],[45.79928,24.10792],[45.79874,24.10821],[45.79805,24.10866],[45.7977,24.10886],[45.79718,24.10918],[45.79693,24.10934],[45.79693,24.10934],[45.79664,24.10952],[45.7963,24.10957],[45.79602,24.10958],[45.79572,24.10963],[45.79556,24.10962],[45.79526,24.10949],[45.79504,24.1093],[45.79497,24.10919],[45.79519,24.10907],[45.79569,24.10895],[45.79573,24.10894],[45.7958,24.10889],[45.79582,24.10886],[45.79586,24.10876],[45.79587,24.10859],[45.79577,24.10773],[45.79567,24.10695],[45.79552,24.10589],[45.79532,24.10439],[45.79503,24.10244],[45.79503,24.10243],[45.79484,24.10109],[45.79479,24.10063],[45.79482,24.10045],[45.79479,24.10005],[45.7947,24.09952],[45.79465,24.09926],[45.79458,24.0991],[45.79452,24.09887],[45.79441,24.09814],[45.79433,24.09758],[45.79422,24.09689],[45.79421,24.09685],[45.79419,24.09676],[45.79412,24.09643],[45.79415,24.0964],[45.79417,24.09637],[45.79419,24.09633],[45.79421,24.09626],[45.79422,24.09621],[45.79421,24.09614],[45.79419,24.09607],[45.79417,24.09602],[45.79415,24.09599],[45.79431,24.09573],[45.79521,24.09436],[45.7976,24.0918],[45.79771,24.09138],[45.79747,24.08994]]}};
+const LOGO = "../brand/logoStationarHero.png";
+
+/* ---------- Culorile liniilor: route_color din feed (routes.txt) + regula D-071 ---------- */
+const RC = { "1":"FF2E2E","2":"00FF40","3":"00B700","5":"0000FF","7":"8080FF","11":"BA71CC","13":"FF97FF","15":"9C4E4E","17":"188363","18":"8000FF","19":"3E3EFF","21":"008000","22":"008040","24":"408080","E4":"8D85B7","111":"808080" };
+function lum(hex){ const c=[0,2,4].map(i=>parseInt(hex.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function ratio(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+function mix(hex, base, p){ const h=i=>parseInt(hex.substr(i,2),16), b=i=>parseInt(base.substr(i,2),16); return [0,2,4].map(i=>Math.round(h(i)*p+b(i)*(1-p)).toString(16).padStart(2,"0")).join(""); }
+function linie(nr){
+  const c = RC[nr] || "FFFFFF";
+  const txt = ratio(c,"FFFFFF") >= 4.5 ? "#fff" : "#000";
+  let p = .40, d = mix(c,"1d1c1a",p); while (ratio(d,"FFFFFF") < 4.5 && p > 0) { p -= .05; d = mix(c,"1d1c1a",p); }
+  return { c:"#"+c, t:txt, d:"#"+d, fara: c==="FFFFFF" };
+}
+function plac(nr, link=true, cls=""){
+  const l = linie(nr), st = `--l:${l.c};--lt:${l.t};--ld:${l.d}`;
+  return link ? `<a class="plac ${cls}" style="${st}" href="#" data-go="linie" aria-label="Linia ${nr}, pagina liniei">${nr}</a>`
+              : `<span class="plac ${cls}" style="${st}">${nr}</span>`;
+}
+const ico = (id, cls="") => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const hm = m => { m = ((m % 1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); };
+const T = s => { const [h,m]=s.split(":").map(Number); return h*60+m; };
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+
+/* ---------- Plecările din Gară, marți 1 decembrie, acum 17:04 (captura DS-autobuze-statie.light.360) ---------- */
+const M = 1440;
+const GARA0 = [
+  ["18","TIGLARI - CARTIERUL TINERETULUI",["17:05","17:42","18:10"]],
+  ["21","AEROPORT",["17:10","18:50","19:50"]],
+  ["2","PIATA CIBIN",["17:10","17:17","17:31"]],
+  ["5","VALEA AURIE",["17:10","17:20","17:40"]],
+  ["13","MUZEUL ASTRA - CISNADIE",["17:15","18:15","19:25"]],
+  ["3","SALA TRANSILVANIA",["17:15","17:30","17:45"]],
+  ["19","CARTIER MAGNOLIA - MARQUARDT - OCNA SIBIULUI",["17:20","19:30","21:00"]],
+  ["15","SHOPPING CITY - VALEA AURIE",["17:25","17:55","18:25"]],
+  ["13","MUZEUL ASTRA",["17:40","18:00","18:40"]],
+  ["19","CARTIER MAGNOLIA - MARQUARDT",["18:00","18:30","19:00"]],
+  ["19","LYON - MONACO - MARQUARDT",["21:35","+14:00","+21:35"]],
+  ["19","LYON - MONACO - MARQUARDT - OCNA SIBIULUI",["22:00","+05:30","+06:00"]],
+  ["22","PALTINIS",["+07:00","+11:00","+16:00"]],
+  ["E4","COL. O. GOGA - SC. REGINA MARIA",["+07:25","+11:25"]],
+  ["E4","GUSTERITA",["+12:14"]],
+].map(([nr,cap,t],i)=>({ id:"g"+i, nr, cap, t: t.map(s => s[0]==="+" ? T(s.slice(1))+M : T(s)) }));
+const TRECUTE0 = [ { nr:"2", cap:"PIATA CIBIN", t:T("17:00") }, { nr:"5", cap:"VALEA AURIE", t:T("17:00") } ];
+
+const S = {
+  ecran: "ghid", stare: {}, tema: "light", w: "360", font: "barlow", motion: "normal",
+  now: T("17:04"), grupuri: structuredClone(GARA0), trecute: structuredClone(TRECUTE0), ordine: "ora",
+  fav: false, cautare: "", aproape: false, ales: null, foaieDeschisa: false, zi: "lucratoare", deschis: new Set(),
+  acum: true, swap: false, schimbate: new Set(),
+};
+
+/* countdown, cu aceeași regulă ca aplicația: sub un minut „acum” (vezi inventarul: 17:05 la 17:04 = „acum”) */
+function cd(t, now){
+  if (t >= M + 0 && t - now >= M - now) {} // (doar pentru claritate)
+  const d = t - now - 1;
+  if (t >= M && now < M) return { maine:true };
+  if (d <= 0) return { txt:"acum", acum:true };
+  if (d < 60) return { txt:`în ${d} min` };
+  return { lung:true, txt: d%60 ? `în ${Math.floor(d/60)} h ${d%60} min` : `în ${Math.floor(d/60)} h` };
+}
+function cdHtml(t, now, id){
+  const c = cd(t, now);
+  if (c.maine) return `<span class="chip maine">mâine</span>`;
+  if (c.acum) return `<span class="cd ${S.schimbate.has(id)?"flip":""}"><span class="v acum">acum</span></span>`;
+  if (c.lung) return ``; // propunere P7: countdown doar sub 60 de minute; peste, doar ora
+  return `<span class="cd ${S.schimbate.has(id)?"flip":""}">${ico("ceas","sm")}<span class="v">${c.txt}</span></span>`;
+}
+
+/* ---------- Ecrane și stări ---------- */
+const ECRANE = [
+  ["ghid","Direcția", []],
+  ["statie","Stație", ["Vizitator","Logat","Raport trimis","Fără plecări"]],
+  ["harta","Hartă", ["Implicit","Căutare","Aproape de mine","Stație aleasă","Eroare"]],
+  ["acasa","Acasă", ["Cu favorite","Fără favorite"]],
+  ["linie","Linie 19", ["Vizitator"]],
+  ["planificator","Planificator", ["Rezultat","Gol","Eroare","Fără itinerariu"]],
+  ["raport","Raport abatere", ["Formular","Eroare","Fără plecări"]],
+  ["autentificare","Autentificare", ["Gol","Eroare","Cont creat"]],
+  ["inregistrare","Cont nou", ["Gol","Eroare"]],
+  ["admin","Admin", ["Admin"]],
+  ["eroare","Eroare", ["404","403","500"]],
+];
+const stare = () => S.stare[S.ecran] || (ECRANE.find(e=>e[0]===S.ecran)[2][0]);
+const rol = () => {
+  const e=S.ecran, s=stare();
+  if (e==="admin") return "admin";
+  if (e==="acasa" || e==="raport" || (e==="statie" && s!=="Vizitator")) return "user";
+  return "vizitator";
+};
+
+function antet(curent){
+  const r = rol();
+  const L = (id, txt, href="#") => `<a href="${href}" data-go="${id}" ${curent===id?'aria-current="page"':""}>${txt}</a>`;
+  let top = "";
+  if (r==="vizitator") top = L("harta","Hartă")+L("planificator","Planificator")+L("autentificare","Autentificare");
+  else top = L("acasa","Acasă")+L("harta","Hartă")+L("planificator","Planificator")+(r==="admin"?L("admin","Admin"):"")+`<button class="iesire" type="button">Ieșire</button>`;
+  const temaIco = S.tema==="dark" ? "soare" : "luna";
+  return `<header class="bar"><div class="bar-in">
+    <a class="brand" href="#" data-go="${r==="vizitator"?"harta":"acasa"}"><img src="${LOGO}" alt="">Staționar</a>
+    <nav class="nav-top" aria-label="Navigare principală">${top}</nav>
+    <button class="theme-btn" type="button" data-act="tema" aria-label="Temă întunecată" aria-pressed="${S.tema==="dark"}">${ico(temaIco)}</button>
+    ${r!=="vizitator" ? `<button class="iesire iesire-m" type="button">Ieșire</button>` : ""}
+  </div></header>`;
+}
+function tabsJos(curent){
+  const r = rol();
+  const T2 = (id, icn, txt) => `<a href="#" data-go="${id}" ${curent===id?'aria-current="page"':""}>${ico(icn)}${txt}</a>`;
+  let t = (r!=="vizitator" ? T2("acasa","casa","Acasă") : "") + T2("harta","harta","Hartă") + T2("planificator","plan","Planificator");
+  t += r==="vizitator" ? T2("autentificare","cont","Cont") : r==="admin" ? T2("admin","unelte","Admin") : "";
+  return `<nav class="tabs-bottom" aria-label="Navigare principală (mobil)">${t}</nav>`;
+}
+const subsol = () => `<footer class="subsol">Date de transport: Tursib S.A. · Aplicație neoficială. Nu este afiliată cu Tursib S.A.</footer>`;
+const pagina = (curent, corp, {cls="", fara=false}={}) =>
+  antet(curent) + (fara ? corp : `<main class="pg ${cls}">${corp}</main>`) + subsol() + tabsJos(curent);
+
+/* ---------- Stația ---------- */
+function rowsStatie(logat){
+  const now = S.now;
+  let g = S.grupuri.filter(x=>x.t.length);
+  if (S.ordine==="linie") g = [...g].sort((a,b)=> (parseInt(a.nr.replace(/\D/g,""))+(a.nr[0]==="E"?1000:0)) - (parseInt(b.nr.replace(/\D/g,""))+(b.nr[0]==="E"?1000:0)) || a.t[0]-b.t[0]);
+  else g = [...g].sort((a,b)=>a.t[0]-b.t[0]);
+  return g.map((x,i)=>{
+    const [p, ...rest] = x.t;
+    const ultima = p < M && rest.length && rest[0] >= M;
+    const nota = x.t.length===1 ? "doar o plecare azi și mâine" : x.t.length===2 ? "doar 2 plecări azi și mâine" : "";
+    const apoi = rest.length ? `apoi ${rest.map(t=>`<span class="mono">${hm(t)}</span>${t>=M && p<M ? " mâine":""}`).join(" · ")}` : "";
+    return `<li class="plecare intra" style="--i:${i};view-transition-name:${x.id}">
+      <details ${S.deschis.has(x.id)?"open":""} data-id="${x.id}"><summary aria-label="Linia ${x.nr} spre ${x.cap}, ${hm(p)}">
+        ${plac(x.nr,false)}
+        <div><div class="dest"><span class="sr">spre </span>${x.cap}</div>
+          <div class="apoi">${nota ? nota+(apoi?" · ":"") : ""}${apoi}</div></div>
+        <div class="ora-bloc"><span class="ora">${hm(p)}</span>${cdHtml(p, now, x.id)}${ultima?`<span class="chip ultima">ultima azi</span>`:""}</div>
+      </summary>
+      <div class="detalii">
+        ${rest.length ? `<ul aria-label="Plecările următoare">${rest.map(t=>`<li><span class="mono" style="font-weight:700">${hm(t)}</span>${t>=M&&now<M?`<span class="chip maine">mâine</span>`:`<span class="muted small">${cd(t,now).txt||""}</span>`}</li>`).join("")}</ul>` : ""}
+        <div class="act"><a class="btn" href="#" data-go="linie">Orarul liniei ${x.nr}</a>${logat?`<a class="btn" href="#" data-go="raport" aria-label="Raportează o abatere pentru linia ${x.nr} spre ${x.cap}">Raportează o abatere</a>`:""}</div>
+      </div></details></li>`;
+  }).join("");
+}
+function trecuteHtml(lista, now, logat, deschis=false){
+  if (!lista.length) return "";
+  return `<details class="trecute" ${deschis?"open":""}><summary>
+      <span class="ce"><strong>Trebuiau să treacă (${lista.length})</strong>${lista.map(x=>plac(x.nr,false)).join("")}</span>
+      <span class="small arata" style="color:var(--color-accent);font-weight:600">Arată</span>${ico("jos","chev")}
+    </summary>
+    ${lista.map(x=>`<div class="rand">${plac(x.nr)}<div><div class="dest" style="font-size:16px">${x.cap}</div>
+      <div class="info"><span class="mono">${hm(x.t)}</span> · trebuia acum ${now-x.t} min · ${x.u||"poate întârzia"}</div>
+      ${logat?`<a href="#" data-go="raport" class="small" style="display:inline-block;padding:8px 0;font-weight:600">A venit? Raportează</a>`:""}</div></div>`).join("")}
+  </details>`;
+}
+function ecranStatie(){
+  const s = stare(), logat = s!=="Vizitator", gol = s==="Fără plecări";
+  const nume = gol ? "IFM-Bilstein Sosire" : "Gară";
+  const now = gol ? T("17:04") : S.now;
+  const zi = "Marți, 1 decembrie · sărbătoare legală";
+  const ceas = hm(now).replace(":", `<span class="sep">:</span>`);
+  const panou = `<section class="panou" style="view-transition-name:panou" aria-label="Stația ${nume}">
+    <div class="panou-sus"><h1>${nume}</h1><span class="ceas" aria-label="acum ${hm(now)}">${ceas}</span></div>
+    <div class="zi">${zi}</div>
+    <div class="panou-act">
+      ${logat ? `<button class="btn" type="button" data-act="fav" aria-pressed="${S.fav}">${ico("stea","stea")}${S.fav?"În favorite":"Adaugă la favorite"}</button>` : ""}
+      <a class="btn" href="#" data-go="harta" data-stare="Stație aleasă">${ico("harta")}<span class="l">Vezi pe hartă</span><span class="s">Hartă</span></a>
+    </div></section>`;
+  const msg = s==="Raport trimis" ? `<div class="msg ok">${ico("ok")}<div>Raportul a fost trimis.</div></div>` : "";
+  let lista;
+  if (gol) lista = `<div class="gol"><h2 class="titlu-s">Nicio plecare azi sau mâine</h2><p>După orarul Tursib, nicio linie nu mai pleacă de aici azi sau mâine.</p>
+      <div class="act"><a class="btn" href="#" data-go="harta">Vezi stațiile din jur pe hartă</a></div></div>`;
+  else lista = `${msg}${trecuteHtml(S.trecute, now, logat)}
+    <div class="lista-cap"><nav class="seg" aria-label="Ordinea liniilor" data-seg>
+      <span class="thumb"></span><a href="#" data-act="ordine" data-v="ora" ${S.ordine==="ora"?'aria-current="page"':""}>După oră</a><a href="#" data-act="ordine" data-v="linie" ${S.ordine==="linie"?'aria-current="page"':""}>După linie</a></nav>
+      <span class="orar-nota">Orele sunt după orarul Tursib, nu în timp real.</span></div>
+    <ul class="plecari" aria-label="Plecări">${rowsStatie(logat)}</ul>`;
+  const side = `<div class="statie-side">
+      <div class="mini-cap"><h2 class="titlu-s">Stația pe hartă</h2></div>
+      <a class="mini-link" href="#" data-go="harta" data-stare="Stație aleasă" aria-label="Deschide harta mare, centrată pe stația ${nume}"><div class="mapbox mini" id="map-mini"></div></a>
+      ${!logat ? `<p class="small muted" style="margin-top:var(--space-5)"><a href="#" data-go="autentificare">Autentifică-te</a> ca să raportezi întârzieri sau să salvezi stația.</p>` : ""}
+    </div>`;
+  return pagina("harta", `${panou}<div class="statie-grid"><div>${lista}</div>${side}</div>`, {cls:"flush"});
+}
+
+/* ---------- Harta ---------- */
+let stops = [];
+function aproape(){
+  const eu = [45.7971, 24.1519]; // Piața Mare (punct fix pentru demonstrație)
+  const R=6371000, rad=x=>x*Math.PI/180;
+  const d = s => { const dLat=rad(s[2]-eu[0]), dLon=rad(s[3]-eu[1]); const a=Math.sin(dLat/2)**2+Math.cos(rad(eu[0]))*Math.cos(rad(s[2]))*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(a)); };
+  return { eu, lista: stops.map(s=>[s, d(s)]).filter(x=>x[1]<=1000).sort((a,b)=>a[1]-b[1]).slice(0,3) };
+}
+function ecranHarta(){
+  const s = stare();
+  let corp = "";
+  if (s==="Eroare") {
+    corp = `<div class="stare-msg err" role="alert"><strong>Nu am putut încărca stațiile</strong><br>Verifică conexiunea și încearcă din nou. Dacă nu merge, revino peste câteva minute.</div>
+      <button class="btn primar" style="margin-top:var(--space-3)" type="button">Reîncearcă</button>`;
+  } else if (s==="Stație aleasă") {
+    corp = `<div style="display:flex;align-items:center;gap:var(--space-2)">${ico("pin")}<h2 class="titlu-s" style="flex:1">Gară</h2>
+      <button class="theme-btn" style="margin:0" type="button" aria-label="Închide" data-stare-set="Implicit">${ico("x")}</button></div>
+      <p class="small muted" style="margin:var(--space-1) 0 var(--space-3)">Următoarea: ${plac("18",false)} <span class="mono" style="font-weight:700">17:05</span> · acum</p>
+      <a class="btn primar lat" href="#" data-go="statie">Vezi plecările</a>`;
+  } else {
+    const q = s==="Căutare" ? (S.cautare || "cibin") : S.cautare;
+    let rez = "";
+    if (s==="Aproape de mine") {
+      const a = aproape();
+      rez = `<h2 class="small muted" style="margin-top:var(--space-4);font-weight:600">Cele mai apropiate stații</h2><ul class="rez">${a.lista.map(([st,d])=>`<li><button type="button" data-stare-set="Stație aleasă">${ico("locatie","sm")}${st[1]}<span class="dist">${Math.round(d/10)*10} m</span></button></li>`).join("")}</ul>`;
+    } else if (q) {
+      const f = stops.filter(st=>norm(st[1]).includes(norm(q)));
+      rez = f.length ? `<h2 class="small muted" style="margin-top:var(--space-4);font-weight:600">${f.length===1?"O stație":f.length+" stații"}</h2><ul class="rez">${f.slice(0,20).map(st=>`<li><button type="button" data-stare-set="Stație aleasă">${ico("pin","sm")}${st[1]}</button></li>`).join("")}</ul>${f.length>20?`<p class="stare-msg">Scrie mai mult ca să restrângi lista (${f.length} stații).</p>`:""}`
+        : `<p class="stare-msg">Nicio stație nu se potrivește cu „${q}”. Verifică numele sau caut-o pe hartă.</p>`;
+    } else rez = `<p class="stare-msg">Scrie numele unei stații sau atinge o stație pe hartă.</p>`;
+    corp = `<h1 class="titlu" style="margin-bottom:var(--space-3)">Stații</h1>
+      <div class="camp"><label for="q">Caută o stație după nume</label><input class="input" id="q" type="search" placeholder="ex. Turnișor" value="${q||""}" autocomplete="off"></div>
+      <button class="btn primar lat" style="margin-top:var(--space-3)" type="button" data-stare-set="Aproape de mine">${ico("locatie")}Aproape de mine</button>
+      <div id="rez">${rez}</div>`;
+  }
+  const ascuns = !S.foaieDeschisa && s==="Implicit";
+  return pagina("harta", `<div class="harta-ecran"><div class="mapbox" id="map-mare"></div>
+     <section class="sheet ${ascuns?"ascuns":""}" aria-label="Căutare stații" ${s==="Stație aleasă"?'role="dialog" aria-label="Stația Gară"':""}>
+       <button class="maner" type="button" data-act="foaie" aria-label="${ascuns?"Deschide":"Strânge"} panoul"></button>${corp}</section></div>`, {fara:true});
+}
+
+/* ---------- Acasă (logat, marți 1 decembrie, acum 16:51 — captura acasa-desfacut.light.360) ---------- */
+function ecranAcasa(){
+  const now = T("16:51");
+  const head = `<h1 class="titlu">Acasă</h1><div class="dataline">${ico("ceas","sm")}Marți, 1 decembrie · sărbătoare legală · acum 16:51</div>`;
+  if (stare()==="Fără favorite") return pagina("acasa", head + `<div class="gol"><h2 class="titlu-s">Nu ai încă stații favorite</h2>
+      <p>Deschide o stație și apasă „Adaugă la favorite”: plecările ei apar aici. Poți salva până la 10 stații.</p>
+      <div class="act"><a class="btn primar" href="#" data-go="harta">Caută o stație pe hartă</a></div></div>`, {cls:"narrow"});
+  const gara = [["15","SHOPPING CITY - VALEA AURIE","16:55"],["19","CARTIER MAGNOLIA - MARQUARDT","17:00"],["22","PALTINIS","+07:00"],["E4","GUSTERITA","+12:14"]];
+  const fav = (nume, nr, t, corp, deschis, idx) => `<details class="fav intra" style="--i:${idx}" ${deschis?"open":""}><summary>
+      <h2>${ico("stea","stea")}<a href="#" data-go="statie">${nume}</a></h2>
+      ${nr ? `<div class="prima">${plac(nr,false)}<span class="ora">${t}</span>${cdHtml(T(t), now, "")}</div>${ico("jos","chev")}` : `<span></span><span></span><div class="nota">Nicio plecare azi sau mâine.</div>`}
+    </summary>${corp?`<div class="corp">${corp}</div>`:""}</details>`;
+  const corpGara = trecuteHtml([{nr:"2",cap:"PIATA CIBIN",t:T("16:47"),u:"de obicei la timp (1 raport)"}], now, true) +
+    `<ul class="plecari">${gara.map(([nr,cap,t],i)=>{ const tm = t[0]==="+"?T(t.slice(1))+M:T(t); return `<li class="plecare"><details><summary style="cursor:default">${plac(nr,false)}<div class="dest" style="font-size:15px;line-height:20px;margin-top:4px">${cap}</div><div class="ora-bloc"><span class="ora" style="font-size:22px;line-height:26px">${hm(tm)}</span>${cdHtml(tm, now, "")}</div></summary></details></li>`; }).join("")}</ul>`;
+  const lista = fav("Casa Armatei","17","16:53","",false,0) + fav("Gară","15","16:55",corpGara,true,1) + fav("IFM - Bilstein Sosire",null,null,"",false,2);
+  return pagina("acasa", head + `<div style="margin-top:var(--space-5);border-top:1px solid var(--color-divider)">${lista}</div>
+     <div class="mini-cap"><h2 class="titlu-s">Favoritele pe hartă</h2><a href="#" data-go="harta" class="small">Deschide harta mare</a></div>
+     <div class="mapbox mini" id="map-fav"></div>`, {cls:"narrow"});
+}
+
+/* ---------- Linia 19 (traseul, stațiile și orarul din feed) ---------- */
+function ecranLinie(){
+  const L = DATA.line19, l = linie("19");
+  const orar = {
+    lucratoare: {7:["00"],8:["00"],9:["00","30"],10:["00","30"],11:["00"],12:["00"],13:["00"],15:["00"],16:["00","30"],17:["00"],18:["00","30"],19:["00"],20:["00","30"],22:["30"],23:["00","25"]},
+    sambata: {8:["15"],9:["00","45"],11:["15"],12:["00"],13:["30"],15:["00"],16:["30"],17:["15"],19:["30"],21:["00","45"]},
+  }; orar.duminica = orar.sambata;
+  const zile = { lucratoare:["Lucrătoare","miercuri, 2 decembrie"], sambata:["Sâmbătă","5 decembrie"], duminica:["Duminică","6 decembrie"] };
+  const z = S.zi, o = orar[z], ore = Object.keys(o).map(Number).sort((a,b)=>a-b);
+  const tabel = `<table class="orar col-zi" aria-label="Orarul din Gară, ${zile[z][0]}"><thead><tr><th>Ora</th><th>${zile[z][0]} <span style="font-weight:400">· ${zile[z][1]}</span></th></tr></thead><tbody>
+    ${ore.map(h=>`<tr class="${z==="lucratoare"&&h===17?"acum-h":""}"><td class="h">${String(h).padStart(2,"0")}</td><td class="m">${o[h].map(m=> z==="lucratoare"&&h===18&&m==="00" ? `<span class="urm">${m}</span><span class="urm-et">următoarea</span>` : m).join(" ")}</td></tr>`).join("")}
+    </tbody></table>`;
+  const seg = `<nav class="seg" aria-label="Ziua din orar" data-seg><span class="thumb"></span>${Object.entries(zile).map(([k,v])=>`<button type="button" data-act="zi" data-v="${k}" aria-pressed="${k===z}">${v[0]}</button>`).join("")}</nav>`;
+  const sensuri = [["CARTIER MAGNOLIA - MARQUARDT - OCNA SIBIULUI","21 stații · din Gară"],["LYON - MONACO - MARQUARDT","28 stații · din Gară"],["LYON - MONACO - MARQUARDT - OCNA SIBIULUI","28 stații · din Gară"],["CARTIER MAGNOLIA-GARA","23 stații · din Marquardt"],["LYON-MONACO-CARTIER MAGNOLIA-GARA","28 stații · din Marquardt"]];
+  return pagina("harta", `
+    <div class="mapbox" id="map-linie" style="height:clamp(220px, 38cqw, 380px);border-radius:var(--radius-md);margin-top:var(--space-4)" role="region" aria-label="Harta liniei"></div>
+    <div class="linie-cap">${plac("19",false,"mare")}<div><h1 class="titlu">Linia 19</h1><div class="muted small">Gară - Cartier Magnolia - Marquardt · 6 sensuri</div></div></div>
+    <div style="margin-top:var(--space-5);border-top:1px solid var(--color-divider)">
+      <details class="sens" open><summary><div><div class="dest"><span aria-hidden="true">→ </span>${L.headsign}</div><div class="small muted">${L.stops.length} stații · din ${L.stops[0][0]}</div></div>${ico("jos","chev")}</summary>
+        <div class="sens-corp" style="--lc:${S.tema==="dark"?l.d:l.c}">
+          <div><h3 class="titlu-s" style="font-size:17px">Stațiile, în ordine</h3><ol class="statii">${L.stops.map(s=>`<li><a href="#" data-go="statie">${s[0]}</a></li>`).join("")}</ol></div>
+          <div><h3 class="titlu-s" style="font-size:17px;margin-bottom:var(--space-3)">Orarul din Gară</h3>${seg}<div style="margin-top:var(--space-3)">${tabel}</div>
+            <p class="xs muted">Duminică: de sărbători, Tursib poate circula după alt orar: vezi pagina stației pentru ziua aceea.</p></div>
+        </div></details>
+      ${sensuri.map(([d,i])=>`<details class="sens"><summary><div><div class="dest"><span aria-hidden="true">→ </span>${d}</div><div class="small muted">${i}</div></div>${ico("jos","chev")}</summary><p class="small muted" style="margin:0 0 var(--space-4)">(În mockup, doar primul sens are stațiile și orarul.)</p></details>`).join("")}
+    </div>
+    <section class="sect" style="margin-top:var(--space-6)"><h2 class="titlu-s">Abateri raportate</h2><p class="muted" style="margin:0">Încă nu sunt rapoarte de abatere pentru linia 19.</p></section>`);
+}
+
+/* ---------- Planificator (captura planificator-rezultat: Casa Armatei → Turnișor, luni 30 noiembrie, 23:53) ---------- */
+function ecranPlan(){
+  const s = stare(), rezultat = s==="Rezultat", err = s==="Eroare";
+  const de = S.swap ? "Turnișor" : "Casa Armatei", la = S.swap ? "Casa Armatei" : "Turnișor";
+  const form = `<form class="form-plan" onsubmit="return false">
+    <div class="ab">
+      <div class="camp"><label for="de">De la stația</label><input class="input ${err?"err":""}" id="de" placeholder="ex. Turnișor" value="${err?"":(s==="Gol"?"":de)}">${err?`<div class="eroare-camp" role="alert">${ico("alerta","sm")}Alege stația de plecare.</div>`:""}</div>
+      <button class="swap ${S.swap?"rot":""}" type="button" data-act="swap" aria-label="Inversează stațiile">${ico("transfer")}</button>
+      <div class="camp"><label for="la">Până la stația</label><input class="input" id="la" placeholder="ex. Piața Cibin 3" value="${s==="Gol"?"":(s==="Fără itinerariu"?"Piața Cibin 3":la)}"></div>
+    </div>
+    <fieldset><legend class="legend" style="margin-bottom:var(--space-2)">Când pleci</legend>
+      <div class="seg" data-seg><span class="thumb"></span><button type="button" data-act="acum" data-v="1" aria-pressed="${S.acum}">Acum</button><button type="button" data-act="acum" data-v="0" aria-pressed="${!S.acum}">La data și ora</button></div>
+      <div class="cand ${S.acum?"ascuns":""}"><label class="camp"><span class="sr">Data plecării</span><input class="input" type="date" value="2026-11-30"></label><label class="camp"><span class="sr">Ora plecării</span><input class="input" type="time" value="23:53"></label></div>
+    </fieldset>
+    <button class="btn primar" type="button" data-stare-set="Rezultat" style="justify-self:start">Caută itinerarii</button>
+  </form>`;
+  let rez = "";
+  if (s==="Fără itinerariu") rez = `<div class="gol" style="margin-top:var(--space-5);border-top:1px solid var(--color-divider)"><h2 class="titlu-s">Niciun itinerariu cu cel mult un transfer</h2><p>Între aceste stații nu circulă azi nicio linie directă și nici o legătură cu un singur transfer. Încearcă altă oră sau o stație apropiată.</p><div class="act"><a class="btn" href="#" data-go="harta">Caută o stație pe hartă</a></div></div>`;
+  if (rezultat && !S.swap) {
+    const c = n => linie(n).c;
+    rez = `<section style="margin-top:var(--space-6)"><h2 class="titlu-s">Casa Armatei → Turnișor</h2>
+      <p class="small muted" style="margin:var(--space-1) 0 var(--space-3)">Luni, 30 noiembrie · sărbătoare legală · acum, după 23:53 · primele 3, după ora sosirii</p>
+      <article class="itin intra" style="--i:0" aria-label="Itinerariul 1: plecare 05:30, sosire 05:44">
+        <div class="itin-sus"><span class="ora">05:30</span><span class="muted">→</span><span class="ora">05:44</span><span class="chip maine">mâine</span><span class="durata">14 min</span><span class="chip ultima">1 transfer</span></div>
+        <div class="banda" role="img" aria-label="Linia 7 două minute, așteptare șase minute, linia 19 șase minute"><span style="flex:2;background:${c("7")}"></span><span class="astept" style="flex:6"></span><span style="flex:6;background:${c("19")};animation-delay:.1s"></span></div>
+        <ol class="pasi">
+          <li class="pas">${plac("7")}<div class="dest" style="font-size:16px">→ A. SAGUNA</div><div class="info"><span class="mono">05:30 – 05:32</span> · urci la Casa Armatei, cobori la A. Șaguna</div></li>
+          <li class="transfer">${ico("transfer","sm")}Transfer la A. Șaguna: aștepți 6 min</li>
+          <li class="pas">${plac("19")}<div class="dest" style="font-size:16px">→ LYON - MONACO - MARQUARDT - OCNA SIBIULUI</div><div class="info"><span class="mono">05:38 – 05:44</span> · urci la A. Șaguna, cobori la Turnișor</div></li>
+        </ol></article>
+      <article class="itin intra" style="--i:1"><div class="itin-sus"><span class="ora">05:50</span><span class="muted">→</span><span class="ora">06:06</span><span class="chip maine">mâine</span><span class="durata">16 min</span><span class="chip ultima">1 transfer</span></div><p class="small muted" style="margin:var(--space-2) 0 0">${plac("7",false)} apoi ${plac("11",false)} → AUMOVIO <em>(detaliile pașilor nu sunt în mockup)</em></p></article>
+      <article class="itin intra" style="--i:2"><div class="itin-sus"><span class="ora">06:01</span><span class="muted">→</span><span class="ora">06:12</span><span class="chip maine">mâine</span><span class="durata">11 min</span><span class="chip ultima">1 transfer</span></div><p class="small muted" style="margin:var(--space-2) 0 0">${plac("24",false)} → A. SAGUNA, apoi ${plac("24",false)} → MARQUARDT <em>(detaliile pașilor nu sunt în mockup)</em></p></article>
+    </section>`;
+  }
+  return pagina("planificator", `<h1 class="titlu" style="margin-bottom:var(--space-5)">Planificator</h1>${form}${rez}`, {cls:"narrow"});
+}
+
+/* ---------- Raport abatere (captura raport.light.360) ---------- */
+function ecranRaport(){
+  const s = stare(), err = s==="Eroare";
+  const intro = `<p style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:var(--space-2) 0 var(--space-5)">${plac("111",false)}<span class="dest" style="font-size:16px">→ CALEA DUMBRAVII</span><span class="muted">· stația Casa Armatei</span></p>`;
+  const corp = s==="Fără plecări" ? `<div class="gol"><h2 class="titlu-s">Nicio plecare în ultimele 60 de minute</h2><p>Se pot raporta doar plecările din ultima oră, după orar.</p></div>`
+  : `<form class="form" onsubmit="return false">
+      <fieldset><legend class="legend" style="margin-bottom:var(--space-2)">Plecarea din orar (ultimele 60 de minute)</legend>
+        <label class="opt ${err?"err":""}"><input type="radio" name="p"><span class="mono" style="font:700 20px/28px var(--font-mono)">16:51</span><span class="muted small">acum 2 min</span></label>
+        ${err?`<div class="eroare-camp" role="alert">${ico("alerta","sm")}Alege o plecare din listă.</div>`:""}
+      </fieldset>
+      <div class="camp"><label for="ora-r">Ora reală de sosire</label><input class="input" id="ora-r" type="time"><div class="ajutor">Abaterea = ora reală − ora din orar; pozitiv înseamnă întârziere.</div></div>
+      <button class="btn primar lat" type="button" data-act="trimite">Trimite raportul</button>
+    </form>`;
+  return pagina("harta", `<h1 class="titlu">Raportează o abatere</h1>${intro}${corp}<p class="alt"><a href="#" data-go="statie">Înapoi la stația Casa Armatei</a></p>`, {cls:"narrow"});
+}
+
+/* ---------- Autentificare / cont nou ---------- */
+function ecranAuth(nou){
+  const s = stare();
+  const brand = `<div class="auth-brand"><img src="${LOGO}" alt=""><p>Când vine autobuzul, în Sibiu.</p></div>`;
+  let f;
+  if (!nou) f = `${s==="Cont creat"?`<div class="msg ok" style="margin:0">${ico("ok")}<div>Contul a fost creat. Autentifică-te.</div></div>`:""}
+    ${s==="Eroare"?`<div class="msg err" role="alert" style="margin:0">${ico("alerta")}<div><strong style="color:var(--color-danger)">Emailul sau parola nu sunt corecte.</strong><br>Verifică-le și încearcă din nou.</div></div>`:""}
+    <div class="camp"><label for="em">Email</label><input class="input ${s==="Eroare"?"err":""}" id="em" type="email" autocomplete="email"></div>
+    <div class="camp"><label for="pa">Parolă</label><input class="input ${s==="Eroare"?"err":""}" id="pa" type="password"></div>
+    <button class="btn primar lat" type="button" data-act="trimite" data-txt="Se verifică…">Autentifică-te</button>`;
+  else f = `${s==="Eroare"?`<div class="msg err" role="alert" style="margin:0">${ico("alerta")}<div><strong style="color:var(--color-danger)">Există deja un cont cu acest email.</strong> <a href="#" data-go="autentificare">Autentifică-te</a> cu el.</div></div>`:""}
+    <div class="camp"><label for="em">Email</label><input class="input" id="em" type="email"></div>
+    <div class="camp"><label for="pa">Parolă</label><input class="input ${s==="Eroare"?"err":""}" id="pa" type="password">${s==="Eroare"?`<div class="eroare-camp">${ico("alerta","sm")}Parola trebuie să aibă cel puțin 8 caractere.</div>`:`<div class="ajutor">Cel puțin 8 caractere.</div>`}</div>
+    <div class="camp"><label for="pa2">Repetă parola</label><input class="input" id="pa2" type="password"></div>
+    <button class="btn primar lat" type="button" data-act="trimite" data-txt="Se creează contul…">Creează contul</button>`;
+  return pagina(nou?"autentificare":"autentificare", `<div class="auth">${brand}<div>
+      <h1 class="titlu">${nou?"Cont nou":"Autentificare"}</h1><p class="muted" style="margin:var(--space-1) 0 var(--space-5)">Cu un cont salvezi stații la favorite și raportezi abateri.</p>
+      <form class="form" onsubmit="return false">${f}</form>
+      <p class="alt" style="margin-top:var(--space-4)">${nou?`Ai deja cont? <a href="#" data-go="autentificare">Autentifică-te</a>`:`Nu ai cont? <a href="#" data-go="inregistrare">Creează unul</a>`}</p></div></div>`);
+}
+
+/* ---------- Admin ---------- */
+function ecranAdmin(){
+  return pagina("admin", `<h1 class="titlu" style="margin-bottom:var(--space-5)">Admin</h1>
+    <section class="sect"><h2 class="titlu-s">Importul orarului</h2>
+      <dl class="dl"><dt>Stare</dt><dd><span class="chip ok">Gata</span> <span class="muted small">versiune nouă activă</span></dd>
+        <dt>Pornit</dt><dd class="mono">29.11.2026 01:31</dd><dt>Durată</dt><dd>48 s</dd><dt>Versiune</dt><dd>3</dd>
+        <dt>Checksum</dt><dd class="mono" style="overflow-wrap:anywhere">cb0ddad96bbb…9f91</dd><dt>Rânduri</dt><dd>183.886</dd></dl>
+      <div><button class="btn primar" type="button" data-act="trimite" data-txt="Importul rulează…">Pornește importul</button></div>
+      <p class="small muted" style="margin:0">Același import ca jobul zilnic: versiune nouă doar dacă feed-ul s-a schimbat.</p></section>
+    <section class="sect"><h2 class="titlu-s">Diferențe față de versiunea anterioară</h2><p class="muted" style="margin:0">Versiunea 3 față de versiunea 2.</p>
+      <div class="cols3"><div><h3 class="small" style="font-weight:650">Stații noi (1)</h3><ul><li>Cartier Arhitecților 1</li></ul></div>
+        <div><h3 class="small" style="font-weight:650">Stații dispărute (1)</h3><ul><li>Fabrica de Bere</li></ul></div>
+        <div><h3 class="small" style="font-weight:650">Trasee schimbate (1)</h3><ul><li>Linia 5 spre Valea Aurie: traseu schimbat</li></ul></div></div></section>
+    <section class="sect"><h2 class="titlu-s">Rapoarte de abatere</h2><p class="small muted" style="margin:0">Cele mai noi primele. Ștergerea e definitivă și scoate raportul din medii.</p>
+      <div class="rap"><span class="ab-v">+4</span><div>18.11 · linia 11 spre CARTIERUL PRIMAVERII · Casa Armatei · <span class="mono">14:08 → 14:12</span><div><span class="chip ultima">utilizator</span></div></div><button class="btn text" type="button" aria-label="Șterge raportul din 18.11, linia 11, 14:08">Șterge</button></div></section>`, {cls:"narrow"});
+}
+
+/* ---------- Eroare ---------- */
+function ecranEroare(){
+  const c = stare();
+  const t = { "404":["Nu găsim pagina","Poate stația sau linia nu mai e în orarul actual Tursib, sau adresa e greșită."],
+              "403":["Nu ai acces la pagina asta","Pagina e doar pentru administrator."],
+              "500":["A apărut o eroare","Nu e vina ta. Încearcă din nou peste câteva minute."] }[c];
+  return pagina("", `<div class="eroare-pg"><img src="${LOGO}" alt=""><span class="cod">EROARE ${c}</span><h1 class="titlu">${t[0]}</h1><p class="muted" style="margin:0">${t[1]}</p>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)"><a class="btn primar" href="#" data-go="harta">Caută o stație pe hartă</a><a class="btn" href="#" data-go="planificator">Planificator</a></div></div>`, {cls:"narrow"});
+}
+
+/* ---------- Ghidul direcției ---------- */
+function ecranGhid(){
+  const sw = [["--color-bg","fundal (hârtie de orar)"],["--color-surface","grupuri, câmpuri"],["--color-sunk","comutatoare"],["--color-text","cerneală"],["--color-text-muted","text secundar"],["--color-accent","acțiuni, linkuri"],["--color-tile","„aici” (țiglă)"],["--color-board","panoul stației"],["--color-amber","„acum” (galbenul din logo)"],["--color-danger","erori"],["--color-success","confirmări"],["--color-warning","„mâine”"]];
+  return pagina("", `<section class="panou" aria-label="Exemplu: panoul stației"><div class="panou-sus"><h1>Panou și țiglă</h1><span class="ceas">17<span class="sep">:</span>04</span></div><div class="zi">Un panou de plecări pe o foaie de orar. Un singur element închis pe ecran; restul e plat și tipografic, iar țigla e doar o linie subțire.</div></section>
+    <div class="cols2" style="margin-top:var(--space-6)">
+      <section><h2 class="titlu-s">Culori (comută tema din bară)</h2><div class="sw" style="margin-top:var(--space-3)">${sw.map(([v,d])=>`<div><b style="background:var(${v})"></b><span><code>${v}</code><br>${d}</span></div>`).join("")}</div>
+        <p class="small muted">Contrast calculat (WCAG 2), light: text 15,49 pe fundal; text secundar ≥ 5,54; borduri ≥ 3,17; accent ≥ 6,21; galben pe panou 9,63. Fundalul a trecut de la crem la gri-hârtie neutru: „crem + teracota” e un tipar des întâlnit la designul generat. Galbenul nu se folosește niciodată ca text pe fundal deschis (≈ 1,7:1). Albastrul pe panou ar avea 2,04, deci pe panou linkurile și focusul sunt galbene.</p></section>
+      <section><h2 class="titlu-s">Tipografie</h2>
+        <p style="margin:var(--space-3) 0 0"><span class="dest" style="font-size:22px">→ Tiglari - Cartierul Tineretului</span></p>
+        <p class="small muted" style="margin:2px 0 var(--space-3)">Semnalistică: Barlow Semi Condensed 600/700 (SIL OFL 1.1), doar pentru stații, capete și titluri. Varianta B: fontul sistemului.</p>
+        <p style="margin:0"><span class="ora">17:05</span> <span class="ora" style="font-size:16px;font-weight:400;color:var(--color-text-muted)">17:42 · 18:10</span></p>
+        <p class="small muted" style="margin:2px 0 var(--space-3)">Orele: monospace-ul sistemului, cifre tabulare; ierarhie doar prin mărime și greutate (ca în D-078).</p>
+        <p style="margin:0">Textul de bază rămâne fontul sistemului, 16/24.</p>
+        <h2 class="titlu-s" style="margin-top:var(--space-5)">Etichete de linie: plăcuțe, nu pastile</h2>
+        <div class="demo-row" style="margin-top:var(--space-2)">${["1","2","3","5","13","18","19","21","22","E4","111"].map(n=>plac(n,false)).join("")}</div>
+        <p class="small muted">Culorile din <code>routes.txt</code>; textul alb/negru și amestecul din dark după regula D-071, recalculată pe noua suprafață dark.</p></section>
+    </div>
+    <div class="cols2" style="margin-top:var(--space-6)">
+      <section><h2 class="titlu-s">Mișcare cu sens</h2><ul class="small" style="padding-left:18px">
+        <li>Trecerea între ecrane: View Transitions (fade 200 ms; în browserele fără suport, pagina se schimbă direct).</li>
+        <li>Rândurile intră o singură dată, cu 30 ms între ele (maximum 150 ms).</li>
+        <li>„în 5 min” → „în 4 min”: cifra urcă precum o paletă de panou (200 ms). Ora din ceas nu se animă.</li>
+        <li>Rândurile se reordonează lin când o plecare trece („Simulează un minut” pe ecranul Stație).</li>
+        <li>Foaia de pe hartă: arc (<code>linear()</code>, 320 ms); se închide fără arc.</li>
+        <li>Comutatoare: indicatorul alunecă (200 ms). Butoanele nu se ridică; la apăsare se strâng 2%.</li>
+        <li>Mișcare redusă: totul instant (butonul „Redusă” din bară).</li></ul>
+        <div class="demo-row"><nav class="seg" data-seg><span class="thumb"></span><button type="button" data-demo aria-pressed="true">După oră</button><button type="button" data-demo aria-pressed="false">După linie</button></nav>
+          <span class="cd"><span class="v acum">acum</span></span><span class="chip maine">mâine</span><span class="chip ultima">ultima azi</span></div></section>
+      <section><h2 class="titlu-s">Anti-„AI slop”</h2>
+        <p class="small" style="margin:var(--space-2) 0 2px;font-weight:650">Evităm</p><ul class="small lista-nu" style="padding-left:18px">
+          <li>Același card cu umbră moale pentru orice bloc (P14)</li><li>Gradiente mov, sticlă, blur peste date</li><li>Pastile peste tot, emoji, ilustrații generice</li><li>Butoane care „plutesc” la hover, fade identic pe orice</li><li>Hero centrat cu slogan</li></ul>
+        <p class="small" style="margin:var(--space-2) 0 2px;font-weight:650">Facem</p><ul class="small lista-da" style="padding-left:18px">
+          <li>Un singur element puternic: panoul stației</li><li>Trei niveluri: plat cu linii · grup nuanțat · plutitor (doar peste hartă)</li><li>Culoare cu sens: albastru = acțiune, galben = acum, culoarea liniei = linia, țiglă = „aici”</li><li>Raze după rol: plăcuța 3 px, starea (pastila) rotundă</li><li>Text exact, local; ora din ceas mereu vizibilă</li></ul></section>
+    </div>`, {cls:"", });
+}
+
+/* ---------- Randare ---------- */
+const RENDER = { ghid:ecranGhid, statie:ecranStatie, harta:ecranHarta, acasa:ecranAcasa, linie:ecranLinie, planificator:ecranPlan, raport:ecranRaport, autentificare:()=>ecranAuth(false), inregistrare:()=>ecranAuth(true), admin:ecranAdmin, eroare:ecranEroare };
+const app = document.getElementById("app");
+let maps = [];
+
+function render(scrollTop=true){
+  maps.forEach(m=>m.remove()); maps = [];
+  app.innerHTML = RENDER[S.ecran]();
+  if (scrollTop) app.scrollTop = 0;
+  S.schimbate.clear();
+  initMaps(); initSegs(); toolbar(); nota();
+}
+function go(fn){
+  const reduce = S.motion==="redus" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (document.startViewTransition && !reduce) document.startViewTransition(fn); else fn();
+}
+
+/* Indicatorul care alunecă în comutatoare */
+function initSegs(){
+  app.querySelectorAll("[data-seg]").forEach(seg=>{
+    const th = seg.querySelector(".thumb"), act = seg.querySelector('[aria-current],[aria-pressed="true"]');
+    if (!th || !act) return;
+    th.style.width = act.offsetWidth+"px"; th.style.transform = `translateX(${act.offsetLeft}px)`;
+  });
+}
+
+function tiles(map){ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map); }
+function css(v){ return getComputedStyle(app).getPropertyValue(v).trim(); }
+function initMaps(){
+  if (!window.L || !DATA) return;
+  const find = n => stops.find(s=>s[1]===n);
+  const static_ = { zoomControl:false, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, touchZoom:false, boxZoom:false, keyboard:false };
+  const el = id => app.querySelector("#"+id);
+  if (el("map-mini")) {
+    const g = find(stare()==="Fără plecări" ? "IFM-Bilstein Sosire" : "Gară") || find("Gară");
+    const m = L.map(el("map-mini"), static_).setView([g[2],g[3]], 16); tiles(m); maps.push(m);
+    L.marker([g[2],g[3]], { icon: L.divIcon({ className:"marker-ales", iconSize:[22,22] }), keyboard:false }).addTo(m);
+  }
+  if (el("map-fav")) {
+    const m = L.map(el("map-fav"), static_); tiles(m); maps.push(m);
+    const pts = ["Casa Armatei","Gară","IFM-Bilstein Sosire"].map(find).filter(Boolean);
+    pts.forEach(p=>L.circleMarker([p[2],p[3]], { radius: 7, color: css("--color-bg"), weight: 2, fillColor: css("--color-text"), fillOpacity: 1 }).addTo(m));
+    m.fitBounds(pts.map(p=>[p[2],p[3]]), { padding:[24,24] });
+  }
+  if (el("map-linie")) {
+    const m = L.map(el("map-linie"), { scrollWheelZoom:false }); tiles(m); maps.push(m);
+    const sh = DATA.line19.shape, c = linie("19").c;
+    L.polyline(sh, { color: css("--color-text"), weight: 9, opacity: .9 }).addTo(m);
+    const line = L.polyline(sh, { color: c, weight: 5 }).addTo(m);
+    DATA.line19.stops.forEach(s=>L.circleMarker([s[1],s[2]], { radius: 5, color: css("--color-text"), weight: 2.5, fillColor: css("--color-bg"), fillOpacity: 1 }).bindTooltip(s[0]).addTo(m));
+    m.fitBounds(line.getBounds(), { padding:[16,16] });
+  }
+  if (el("map-mare")) {
+    const s = stare();
+    const m = L.map(el("map-mare"), { preferCanvas: true, zoomControl: true }); tiles(m); maps.push(m);
+    m.zoomControl.setPosition("topright");
+    const fg = css("--color-text"), bg = css("--color-bg");
+    stops.forEach(st=>{
+      L.circleMarker([st[2],st[3]], { radius: 4, color: bg, weight: 1.5, fillColor: fg, fillOpacity: 1 })
+        .on("click", ()=>{ S.stare.harta = "Stație aleasă"; go(()=>render(false)); }).addTo(m);
+    });
+    if (s==="Stație aleasă") { const g = find("Gară"); m.setView([g[2],g[3]], 17); L.marker([g[2],g[3]], { icon: L.divIcon({ className:"marker-ales", iconSize:[22,22] }) }).addTo(m)
+      .bindTooltip("Gară", { permanent: true, direction: "bottom", offset:[0,10] }); }
+    else if (s==="Aproape de mine") { const a = aproape(); L.marker(a.eu, { icon: L.divIcon({ className:"marker-eu", iconSize:[18,18] }) }).addTo(m); m.fitBounds([a.eu, ...a.lista.map(x=>[x[0][2],x[0][3]])], { padding:[60,60], maxZoom: 17 }); }
+    else m.fitBounds(stops.map(s=>[s[2],s[3]]).filter(p=>p[0]>45.74&&p[0]<45.84&&p[1]>24.08&&p[1]<24.24));
+    setTimeout(()=>m.invalidateSize(), 50);
+  }
+}
+
+/* ---------- Simularea unui minut pe ecranul stației ---------- */
+function minut(){
+  if (S.ecran!=="statie" || stare()==="Fără plecări") { S.ecran="statie"; S.stare.statie = S.stare.statie==="Fără plecări" ? "Vizitator" : (S.stare.statie||"Vizitator"); render(); return; }
+  const now = S.now + 1;
+  S.grupuri.forEach(g=>{
+    const inainte = cd(g.t[0], S.now).txt;
+    while (g.t.length && g.t[0] < now) { const t = g.t.shift(); S.trecute.unshift({ nr:g.nr, cap:g.cap, t }); }
+    if (g.t.length && cd(g.t[0], now).txt !== inainte) S.schimbate.add(g.id);
+  });
+  S.trecute = S.trecute.filter(x=> now - x.t <= 15);
+  S.now = now;
+  const keep = S.schimbate;
+  go(()=>{ maps.forEach(m=>m.remove()); maps=[]; const st = app.scrollTop; app.innerHTML = RENDER.statie(); app.scrollTop = st; initMaps(); initSegs(); });
+  setTimeout(()=>keep.clear(), 400);
+}
+
+/* ---------- Evenimente ---------- */
+app.addEventListener("click", e=>{
+  const a = e.target.closest("[data-go],[data-act],[data-stare-set]");
+  if (!a) return;
+  if (a.closest("summary") && a.matches("[data-go]") && !a.closest(".fav h2")) { /* link în summary */ }
+  e.preventDefault();
+  if (a.dataset.go !== undefined) {
+    if (!a.dataset.go) return;
+    S.ecran = a.dataset.go; if (a.dataset.stare) S.stare[S.ecran] = a.dataset.stare;
+    if (S.ecran==="harta" && !a.dataset.stare) S.stare.harta = "Implicit";
+    go(()=>render()); return;
+  }
+  if (a.dataset.stareSet) { S.stare[S.ecran] = a.dataset.stareSet; if (S.ecran==="harta" && a.dataset.stareSet!=="Implicit") S.foaieDeschisa = true; go(()=>render(false)); return; }
+  const act = a.dataset.act;
+  if (act==="tema") { setTema(S.tema==="dark"?"light":"dark"); }
+  else if (act==="fav") { S.fav = !S.fav; render(false); }
+  else if (act==="ordine") { S.ordine = a.dataset.v; go(()=>{ const st=app.scrollTop; maps.forEach(m=>m.remove()); maps=[]; app.innerHTML = RENDER.statie(); app.scrollTop=st; initMaps(); initSegs(); toolbar(); }); }
+  else if (act==="zi") { S.zi = a.dataset.v; const st=app.scrollTop; render(false); app.scrollTop=st; }
+  else if (act==="foaie") { const sh = app.querySelector(".sheet"); sh.classList.toggle("ascuns"); S.foaieDeschisa = !sh.classList.contains("ascuns"); }
+  else if (act==="swap") { S.swap = !S.swap; const st=app.scrollTop; render(false); app.scrollTop=st; }
+  else if (act==="acum") { S.acum = a.dataset.v==="1"; const st=app.scrollTop; render(false); app.scrollTop=st; }
+  else if (act==="trimite") { const t = a.textContent; a.disabled = true; a.textContent = a.dataset.txt || "Se trimite…"; setTimeout(()=>{ a.disabled=false; a.textContent=t; }, 1400); }
+});
+app.addEventListener("toggle", e=>{ const d = e.target; if (d.dataset && d.dataset.id) { d.open ? S.deschis.add(d.dataset.id) : S.deschis.delete(d.dataset.id); } }, true);
+app.addEventListener("input", e=>{
+  if (e.target.id==="q") { S.cautare = e.target.value; const cur = S.stare.harta; S.stare.harta = S.cautare ? "Căutare" : "Implicit"; S.foaieDeschisa = true;
+    if (cur!==S.stare.harta) { render(false); const q = app.querySelector("#q"); q.focus(); q.setSelectionRange(q.value.length,q.value.length); }
+    else { const tmp = document.createElement("div"); tmp.innerHTML = ecranHarta(); app.querySelector("#rez").innerHTML = tmp.querySelector("#rez").innerHTML; toolbar(); } }
+});
+app.addEventListener("click", e=>{ const b = e.target.closest("[data-demo]"); if (!b) return; b.parentElement.querySelectorAll("[data-demo]").forEach(x=>x.setAttribute("aria-pressed", x===b)); initSegs(); });
+
+function setTema(t){
+  go(()=>{ S.tema = t; app.dataset.theme = t; document.documentElement.dataset.theme = t; render(false); });
+}
+
+/* ---------- Bara de sus a prezentării ---------- */
+function toolbar(){
+  const e = document.getElementById("tb-ecrane");
+  if (!e.children.length) e.innerHTML = ECRANE.map(([id,n])=>`<button data-ecran="${id}">${n}</button>`).join("");
+  e.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.ecran===S.ecran));
+  const st = ECRANE.find(x=>x[0]===S.ecran)[2];
+  document.getElementById("tb-stari").innerHTML = st.length>1 ? `<span style="color:var(--tb-muted);font-size:12px">Stare</span>` + st.map(s=>`<button data-st="${s}" aria-pressed="${s===stare()}">${s}</button>`).join("") : "";
+  document.querySelectorAll("[data-tema]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.tema===S.tema));
+  document.querySelectorAll(".tb [data-w]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.w===S.w));
+  document.querySelectorAll("[data-font]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.font===S.font));
+  document.querySelectorAll("[data-motion]").forEach(b=>b.setAttribute("aria-pressed", b.dataset.motion===S.motion));
+}
+document.querySelector(".tb").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.ecran) { S.ecran = b.dataset.ecran; go(()=>render()); }
+  else if (b.dataset.st) { S.stare[S.ecran] = b.dataset.st; if (S.ecran==="harta") { S.foaieDeschisa = b.dataset.st!=="Implicit"; if (b.dataset.st!=="Căutare") S.cautare=""; }
+    if (S.ecran==="statie" && b.dataset.st!=="Fără plecări") {} go(()=>render()); }
+  else if (b.dataset.tema) setTema(b.dataset.tema);
+  else if (b.dataset.w) { S.w = b.dataset.w; document.getElementById("device").dataset.w = S.w; render(false); }
+  else if (b.dataset.font) { S.font = b.dataset.font; app.dataset.font = S.font; toolbar(); initSegs(); }
+  else if (b.dataset.motion) { S.motion = b.dataset.motion; app.dataset.motion = S.motion; toolbar(); }
+  else if (b.id==="tb-minut") minut();
+});
+
+/* ---------- Note pe ecran: ce s-a schimbat, de unde vine, ce decizie atinge ---------- */
+const NOTE = {
+  ghid: [["Ce e pagina asta","Toate ecranele de azi, în direcția vizuală propusă. Comută ecranul, starea, tema, lățimea (360 / 1280), fontul și mișcarea din bara de sus. Linkurile din aplicație navighează între ecrane."],
+         ["Ce e real","Stațiile (513, cu coordonate), traseul, stațiile și orarul liniei 19 vin din feed-ul public Tursib. Plecările, textele și stările vin din capturile și șabloanele aplicației. Unde mockup-ul nu are date, scrie asta explicit."],
+         ["Ce trebuie aprobat","D-042 (paleta rece și umbrele) ar fi înlocuit. D-027 („Fără fonturi descărcate”, raze, mișcare) ar fi schimbat. D-078 (cardul stației → rând) și D-071 (doar forma plăcuței; calculul culorii rămâne) ar fi amendate. D-073 („Trebuiau să treacă” strânsă la un rând) și D-028 (raportul mutat în rândul desfăcut) ar fi schimbate."]],
+  statie: [["Ce s-a schimbat","Panoul stației (nume, ceas, zi) înlocuiește harta mică, titlul și data de sus. Harta coboară în coloana din dreapta (desktop) sau sub plecări (mobil). „Trebuiau să treacă” e strânsă la un rând. Plecările sunt rânduri de ~64 px, nu carduri de ~190 px, deci prima plecare intră în primul ecran (P1, P7). Atinge un rând: apar ora 2 și 3, orarul liniei și „Raportează o abatere” (logat)."],
+           ["De unde vine","Rândul compact există deja pe Acasă (critica de design). „Ora din ceas mereu vizibilă, countdown ca ajutor”, inclusiv „după orar” (SEPTA, Tranzy, Google Maps). „Ultima azi” e preluat de la Transit („LAST”) și se deduce din datele afișate. Countdown doar sub 60 de minute (UX-REVIEW P7)."],
+           ["Atinge","D-073, D-078, D-028, D-042; mock-ul aprobat DS-autobuze-statie. Textul „Orele sunt după orarul Tursib, nu în timp real.” e nou (propunere)."],
+           ["Date","Gară, marți 1 decembrie, 17:04 (captura DS-autobuze-statie.light.360). În captură erau 5 plecări trecute; mockup-ul are doar cele 2 rânduri vizibile în ea."]],
+  harta: [["Ce s-a schimbat","Pe mobil, căutarea e o foaie peste hartă (trage de mâner). Pe desktop, un panou plutitor. Punctele stațiilor sunt mici (8 px), deci centrul nu mai e o pată. „Aproape de mine” e butonul principal (QW10). Stația aleasă e o plăcuță închisă cu punct galben, ca panoul."],
+          ["De unde vine","Hartă cu stațiile apropiate sus (Apple Maps). Foaia de jos nu e documentată în sursele deschise de agenți: e o alegere de design, nu „ce fac ei”. Căutarea funcționează pe toate cele 513 stații din feed, fără diacritice (ca D-054)."],
+          ["Atinge","Mock-ul DS-autobuze-harta; markerii (DS-autobuze-harta-leaflet). „Aproape de mine” e calculat de la un punct fix din Piața Mare, doar pentru demonstrație."]],
+  acasa: [["Ce s-a schimbat","Favoritele sunt rânduri, nu carduri. Numele e în fontul de semnalistică, iar prima plecare stă în dreapta. Se desfac cu animație. Steaua e galbenul de „atenție”, nu albastru."],
+          ["Date","Captura acasa-desfacut.light.360 (marți 1 decembrie, 16:51). Pentru Casa Armatei și IFM - Bilstein Sosire, mockup-ul arată doar rândul strâns."],
+          ["Atinge","D-042 (fără umbre pe carduri); D-062 rămâne (strâns / desfăcut)."]],
+  linie: [["Ce s-a schimbat","Plăcuța mare a liniei lângă titlu. Sensurile sunt rânduri cu linie despărțitoare, fără card nuanțat. Stațiile sunt legate de o linie în culoarea liniei (păstrată). Zilele sunt un comutator segmentat cu indicator care alunecă. Ora curentă e marcată cu țiglă, iar „următoarea” cu albastru."],
+          ["Date","Traseul, cele 21 de stații și orarul din Gară (Lucrătoare, Sâmbătă, Duminică) vin din feed, sensul CARTIER MAGNOLIA - MARQUARDT. Ora curentă e 17:04, deci următoarea e 18:00."],
+          ["Atinge","D-075 / D-076 (aspectul tab-urilor), D-078 (cardul sensului)."]],
+  planificator: [["Ce s-a schimbat","Butonul ⇅ între stații. La „Acum”, data și ora dispar, nu mai sunt doar dezactivate. Fiecare itinerariu are durata totală și o bandă proporțională (linie / așteptare / linie) cu text pentru cititoare."],
+          ["De unde vine","Banda segmentată: Citymapper, SBB „pearl-chain”. Durata e primul lucru comparat (UX-REVIEW P10). Durata e calculată din orele afișate (05:30 → 05:44 = 14 min)."],
+          ["Atinge","D-065 și mock-ul aprobat (câmpurile dezactivate la „Acum”). Durata se calculează pe server: e cod nou."]],
+  raport: [["Ce s-a schimbat","Opțiunile de plecare sunt rânduri mari, cu bara de accent la selecție. Formularul nu mai stă într-un card. Eroarea apare animat, cu iconiță și text."],
+           ["Date","Captura raport.light.360 (111 → CALEA DUMBRAVII, Casa Armatei, plecarea 16:51)."],
+           ["Neschimbat","Textele, inclusiv ajutorul cu formula (QW9 nu a fost ales)."]],
+  autentificare: [["Ce s-a schimbat","Pe desktop, logo-ul mare în stânga (critica: logo-ul e singurul lucru cald, iar acum devine punct de plecare). Câmpurile au o bordură de jos mai groasă, ca un formular tipărit. Formularul nu mai e într-un card cu umbră."],
+                  ["Atinge","D-042. Fraza „Când vine autobuzul, în Sibiu.” de lângă logo e nouă (propunere); restul textelor sunt cele de azi."]],
+  inregistrare: [["Ce s-a schimbat","La fel ca autentificarea. Ajutorul „Cel puțin 8 caractere.” e înlocuit de eroare când eroarea apare (QW12, propunere)."]],
+  admin: [["Ce s-a schimbat","Secțiunile sunt plate, despărțite de linii, fără card și fără umbră (P14: formularele și adminul nu au nevoie de carduri)."],
+          ["Date","Valorile din inventar (captura de admin). Diferențele și raportul sunt exemplele citate în inventar. „Versiunea 3 față de versiunea 2” e dedus din „Versiune 3”."],
+          ["Lipsă (de știut)","Ștergerea nu cere confirmare și nu are „Anulează”, deși DESIGN.md → States o cere. Mockup-ul nu o inventează; e de discutat separat."]],
+  eroare: [["Ce s-a schimbat","Pagina e plată, cu logo-ul înclinat ușor și codul erorii în țiglă. Textele și cele două acțiuni sunt cele de azi."]],
+};
+function nota(){
+  const n = NOTE[S.ecran] || [];
+  document.getElementById("note").innerHTML = `<h2>${ECRANE.find(e=>e[0]===S.ecran)[1]} — note</h2>` + n.map(([t,x])=>`<p style="margin:0 0 8px"><span class="tag">${t}</span> ${x}</p>`).join("");
+}
+
+/* ---------- Start ---------- */
+if (DATA) stops = DATA.stops;
+const pref = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+S.tema = pref; app.dataset.theme = pref; document.documentElement.dataset.theme = pref;
+if (innerWidth >= 1340) { S.w = "1280"; document.getElementById("device").dataset.w = "1280"; }
+render();
+addEventListener("resize", ()=>initSegs());
+document.fonts && document.fonts.ready.then(initSegs);
+</script>
+</body>
+</html>
